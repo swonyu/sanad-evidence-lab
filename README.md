@@ -29,6 +29,14 @@ The harder test asks about a familiar topic while withholding a specific detail.
 
 ## Reproduce the checks
 
+Run the [comparison tests](tests/test_compare.py#L13-L34) from the project directory with Python alone.
+
+```sh
+python3 -m unittest discover -s tests -p 'test_compare.py'
+```
+
+For **وش اسوي لو اللابتوب ضاع؟**, BM25 abstains and hybrid search cites `SEC-01`. Ask for the current Bitcoin price and both abstain. [`EvidenceEngine.compare`](sanad/engine.py#L215-L221) runs both searches without calling a model.
+
 On macOS or Linux, run the unit tests, regenerate the synthetic reports and compare the results with the recorded baseline.
 
 ```sh
