@@ -66,7 +66,10 @@
     const timer = setTimeout(() => controller.abort(), timeout);
     try {
       const response = await fetch(path, { ...options, signal: controller.signal, headers: { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers } });
-      const body = await response.json().catch(() => null);
+      const body = await response.json().catch(error => {
+        if (controller.signal.aborted) throw error;
+        return null;
+      });
       if (!response.ok) {
         const detail = typeof body?.detail === 'string' ? body.detail : typeof body?.error === 'string' ? body.error : `The server returned ${response.status}.`;
         const error = new Error(detail);
@@ -76,7 +79,7 @@
       if (body === null) throw new Error('The server returned an unreadable response.');
       return body;
     } catch (error) {
-      if (error.name === 'AbortError') throw new Error('The request timed out. The server may still be working; check it before retrying.');
+      if (controller.signal.aborted || error.name === 'AbortError') throw new Error('The request timed out. The server may still be working; check it before retrying.');
       if (error instanceof TypeError) throw new Error('Could not reach the local server. Check that Sanad is running, then try again.');
       throw error;
     } finally {
@@ -88,6 +91,7 @@
     const workspace = ['ask', 'evaluation', 'sources'].includes(name) ? name : 'ask';
     const focusedPanel = document.activeElement?.closest('.workspace-panel');
     const focusWasInHiddenPanel = focusedPanel && focusedPanel.id !== `panel-${workspace}`;
+    if (state.workspace === 'sources' && workspace !== 'sources') state.sourceOpenRequest++;
     state.workspace = workspace;
     $$('.tab').forEach(tab => {
       const active = tab.dataset.workspace === workspace;
@@ -400,9 +404,15 @@
         verificationFeedback.hidden = false;
         try {
           if (typeof fingerprint !== 'string' || !/^[a-fA-F0-9]{64}$/.test(fingerprint)) throw new Error('The original corpus fingerprint is missing. Run the query again.');
+          const startedCorpus = state.corpusFingerprint;
           const result = await request('/api/verify-citation', { method: 'POST', body: JSON.stringify({ source_id: citation.id, version: citation.version, source_sha256: citation.source_sha256 }) });
           if (typeof result.verified !== 'boolean' || result.source_id !== citation.id || result.scope !== 'loaded_corpus_snapshot' || typeof result.corpus_fingerprint !== 'string' || !/^[a-fA-F0-9]{64}$/.test(result.corpus_fingerprint)) throw new Error('The server returned an unexpected verification result. Retry verification.');
-          const sameSnapshot = result.corpus_fingerprint.toLowerCase() === fingerprint.toLowerCase();
+          // A new server snapshot invalidates cached sources and reports. A late
+          // verification must never roll back a more recent query's snapshot.
+          if (!verify.isConnected) return;
+          if (state.corpusFingerprint === startedCorpus) observeCorpus(result.corpus_fingerprint, 'verification');
+          const sameSnapshot = result.corpus_fingerprint.toLowerCase() === fingerprint.toLowerCase()
+            && state.corpusFingerprint?.toLowerCase() === fingerprint.toLowerCase();
           const matched = result.verified === true && sameSnapshot;
           verificationFeedback.dataset.state = matched ? 'matched' : 'mismatch';
           if (!sameSnapshot) verificationFeedback.textContent = 'The server is using a different corpus snapshot from this query. Run the query again before verifying this citation.';
@@ -417,7 +427,7 @@
           verify.setAttribute('aria-busy', 'false');
           verify.disabled = false;
           if (restoreFocus && verify.isConnected && verify.getClientRects().length && document.activeElement === document.body) verify.focus({ preventScroll: true });
-          announce(verificationFeedback.textContent);
+          if (verify.isConnected && verify.getClientRects().length) announce(verificationFeedback.textContent);
         }
       });
     }
@@ -599,7 +609,8 @@
         setError('#sources-error', error.message);
         const retry = el('button', 'secondary-button', 'Retry loading sources');
         retry.type = 'button';
-        retry.addEventListener('click', loadSources);
+        retry.id = 'retry-sources';
+        retry.onclick = () => loadSources();
         const empty = el('div', 'large-empty card');
         empty.append(el('h2', '', 'The collection is unavailable.'), el('p', '', 'Retry when the local server is ready.'), retry);
         target.replaceChildren(empty);
@@ -681,11 +692,15 @@
     $('#expand-sources').textContent = documents.length && documents.every(doc => doc.open) ? 'Collapse all' : 'Expand all';
   }
 
+  // A filter interaction replaces a pending citation jump, even on the same tab.
+  $('#source-filter').addEventListener('focus', () => { state.sourceOpenRequest++; });
   $('#source-filter').addEventListener('input', event => {
+    state.sourceOpenRequest++;
     state.sourceFilter = event.target.value;
     if (state.sourcesLoaded) renderSources();
   });
   $('#expand-sources').addEventListener('click', () => {
+    state.sourceOpenRequest++;
     const documents = $$('.source-document');
     const expand = !documents.every(doc => doc.open);
     documents.forEach(doc => { doc.open = expand; });
@@ -701,9 +716,18 @@
     $('#source-filter').value = '';
     if (!state.sourcesLoaded || (fingerprint && state.documentsFingerprint !== fingerprint) || !matches(state.documents.find(doc => doc.id === id))) await loadSources();
     if (sequence !== state.sourceOpenRequest || state.workspace !== 'sources') return;
+    if (!state.sourcesLoaded) {
+      // Keep the transport error. Retry this citation only after a successful read.
+      const retry = $('#retry-sources');
+      if (retry) {
+        retry.onclick = () => sequence === state.sourceOpenRequest ? openSource(citation, fingerprint) : loadSources();
+        if (document.activeElement === document.body || document.activeElement === $('#tab-sources')) retry.focus();
+      }
+      return;
+    }
     const match = state.documents.find(doc => doc.id === id);
     if ((fingerprint && state.documentsFingerprint !== fingerprint) || !matches(match)) {
-      if (state.sourcesLoaded) renderSources();
+      renderSources();
       setError('#sources-error', 'This citation does not match the current source ID, version, hash or corpus snapshot. Run the question again; an older source will not be opened.');
       $('#source-filter').focus({ preventScroll: true });
       return;
@@ -712,7 +736,7 @@
     renderSources(match.id);
     const details = $$('.source-document').find(doc => doc.dataset.sourceId === match.id);
     if (details) requestAnimationFrame(() => {
-      if (sequence !== state.sourceOpenRequest || state.workspace !== 'sources') return;
+      if (sequence !== state.sourceOpenRequest || state.workspace !== 'sources' || !details.isConnected) return;
       $('summary', details).focus({ preventScroll: true });
       details.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
     });
@@ -793,6 +817,23 @@
     { key: 'p95_ms', name: '95th-percentile latency', description: 'A view of the slower end of the same local run.', type: 'time', foot: 'Lower is better · machine-dependent' }
   ];
 
+  function tableRegion(label) {
+    const wrap = el('div', 'table-wrap');
+    wrap.tabIndex = 0;
+    wrap.setAttribute('role', 'region');
+    wrap.setAttribute('aria-label', label);
+    // Some engines focus the overflow region without scrolling it on arrows.
+    wrap.addEventListener('keydown', event => {
+      if (event.target !== wrap || event.defaultPrevented || event.isComposing ||
+          event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+          wrap.scrollWidth <= wrap.clientWidth) return;
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      wrap.scrollLeft += event.key === 'ArrowLeft' ? -40 : 40;
+    });
+    return wrap;
+  }
+
   function renderEvaluation(report) {
     const target = $('#evaluation-content');
     target.replaceChildren();
@@ -865,10 +906,7 @@
       select.append(option);
     });
     caseHeader.append(select);
-    const tableWrap = el('div', 'table-wrap');
-    tableWrap.tabIndex = 0;
-    tableWrap.setAttribute('role', 'region');
-    tableWrap.setAttribute('aria-label', 'Evaluation cases, scroll horizontally for all columns');
+    const tableWrap = tableRegion('Evaluation cases, scroll horizontally for all columns');
     cases.append(caseHeader, tableWrap);
     target.append(cases);
     select.addEventListener('change', () => renderCases(results, select.value, tableWrap));
@@ -899,10 +937,7 @@
     details.append(el('summary', '', 'Inspect the review probes'));
     if (challenge.name) details.append(el('p', 'challenge-note', challenge.name));
     if (challenge.fingerprint) details.append(el('p', 'challenge-fingerprint', `Fingerprint: ${challenge.fingerprint}`));
-    const wrap = el('div', 'table-wrap');
-    wrap.tabIndex = 0;
-    wrap.setAttribute('role', 'region');
-    wrap.setAttribute('aria-label', 'Review probe results, scroll horizontally for all columns');
+    const wrap = tableRegion('Review probe results, scroll horizontally for all columns');
     const table = el('table', 'case-table');
     table.append(el('caption', 'sr-only', 'Separate review probes of source matching on supported and unsupported details.'));
     const head = el('thead');

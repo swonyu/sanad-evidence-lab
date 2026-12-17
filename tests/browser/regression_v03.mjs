@@ -214,6 +214,7 @@ export async function runV03Regression({ browser, base, root }) {
         ],
         async (p, ok) => {
           await ready(p);
+          await ask(p);
           const changedDocs = clone(docs),
             changed = clone(query),
             fp = "b".repeat(64);
@@ -241,6 +242,27 @@ export async function runV03Regression({ browser, base, root }) {
           await p.route("**/api/documents", (r) =>
             r.fulfill({ json: changedDocs }),
           );
+          await p.route("**/api/verify-citation", (r) =>
+            r.fulfill({
+              json: {
+                verified: false,
+                source_id: doc.id,
+                corpus_fingerprint: fp,
+                scope: "loaded_corpus_snapshot",
+              },
+            }),
+          );
+          await p.getByRole("button", { name: /Verify source.*SEC-01/ }).first().click();
+          await p.waitForSelector('.verification-feedback[data-state="mismatch"]');
+          await p.locator("#answer-content .citation-open").first().click();
+          await p.waitForFunction(() =>
+            Boolean(document.querySelector(".source-document[open], #sources-error:not([hidden])")),
+          );
+          ok(
+            "A changed snapshot reported by verification invalidates cached source navigation",
+            (await p.locator(".source-document[open]").count()) === 0,
+          );
+          await p.getByRole("tab", { name: "Ask 01" }).click();
           await p.route("**/api/query", (r) => r.fulfill({ json: changed }));
           await ask(p);
           await p.locator("#answer-content .citation-open").first().click();
@@ -746,6 +768,67 @@ export async function runV03Regression({ browser, base, root }) {
           await p.getByRole("tab", { name: "Ask 01" }).click();
           await ask(p);
           ok("Retrieval still works despite evaluation outage", true);
+
+          // The question can succeed while its source collection is offline.
+          await p.route("**/api/documents", (r) =>
+            r.fulfill({ status: 503, json: { error: "Handbook offline" } }),
+          );
+          await p.reload();
+          await p.waitForSelector("#sources-error:not([hidden])", { state: "attached" });
+          await ask(p);
+          await p.locator("#answer-content .citation-open").first().click();
+          const retry = p.getByRole("button", { name: "Retry loading sources" });
+          await retry.waitFor();
+          ok(
+            "An unavailable collection does not report a false citation mismatch",
+            (await p.locator("#sources-error").textContent()) === "Handbook offline",
+          );
+          await p.unroute("**/api/documents");
+          await retry.click();
+          await p.waitForSelector('.source-document[open][data-source-id="SEC-01"]');
+          ok(
+            "Retry rechecks the requested citation against the recovered collection",
+            !(await p.locator("#sources-error").isVisible()),
+          );
+
+          // Reading a citation is an intent, not a permanent focus target.
+          for (const action of ["filter", "switch", "retry"]) {
+            await p.route("**/api/documents", (r) =>
+              r.fulfill({ status: 503, json: { error: "Handbook offline" } }),
+            );
+            await p.goto(base + "/#ask");
+            await p.reload();
+            await p.waitForSelector("#retry-sources", { state: "attached" });
+            await ask(p);
+            let release;
+            const gate = new Promise((resolve) => { release = resolve; });
+            if (action !== "retry") {
+              await p.unroute("**/api/documents");
+              await p.route("**/api/documents", async (r) => { await gate; await r.continue(); });
+            }
+            try {
+              await p.locator("#answer-content .citation-open").first().click();
+              if (action === "retry") await retry.waitFor();
+              else await p.waitForSelector('#sources-content[aria-busy="true"]');
+              if (action !== "filter") {
+                await p.locator("#tab-ask").click();
+                await p.locator("#tab-sources").click();
+              }
+              if (action === "filter") await p.locator("#source-filter").fill("SEC");
+              if (action === "retry") {
+                await p.unroute("**/api/documents");
+                await retry.click();
+              }
+            } finally { release(); }
+            await p.waitForSelector(".source-document");
+            await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+            ok(
+              "A later " + action + " leaves the stale citation closed",
+              !(await p.locator(".source-document[open]").count()) &&
+                (action !== "filter" || await p.locator("#source-filter").evaluate(field => field === document.activeElement && field.value === "SEC")),
+            );
+            await p.unroute("**/api/documents");
+          }
         },
       ),
     () =>

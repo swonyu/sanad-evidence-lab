@@ -597,24 +597,29 @@ export async function runFineReviews({ browser, base, root, engine }) {
       await p.route("**/api/evaluation", (r) => r.fulfill({ json: report }));
       await p.getByRole("tab", { name: "Evaluation 02" }).click();
       await p.waitForSelector(".case-section .case-table");
-      const table = p.locator(".case-section .table-wrap");
-      await table.focus();
-      await table.press("ArrowRight");
-      await p.waitForTimeout(200);
-      check(
-        "Keyboard scroll moves the table, not page horizontally",
-        (await table.evaluate((n) => n.scrollLeft > 0)) &&
-          (await p.evaluate(
-            () =>
-              scrollX === 0 &&
-              document.documentElement.scrollWidth <= innerWidth,
-          )),
-      );
-      await table.press("Tab");
-      check(
-        "Tab exits result scroller rather than trapping focus",
-        !(await table.evaluate((n) => n === document.activeElement)),
-      );
+      await p.locator(".challenge-details summary").click();
+      for (const area of ["case-section", "challenge-details"]) {
+        const table = p.locator("." + area + " .table-wrap");
+        await table.focus();
+        await table.press("ArrowRight");
+        await p.waitForTimeout(200);
+        check(
+          area + " moves horizontally with the right arrow while the page stays still",
+          await table.evaluate(n => n === document.activeElement && n.scrollLeft > 0 &&
+            scrollX === 0 && document.documentElement.scrollWidth <= innerWidth),
+        );
+        await table.press("ArrowLeft");
+        await p.waitForTimeout(200);
+        check(
+          area + " returns to the first column with the left arrow",
+          await table.evaluate(n => n.scrollLeft === 0 && scrollX === 0),
+        );
+        await table.press("Tab");
+        check(
+          "Tab exits " + area + " without trapping focus",
+          !(await table.evaluate((n) => n === document.activeElement)),
+        );
+      }
     },
   );
 
