@@ -1,5 +1,43 @@
 # How Sanad retrieves evidence
 
+## One policy, two questions
+
+The [fictional handbook](../data/corpus.json) gives employees 60 minutes to report a missing device. It says nothing about a fine. Run this from the [project root](../README.md#try-it-locally) with Python 3.11 or newer. [`compare`](../sanad/engine.py#L232-L238) runs both methods on the same question with generation off.
+
+```sh
+python3 - <<'PY'
+from sanad.engine import EvidenceEngine
+
+engine = EvidenceEngine()
+lost = engine.compare("وش اسوي لو اللابتوب ضاع؟")
+fine = engine.compare("كم قيمة غرامة فقدان الجهاز؟")
+for case in (lost, fine):
+    for result in case["results"]:
+        ids = [source["id"] for source in result["citations"]]
+        print(result["algorithm"], result["status"], ids)
+
+source = lost["results"][1]["citations"][0]
+for digest in (source["source_sha256"], "0" * 64):
+    check = engine.index.verify_citation(source["id"], source["version"], digest)
+    print(check["verified"], check["reason"])
+PY
+```
+
+```text
+bm25 abstained []
+hybrid evidence_found ['SEC-01']
+bm25 evidence_found ['SEC-01']
+hybrid abstained []
+True matched_id_version_and_source_hash
+False version_or_hash_mismatch
+```
+
+For **وش اسوي لو اللابتوب ضاع؟**, plain BM25 finds no matching terms. The [Arabic rules](../sanad/retrieval.py#L19-L36) turn `اللابتوب` into `جهاز` and `ضاع` into `فقدان`. Look at `lost["results"][1]["trace"]["matched_terms"]` to see all three matches.
+
+For **كم قيمة غرامة فقدان الجهاز؟**, BM25 finds the device policy. Hybrid search finds it too, then the [charge check](../sanad/details.py#L162-L169) flags `missing_charge`. The [engine](../sanad/engine.py#L175-L190) puts `SEC-01` in `related_sources` and leaves `citations` empty. A client can still link to that policy for inspection. The [comparison tests](../tests/test_compare.py#L48-L65) check that the excerpt stays out of the answer.
+
+The last two lines check the same citation with its original hash and then 64 zeroes. Only the first matches. If a real check fails after the handbook changes, run the question again and review the new passage before citing it.
+
 ## Following a question
 
 The [HTTP server](../sanad/server.py) accepts a question of up to 1,000 characters and returns up to five candidate passages. The [engine](../sanad/engine.py) checks for a small set of instruction overrides and explicit topics missing from the fictional handbook. The first BM25 result must match at least a quarter of the processed query terms. Short questions can pass that threshold on a single generic word.
@@ -24,7 +62,7 @@ These lexical rules can mistake one deadline for another. A question about revie
 
 ## Verifying a passage
 
-The source ID, version and SHA-256 digest identify a particular record in the loaded collection. The browser checks that the server is still using the same collection as the original query. Changing the supplied digest makes verification fail. A successful check confirms content identity only. The person reading the passage still needs to decide whether it answers the question.
+The [index](../sanad/retrieval.py#L145-L152) checks the source ID, version and SHA-256 digest against the loaded collection. A [malformed digest](../tests/test_citation_verification.py#L26-L33) raises `ValueError`. A valid digest for different content returns `verified: false`. The [browser](../sanad/static/app.js#L440-L452) also checks the collection fingerprint against the original query. A successful check confirms content identity only. The person reading the passage still needs to decide whether it answers the question.
 
 ## Local services and data
 

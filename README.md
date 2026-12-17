@@ -2,6 +2,8 @@
 
 Sanad searches a fictional company handbook in Arabic and English. Ask a question, compare two search methods and check which passage each one found. The local demo runs on Python 3.11 or newer with the standard library alone.
 
+[Run two Arabic questions in Python](docs/ARCHITECTURE.md#one-policy-two-questions) without a browser, server or model. For the lost laptop question, hybrid search finds `SEC-01` and plain BM25 misses it. Ask about a fine and BM25 incorrectly cites `SEC-01`. Hybrid search withholds the citation because the policy gives a reporting deadline and says nothing about a fine.
+
 [![Sanad running locally with Ask, Evaluation and Sources tabs](docs/sanad.png)](docs/workbench.png)
 
 ## Try it locally
@@ -50,11 +52,13 @@ sh scripts/verify.sh
 python3 -m sanad.detail_review
 ```
 
-The optional browser suite needs Node.js, Playwright, an installed Chromium browser and `pdftotext`. Run it after the core checks. If Playwright lives outside the project, set `SANAD_PLAYWRIGHT_MODULE` to its package directory.
+For the optional [browser suite](scripts/browser_review.mjs#L14-L51), use Node.js, Playwright and an installed Chromium browser. Run it after the core checks. Set `SANAD_PLAYWRIGHT_MODULE` to the Playwright package directory if it lives outside the project. Set `SANAD_BROWSER_EXECUTABLE` if Chromium is outside Playwright's default location.
 
 ```sh
 node scripts/browser_review.mjs
 ```
+
+The suite starts its own loopback server and writes `artifacts/ui-v04-qa.json`. [FU02](tests/browser/fine_contracts.mjs#L309-L350) reads Chromium's accessibility tree through the [DevTools Protocol](tests/browser/fine_contracts.mjs#L56-L69). Other engines cannot pass that check. The [print test](tests/browser/fine_contracts.mjs#L502-L534) also checks text in the generated PDF when `pdftotext` is installed.
 
 ## Optional local model
 
