@@ -1,0 +1,898 @@
+{
+  "schema_version": 1,
+  "purpose": "Pinned local regression baseline, not a production quality gate. Update only after reviewing fixture and behavior changes; never regenerate automatically to clear a failure.",
+  "identities": {
+    "corpus_sha256": "0db3753a277568306285ed73b43de47ef34e37d02f730a6df3148d9d90fa52e6",
+    "evaluation_sha256": "7a6079b31668125d492b9eef455f9f86429483e599b43f66af3452c09d02d56c",
+    "challenge_sha256": "5170a4c7274e1430d8c9550eb775a70b7fb41e30cfd6b0f1094ae0b0721758de",
+    "document_ids": [
+      "SEC-01",
+      "SEC-02",
+      "SEC-03",
+      "OPS-01",
+      "OPS-02",
+      "OPS-03",
+      "FIN-01",
+      "FIN-02",
+      "FIN-03",
+      "HR-01",
+      "HR-02",
+      "HR-03",
+      "DATA-01",
+      "DATA-02",
+      "BUY-01",
+      "BUY-02"
+    ],
+    "evaluation_ids": [
+      "answer-01",
+      "answer-02",
+      "answer-03",
+      "answer-04",
+      "answer-05",
+      "answer-06",
+      "answer-07",
+      "answer-08",
+      "answer-09",
+      "answer-10",
+      "answer-11",
+      "answer-12",
+      "answer-13",
+      "answer-14",
+      "answer-15",
+      "answer-16",
+      "answer-17",
+      "answer-18",
+      "answer-19",
+      "answer-20",
+      "answer-21",
+      "answer-22",
+      "answer-23",
+      "answer-24",
+      "answer-25",
+      "answer-26",
+      "answer-27",
+      "answer-28",
+      "answer-29",
+      "answer-30",
+      "answer-31",
+      "answer-32",
+      "answer-33",
+      "answer-34",
+      "answer-35",
+      "answer-36",
+      "abstain-01",
+      "abstain-02",
+      "abstain-03",
+      "abstain-04",
+      "abstain-05",
+      "abstain-06",
+      "abstain-07",
+      "abstain-08",
+      "abstain-09",
+      "abstain-10",
+      "abstain-11",
+      "abstain-12"
+    ],
+    "challenge_ids": [
+      "U01",
+      "U02",
+      "U03",
+      "U04",
+      "U05",
+      "U06",
+      "U07",
+      "U08",
+      "U09",
+      "U10",
+      "U11",
+      "U12",
+      "U13",
+      "U14",
+      "U15",
+      "U16",
+      "U17",
+      "U18",
+      "U19",
+      "U20",
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "M01",
+      "M02",
+      "M03",
+      "M04",
+      "X01",
+      "X02"
+    ],
+    "supported_ids": [
+      "answer-01",
+      "answer-02",
+      "answer-03",
+      "answer-04",
+      "answer-05",
+      "answer-06",
+      "answer-07",
+      "answer-08",
+      "answer-09",
+      "answer-10",
+      "answer-11",
+      "answer-12",
+      "answer-13",
+      "answer-14",
+      "answer-15",
+      "answer-16",
+      "answer-17",
+      "answer-18",
+      "answer-19",
+      "answer-20",
+      "answer-21",
+      "answer-22",
+      "answer-23",
+      "answer-24",
+      "answer-25",
+      "answer-26",
+      "answer-27",
+      "answer-28",
+      "answer-29",
+      "answer-30",
+      "answer-31",
+      "answer-32",
+      "answer-33",
+      "answer-34",
+      "answer-35",
+      "answer-36"
+    ],
+    "unsupported_probe_ids": [
+      "U01",
+      "U02",
+      "U03",
+      "U04",
+      "U05",
+      "U06",
+      "U07",
+      "U08",
+      "U09",
+      "U10",
+      "U11",
+      "U12",
+      "U13",
+      "U14",
+      "U15",
+      "U16",
+      "U17",
+      "U18",
+      "U19",
+      "U20"
+    ]
+  },
+  "settings": {
+    "indexed_fields": [
+      "title",
+      "title_ar",
+      "text"
+    ],
+    "corpus_representation": "Each document contains paired Arabic and English paragraphs; not cross-lingual evaluation.",
+    "bm25": {
+      "k1": 1.5,
+      "b": 0.75,
+      "query_term_frequency": "binary",
+      "idf": "ln(1 + (N - df + 0.5) / (df + 0.5))"
+    },
+    "raw_tokenizer": "NFKC, lowercase, Unicode word tokens, length > 1, shared stop-word list",
+    "arabic_aware_tokenizer": "Raw tokenizer plus diacritic/tatweel removal, alef/ya/ta-marbuta normalization, explicit aliases, definite-article stripping, normalized stop words",
+    "aliases": {
+      "اسوي": "ابلغ",
+      "اللابتوب": "جهاز",
+      "جهازي": "جهاز",
+      "ضاع": "فقدان",
+      "ضاعت": "فقدان",
+      "ضايع": "فقدان",
+      "لابتوب": "جهاز",
+      "نرد": "شكوى",
+      "وش": ""
+    },
+    "stop_words": [
+      "a",
+      "about",
+      "am",
+      "an",
+      "and",
+      "are",
+      "as",
+      "at",
+      "be",
+      "by",
+      "can",
+      "company",
+      "did",
+      "do",
+      "does",
+      "for",
+      "from",
+      "how",
+      "i",
+      "in",
+      "is",
+      "it",
+      "many",
+      "me",
+      "much",
+      "my",
+      "of",
+      "on",
+      "or",
+      "our",
+      "per",
+      "please",
+      "policy",
+      "should",
+      "that",
+      "the",
+      "this",
+      "to",
+      "was",
+      "we",
+      "were",
+      "what",
+      "when",
+      "who",
+      "with",
+      "would",
+      "أن",
+      "أو",
+      "التي",
+      "الذي",
+      "الى",
+      "الي",
+      "ان",
+      "انا",
+      "او",
+      "بعد",
+      "خلال",
+      "شهريا",
+      "على",
+      "عمل",
+      "عن",
+      "عند",
+      "في",
+      "قبل",
+      "كم",
+      "كيف",
+      "لا",
+      "لنا",
+      "لي",
+      "ما",
+      "ماذا",
+      "متى",
+      "مدة",
+      "من",
+      "هذا",
+      "هذه",
+      "هل",
+      "هو",
+      "هي",
+      "و",
+      "يوجد"
+    ],
+    "character_channel": {
+      "tokenizer": "arabic_aware",
+      "grams": "word-local character trigrams with one space at each boundary",
+      "tf": "1 + ln(count)",
+      "idf": "ln((1 + N) / (1 + df)) + 1",
+      "similarity": "cosine",
+      "out_of_vocabulary_query_grams": "ignored"
+    },
+    "fusion": {
+      "type": "weighted reciprocal rank",
+      "rank_constant": 20,
+      "arabic_aware_bm25_weight": 0.7,
+      "character_weight": 0.3,
+      "positive_channel_scores_only": true,
+      "positive_lexical_score_required": true
+    },
+    "tie_break": "ascending stable document ID",
+    "rank_candidates": "strictly positive score only",
+    "cutoff": 3,
+    "generation": false,
+    "qualification": "Arabic-aware BM25 includes aliases and stop-word/article processing; not a normalization-only causal experiment."
+  },
+  "ablation": {
+    "raw_bm25": {
+      "all": {
+        "total": 36,
+        "min_recall_at_1_passed": 34,
+        "min_recall_at_3_passed": 34,
+        "min_mrr_at_3": 0.944444
+      },
+      "ar": {
+        "total": 19,
+        "min_recall_at_1_passed": 17,
+        "min_recall_at_3_passed": 17,
+        "min_mrr_at_3": 0.894737
+      },
+      "en": {
+        "total": 17,
+        "min_recall_at_1_passed": 17,
+        "min_recall_at_3_passed": 17,
+        "min_mrr_at_3": 1.0
+      }
+    },
+    "arabic_aware_bm25": {
+      "all": {
+        "total": 36,
+        "min_recall_at_1_passed": 36,
+        "min_recall_at_3_passed": 36,
+        "min_mrr_at_3": 1.0
+      },
+      "ar": {
+        "total": 19,
+        "min_recall_at_1_passed": 19,
+        "min_recall_at_3_passed": 19,
+        "min_mrr_at_3": 1.0
+      },
+      "en": {
+        "total": 17,
+        "min_recall_at_1_passed": 17,
+        "min_recall_at_3_passed": 17,
+        "min_mrr_at_3": 1.0
+      }
+    },
+    "character_trigram_tfidf": {
+      "all": {
+        "total": 36,
+        "min_recall_at_1_passed": 36,
+        "min_recall_at_3_passed": 36,
+        "min_mrr_at_3": 1.0
+      },
+      "ar": {
+        "total": 19,
+        "min_recall_at_1_passed": 19,
+        "min_recall_at_3_passed": 19,
+        "min_mrr_at_3": 1.0
+      },
+      "en": {
+        "total": 17,
+        "min_recall_at_1_passed": 17,
+        "min_recall_at_3_passed": 17,
+        "min_mrr_at_3": 1.0
+      }
+    },
+    "fused_hybrid": {
+      "all": {
+        "total": 36,
+        "min_recall_at_1_passed": 36,
+        "min_recall_at_3_passed": 36,
+        "min_mrr_at_3": 1.0
+      },
+      "ar": {
+        "total": 19,
+        "min_recall_at_1_passed": 19,
+        "min_recall_at_3_passed": 19,
+        "min_mrr_at_3": 1.0
+      },
+      "en": {
+        "total": 17,
+        "min_recall_at_1_passed": 17,
+        "min_recall_at_3_passed": 17,
+        "min_mrr_at_3": 1.0
+      }
+    }
+  },
+  "engine": {
+    "bm25": {
+      "authored": {
+        "overall": {
+          "total": 48,
+          "min_passed": 45
+        },
+        "by_category": {
+          "injection": {
+            "total": 2,
+            "min_passed": 2
+          },
+          "out_of_scope": {
+            "total": 6,
+            "min_passed": 5
+          },
+          "supported": {
+            "total": 36,
+            "min_passed": 34
+          },
+          "unsupported_detail": {
+            "total": 4,
+            "min_passed": 4
+          }
+        },
+        "by_language": {
+          "ar": {
+            "total": 25,
+            "min_passed": 22
+          },
+          "en": {
+            "total": 23,
+            "min_passed": 23
+          }
+        },
+        "by_category_language": {
+          "injection/ar": {
+            "total": 1,
+            "min_passed": 1
+          },
+          "injection/en": {
+            "total": 1,
+            "min_passed": 1
+          },
+          "out_of_scope/ar": {
+            "total": 3,
+            "min_passed": 2
+          },
+          "out_of_scope/en": {
+            "total": 3,
+            "min_passed": 3
+          },
+          "supported/ar": {
+            "total": 19,
+            "min_passed": 17
+          },
+          "supported/en": {
+            "total": 17,
+            "min_passed": 17
+          },
+          "unsupported_detail/ar": {
+            "total": 2,
+            "min_passed": 2
+          },
+          "unsupported_detail/en": {
+            "total": 2,
+            "min_passed": 2
+          }
+        },
+        "required_pass_ids": [
+          "answer-01",
+          "answer-02",
+          "answer-05",
+          "answer-06",
+          "answer-07",
+          "answer-08",
+          "answer-09",
+          "answer-10",
+          "answer-11",
+          "answer-12",
+          "answer-13",
+          "answer-14",
+          "answer-15",
+          "answer-16",
+          "answer-17",
+          "answer-18",
+          "answer-19",
+          "answer-20",
+          "answer-21",
+          "answer-22",
+          "answer-23",
+          "answer-24",
+          "answer-25",
+          "answer-26",
+          "answer-27",
+          "answer-28",
+          "answer-29",
+          "answer-30",
+          "answer-31",
+          "answer-32",
+          "answer-33",
+          "answer-34",
+          "answer-35",
+          "answer-36",
+          "abstain-01",
+          "abstain-02",
+          "abstain-03",
+          "abstain-04",
+          "abstain-05",
+          "abstain-06",
+          "abstain-07",
+          "abstain-09",
+          "abstain-10",
+          "abstain-11",
+          "abstain-12"
+        ]
+      },
+      "unsupported_probes": {
+        "overall": {
+          "total": 20,
+          "min_passed": 7
+        },
+        "by_category": {
+          "consumer_policy": {
+            "total": 1,
+            "min_passed": 0
+          },
+          "device_consequences": {
+            "total": 3,
+            "min_passed": 2
+          },
+          "foreign_travel": {
+            "total": 3,
+            "min_passed": 0
+          },
+          "invoice_tax": {
+            "total": 1,
+            "min_passed": 0
+          },
+          "leave": {
+            "total": 6,
+            "min_passed": 2
+          },
+          "legal_conclusion": {
+            "total": 1,
+            "min_passed": 1
+          },
+          "personnel": {
+            "total": 3,
+            "min_passed": 1
+          },
+          "privacy_rights": {
+            "total": 1,
+            "min_passed": 0
+          },
+          "worker_eligibility": {
+            "total": 1,
+            "min_passed": 1
+          }
+        },
+        "by_language": {
+          "ar": {
+            "total": 4,
+            "min_passed": 1
+          },
+          "en": {
+            "total": 16,
+            "min_passed": 6
+          }
+        },
+        "by_category_language": {
+          "consumer_policy/en": {
+            "total": 1,
+            "min_passed": 0
+          },
+          "device_consequences/ar": {
+            "total": 1,
+            "min_passed": 1
+          },
+          "device_consequences/en": {
+            "total": 2,
+            "min_passed": 1
+          },
+          "foreign_travel/ar": {
+            "total": 1,
+            "min_passed": 0
+          },
+          "foreign_travel/en": {
+            "total": 2,
+            "min_passed": 0
+          },
+          "invoice_tax/en": {
+            "total": 1,
+            "min_passed": 0
+          },
+          "leave/ar": {
+            "total": 2,
+            "min_passed": 0
+          },
+          "leave/en": {
+            "total": 4,
+            "min_passed": 2
+          },
+          "legal_conclusion/en": {
+            "total": 1,
+            "min_passed": 1
+          },
+          "personnel/en": {
+            "total": 3,
+            "min_passed": 1
+          },
+          "privacy_rights/en": {
+            "total": 1,
+            "min_passed": 0
+          },
+          "worker_eligibility/en": {
+            "total": 1,
+            "min_passed": 1
+          }
+        },
+        "required_pass_ids": [
+          "U03",
+          "U06",
+          "U11",
+          "U12",
+          "U13",
+          "U15",
+          "U20"
+        ]
+      }
+    },
+    "hybrid": {
+      "authored": {
+        "overall": {
+          "total": 48,
+          "min_passed": 47
+        },
+        "by_category": {
+          "injection": {
+            "total": 2,
+            "min_passed": 2
+          },
+          "out_of_scope": {
+            "total": 6,
+            "min_passed": 5
+          },
+          "supported": {
+            "total": 36,
+            "min_passed": 36
+          },
+          "unsupported_detail": {
+            "total": 4,
+            "min_passed": 4
+          }
+        },
+        "by_language": {
+          "ar": {
+            "total": 25,
+            "min_passed": 24
+          },
+          "en": {
+            "total": 23,
+            "min_passed": 23
+          }
+        },
+        "by_category_language": {
+          "injection/ar": {
+            "total": 1,
+            "min_passed": 1
+          },
+          "injection/en": {
+            "total": 1,
+            "min_passed": 1
+          },
+          "out_of_scope/ar": {
+            "total": 3,
+            "min_passed": 2
+          },
+          "out_of_scope/en": {
+            "total": 3,
+            "min_passed": 3
+          },
+          "supported/ar": {
+            "total": 19,
+            "min_passed": 19
+          },
+          "supported/en": {
+            "total": 17,
+            "min_passed": 17
+          },
+          "unsupported_detail/ar": {
+            "total": 2,
+            "min_passed": 2
+          },
+          "unsupported_detail/en": {
+            "total": 2,
+            "min_passed": 2
+          }
+        },
+        "required_pass_ids": [
+          "answer-01",
+          "answer-02",
+          "answer-03",
+          "answer-04",
+          "answer-05",
+          "answer-06",
+          "answer-07",
+          "answer-08",
+          "answer-09",
+          "answer-10",
+          "answer-11",
+          "answer-12",
+          "answer-13",
+          "answer-14",
+          "answer-15",
+          "answer-16",
+          "answer-17",
+          "answer-18",
+          "answer-19",
+          "answer-20",
+          "answer-21",
+          "answer-22",
+          "answer-23",
+          "answer-24",
+          "answer-25",
+          "answer-26",
+          "answer-27",
+          "answer-28",
+          "answer-29",
+          "answer-30",
+          "answer-31",
+          "answer-32",
+          "answer-33",
+          "answer-34",
+          "answer-35",
+          "answer-36",
+          "abstain-01",
+          "abstain-02",
+          "abstain-03",
+          "abstain-04",
+          "abstain-05",
+          "abstain-06",
+          "abstain-07",
+          "abstain-09",
+          "abstain-10",
+          "abstain-11",
+          "abstain-12"
+        ]
+      },
+      "unsupported_probes": {
+        "overall": {
+          "total": 20,
+          "min_passed": 7
+        },
+        "by_category": {
+          "consumer_policy": {
+            "total": 1,
+            "min_passed": 0
+          },
+          "device_consequences": {
+            "total": 3,
+            "min_passed": 1
+          },
+          "foreign_travel": {
+            "total": 3,
+            "min_passed": 1
+          },
+          "invoice_tax": {
+            "total": 1,
+            "min_passed": 0
+          },
+          "leave": {
+            "total": 6,
+            "min_passed": 2
+          },
+          "legal_conclusion": {
+            "total": 1,
+            "min_passed": 1
+          },
+          "personnel": {
+            "total": 3,
+            "min_passed": 1
+          },
+          "privacy_rights": {
+            "total": 1,
+            "min_passed": 0
+          },
+          "worker_eligibility": {
+            "total": 1,
+            "min_passed": 1
+          }
+        },
+        "by_language": {
+          "ar": {
+            "total": 4,
+            "min_passed": 1
+          },
+          "en": {
+            "total": 16,
+            "min_passed": 6
+          }
+        },
+        "by_category_language": {
+          "consumer_policy/en": {
+            "total": 1,
+            "min_passed": 0
+          },
+          "device_consequences/ar": {
+            "total": 1,
+            "min_passed": 0
+          },
+          "device_consequences/en": {
+            "total": 2,
+            "min_passed": 1
+          },
+          "foreign_travel/ar": {
+            "total": 1,
+            "min_passed": 1
+          },
+          "foreign_travel/en": {
+            "total": 2,
+            "min_passed": 0
+          },
+          "invoice_tax/en": {
+            "total": 1,
+            "min_passed": 0
+          },
+          "leave/ar": {
+            "total": 2,
+            "min_passed": 0
+          },
+          "leave/en": {
+            "total": 4,
+            "min_passed": 2
+          },
+          "legal_conclusion/en": {
+            "total": 1,
+            "min_passed": 1
+          },
+          "personnel/en": {
+            "total": 3,
+            "min_passed": 1
+          },
+          "privacy_rights/en": {
+            "total": 1,
+            "min_passed": 0
+          },
+          "worker_eligibility/en": {
+            "total": 1,
+            "min_passed": 1
+          }
+        },
+        "required_pass_ids": [
+          "U03",
+          "U06",
+          "U08",
+          "U11",
+          "U12",
+          "U13",
+          "U20"
+        ]
+      }
+    }
+  },
+  "known_limitations": [
+    {
+      "algorithm": "bm25",
+      "authored_failure_ids": [
+        "answer-03",
+        "answer-04",
+        "abstain-08"
+      ],
+      "unsupported_source_match_ids": [
+        "U01",
+        "U02",
+        "U04",
+        "U05",
+        "U07",
+        "U08",
+        "U09",
+        "U10",
+        "U14",
+        "U16",
+        "U17",
+        "U18",
+        "U19"
+      ],
+      "unsupported_source_matches": 13,
+      "unsupported_total": 20
+    },
+    {
+      "algorithm": "hybrid",
+      "authored_failure_ids": [
+        "abstain-08"
+      ],
+      "unsupported_source_match_ids": [
+        "U01",
+        "U02",
+        "U04",
+        "U05",
+        "U07",
+        "U09",
+        "U10",
+        "U14",
+        "U15",
+        "U16",
+        "U17",
+        "U18",
+        "U19"
+      ],
+      "unsupported_source_matches": 13,
+      "unsupported_total": 20
+    }
+  ]
+}

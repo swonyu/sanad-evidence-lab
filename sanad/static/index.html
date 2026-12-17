@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f3">
+  <meta name="description" content="Sanad is a local Arabic-English evidence retrieval workbench. Inspect sources, compare retrieval methods, and measure when a system should abstain.">
+  <title>Sanad · Evidence before answers</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%231e5147'/%3E%3Cpath d='M18 22h28M18 32h19M18 42h28' stroke='%23f7f8f3' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to workspace</a>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="#ask" aria-label="Sanad home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M7 7h14M7 14h9M7 21h14"/></svg></span>
+        <span class="brand-name">sanad<span class="brand-arabic" lang="ar" dir="rtl">سند</span></span>
+      </a>
+      <nav class="workspace-tabs" role="tablist" aria-label="Workspace">
+        <button class="tab active" id="tab-ask" data-workspace="ask" role="tab" aria-selected="true" aria-controls="panel-ask" tabindex="0">Ask <span class="tab-number">01</span></button>
+        <button class="tab" id="tab-evaluation" data-workspace="evaluation" role="tab" aria-selected="false" aria-controls="panel-evaluation" tabindex="-1">Evaluation <span class="tab-number">02</span></button>
+        <button class="tab" id="tab-sources" data-workspace="sources" role="tab" aria-selected="false" aria-controls="panel-sources" tabindex="-1">Sources <span class="tab-number">03</span></button>
+      </nav>
+      <div class="connection-badge" id="connection-badge" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span id="connection-label">Connecting</span></div>
+    </header>
+
+    <main id="workspace" tabindex="-1">
+      <section id="panel-ask" class="workspace-panel" role="tabpanel" aria-labelledby="tab-ask">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="tiny-line"></span> BILINGUAL EVIDENCE ENGINE</div>
+            <h1>Evidence<br>before <em>answers.</em></h1>
+            <p class="hero-description">Ask in Arabic or English. Find the source.<br class="desktop-break"> Know when the evidence isn’t enough.</p>
+            <div class="hero-tags"><span>Arabic + English</span><span>Source-linked</span><span>Built to abstain</span></div>
+          </div>
+          <div class="evidence-illustration" aria-hidden="true">
+            <div class="illustration-grid"></div>
+            <div class="illustration-kicker">A CLEAR LINE FROM QUESTION TO SOURCE</div>
+            <div class="document-sheet sheet-back"><span></span><span></span><span></span></div>
+            <div class="document-sheet sheet-front"><div class="sheet-heading"><span class="sheet-logo">W</span><span>WAHA LOGISTICS<br><small>DEMO KNOWLEDGE BASE</small></span></div><div class="sheet-rule"></div><span class="text-line long"></span><span class="text-line"></span><div class="highlight-passage"><span></span><span></span></div><span class="text-line long"></span><span class="text-line short"></span><div class="sheet-bottom">SYNTHETIC DOCUMENT <span>↗</span></div></div>
+            <div class="evidence-seal"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-8"/></svg><span>Traceable<br><strong>by design</strong></span></div>
+            <div class="illustration-caption"><span class="crosshair">+</span> RETRIEVE. VERIFY. RESPOND.</div>
+          </div>
+        </div>
+
+        <div class="workspace-heading"><div><span class="eyebrow">THE WORKBENCH</span><h2>A question, with a paper trail.</h2></div><span class="synthetic-tag">Fictional company · synthetic data</span></div>
+        <div class="ask-layout">
+          <div class="ask-main">
+            <section class="question-card card" aria-labelledby="question-title">
+              <div class="section-label"><span class="section-number">01</span><h3 id="question-title">Ask the collection</h3><span class="language-hint">العربية / EN</span></div>
+              <p id="client-loading" class="client-loading" role="status">Question controls are waiting for the local JavaScript client. If this remains, reload the page.</p>
+              <noscript><p class="error-message">JavaScript is disabled. Questions stay in this page; sending controls are disabled.</p></noscript>
+              <form id="query-form" method="post" action="/api/query">
+                <label class="sr-only" for="question">Your question in Arabic or English</label>
+                <textarea id="question" name="question" dir="auto" rows="2" maxlength="1000" required placeholder="What would you like to verify?">كم مدة الإبلاغ عن فقدان الجهاز؟</textarea>
+                <div class="example-row"><span class="example-label">TRY</span><button class="example-chip" type="button" data-question="كم مدة الإبلاغ عن فقدان الجهاز؟" lang="ar" dir="rtl">فقدان جهاز</button><button class="example-chip" type="button" data-question="How soon must a lost device be reported?">Lost device policy</button><button class="example-chip" type="button" data-question="What is the stock price of Waha Logistics today?">Beyond the sources ↗</button></div>
+                <div class="query-controls"><div class="algorithm-field"><label for="algorithm">RETRIEVAL</label><select id="algorithm" name="algorithm"><option value="hybrid">Hybrid lexical</option><option value="bm25">BM25 baseline</option></select></div><div class="query-actions"><button class="secondary-button" id="compare-button" type="button" disabled>Compare methods</button><button class="primary-button" id="ask-button" type="submit" disabled><span>Find evidence</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></button></div></div>
+                <div class="generation-row"><label class="checkbox-label"><input type="checkbox" id="generate" aria-describedby="generation-hint" disabled><span>Use local model to select evidence</span></label><span id="generation-hint">Checking availability</span></div>
+                <div class="query-bottom"><span>Evidence excerpts by default. No model required.</span><span class="keyboard-hint"><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>↵</kbd></span></div>
+              </form>
+              <div id="query-error" class="error-message" role="alert" hidden></div>
+            </section>
+
+            <section class="comparison-card card" id="comparison-card" aria-labelledby="comparison-title" aria-busy="false" hidden>
+              <div class="section-label"><h3 id="comparison-title">Compare retrieval methods</h3><span class="small-label">NO MODEL CALLS</span></div>
+              <div id="comparison-error" class="error-message" role="alert" hidden></div>
+              <div id="comparison-content"></div>
+            </section>
+
+            <section class="answer-card card" id="answer-card" aria-labelledby="answer-title" aria-busy="false">
+              <div class="section-label"><span class="section-number">02</span><h3 id="answer-title">Matching evidence</h3><span id="answer-status" class="small-label">AWAITING QUESTION</span></div>
+              <div id="answer-content"><div class="answer-empty"><span class="empty-symbol" aria-hidden="true">↳</span><div><h4>The source is part of the answer.</h4><p>Run a question to see matching passages, retrieval scores, and the decision to return evidence or abstain.</p></div></div></div>
+            </section>
+          </div>
+          <aside class="ask-sidebar" aria-label="Collection and retrieval details">
+            <section class="collection-card card"><div class="eyebrow">THE COLLECTION</div><h3 id="corpus-name">Waha Logistics</h3><p>A fictional workplace.<br>Real retrieval decisions.</p><dl class="collection-stats"><div><dt>Documents</dt><dd id="document-count">—</dd></div><div><dt>Passages</dt><dd id="chunk-count">—</dd></div></dl><button class="text-button" data-open-workspace="sources" type="button">Explore the sources <span aria-hidden="true">↗</span></button></section>
+            <section class="trace-card card" aria-labelledby="trace-title"><div class="section-label"><h3 id="trace-title">Under the hood</h3><span class="trace-indicator" id="trace-indicator">READY</span></div><ol class="pipeline"><li><span class="pipeline-dot">1</span><div><strong>Normalize</strong><p>Arabic forms & mixed-script text</p></div></li><li><span class="pipeline-dot">2</span><div><strong>Retrieve</strong><p id="method-description">BM25 + character-level matching</p></div></li><li><span class="pipeline-dot">3</span><div><strong>Check boundaries</strong><p>Guardrails & evidence thresholds</p></div></li><li><span class="pipeline-dot">4</span><div><strong>Show the evidence</strong><p>Cited excerpts, or abstention</p></div></li></ol><div id="trace-details" class="trace-details" hidden></div><p class="method-note">Lexical retrieval, not semantic embeddings. Scores rank passages; they are not confidence probabilities.</p></section>
+          </aside>
+        </div>
+      </section>
+
+      <section id="panel-evaluation" class="workspace-panel" role="tabpanel" aria-labelledby="tab-evaluation" hidden>
+        <div class="page-heading"><div><div class="eyebrow"><span class="tiny-line"></span> EVALUATION WORKBENCH</div><h1>Measure the<br><em>trade-offs.</em></h1><p>Baseline versus hybrid. Inspect the cases,<br class="desktop-break"> not just the headline numbers.</p></div><div class="page-heading-action"><button type="button" id="run-evaluation" class="primary-button" disabled><span>Run evaluation</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 4 9 6-9 6Z"/></svg></button><button type="button" id="download-evaluation" class="secondary-button" disabled>Download evaluation JSON</button><span>Local fixtures · no model calls</span></div></div>
+        <div class="notice-strip"><span class="notice-icon" aria-hidden="true">i</span><p>A small, synthetic benchmark is a regression check, not proof of production accuracy. All results below come from an actual run.</p></div>
+        <div id="evaluation-error" class="error-message" role="alert" hidden></div>
+        <div id="evaluation-content" aria-busy="false"><div class="large-empty card"><div class="empty-symbol" aria-hidden="true">↗</div><h2>Put both methods to the test.</h2><p>Run the local benchmark to compare retrieval, abstention, and latency. No scores are filled in ahead of time.</p></div></div>
+      </section>
+
+      <section id="panel-sources" class="workspace-panel" role="tabpanel" aria-labelledby="tab-sources" hidden>
+        <div class="page-heading"><div><div class="eyebrow"><span class="tiny-line"></span> SOURCE COLLECTION</div><h1>Open the<br><em>paper trail.</em></h1><p>Every answer begins with a passage.<br class="desktop-break"> Read the collection the system can actually use.</p></div><div class="source-heading-note"><span class="synthetic-tag">100% synthetic</span><p>Waha Logistics is fictional.<br>No confidential company data.</p></div></div>
+        <div class="sources-toolbar"><label class="source-search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="m12 12 5 5"/></svg><input id="source-filter" type="search" dir="auto" placeholder="Find a document or passage…" aria-label="Filter source documents"></label><span id="sources-count" class="muted" role="status" aria-live="polite" aria-atomic="true">Loading collection…</span><button id="expand-sources" type="button" class="secondary-button" disabled>Expand all</button></div>
+        <div id="sources-error" class="error-message" role="alert" hidden></div>
+        <div id="sources-content" class="sources-grid" aria-busy="true"><div class="large-empty card"><p>Loading source documents…</p></div></div>
+        <div class="source-footnote"><span class="crosshair" aria-hidden="true">+</span><p>These documents are demonstration fixtures. They are not operational, legal, or HR guidance.</p></div>
+      </section>
+    </main>
+
+    <footer class="site-footer"><div class="footer-brand">sanad <span lang="ar" dir="rtl">سند</span><span class="footer-divider">/</span><span>Built for questions worth checking.</span></div><div>LOCAL-FIRST <span class="footer-dot">·</span> <span id="footer-version">EVIDENCE LAB</span></div></footer>
+  </div>
+  <div id="live-announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
