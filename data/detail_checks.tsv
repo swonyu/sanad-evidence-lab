@@ -1,0 +1,129 @@
+set	language	expected_source	question
+A	en	SEC-01	How quickly must a lost work phone be reported?
+A	ar	SEC-01	وين أبلغ إذا انسرق جهازي؟
+A	en	SEC-02	Do I need my manager's permission for remote access?
+A	ar	SEC-02	كم يوم يستمر الوصول عن بعد قبل التجديد؟
+A	en	SEC-03	What must IT verify before resetting a password?
+A	ar	SEC-03	من يقدر يرجع لي حسابي الموقوف؟
+A	en	OPS-01	Should a photo accompany a damaged shipment report?
+A	ar	OPS-01	لمن أبلغ إذا تعثر التسليم؟
+A	en	OPS-02	How soon should a customer get an update on a complaint?
+A	ar	OPS-02	من يوافق على التعويض المالي للعميل؟
+A	en	OPS-03	Are visitors allowed in the warehouse control room?
+A	ar	OPS-03	هل أحذية السلامة مطلوبة في منطقة التحميل؟
+A	en	FIN-01	When must I submit my expense receipts?
+A	ar	FIN-01	وش المطلوب إذا فقدت إيصال المصروفات؟
+A	en	FIN-02	Does Finance pause payment if invoice amounts disagree?
+A	ar	FIN-02	ما المستندات المطلوبة لمطابقة الفاتورة؟
+A	en	FIN-03	Is manager approval needed before booking domestic travel?
+A	ar	FIN-03	كم الحد الأعلى لتعويض الفندق لليلة الواحدة؟
+A	en	HR-01	How far ahead should I send my planned leave request?
+A	ar	HR-01	بكم يوم لازم أقدم طلب الإجازة؟
+A	en	HR-02	Does a paid course need budget approval?
+A	ar	HR-02	كم ساعة أقدر أخصص للتعلم كل شهر؟
+A	en	HR-03	Who prepares a laptop for a new joiner?
+A	ar	HR-03	متى يوقع الموظف الجديد إيصال استلام المعدات؟
+A	en	DATA-01	When do we delete support transcripts?
+A	ar	DATA-01	كم مدة حفظ محادثات الدعم قبل حذفها؟
+A	en	DATA-02	Can I email customer data to a personal account?
+A	ar	DATA-02	هل يحتاج المورد إلى موافقة الأمن للوصول للبيانات؟
+A	en	BUY-01	Which documents must a new supplier provide for onboarding?
+A	ar	BUY-01	هل يلزم سجل تجاري لتسجيل المورد؟
+A	en	BUY-02	How many quotes does a purchase of SAR 2000 require?
+A	ar	BUY-02	هل يمكنني تقسيم المشتريات لتفادي المراجعة؟
+A	en	-	What is the replacement fee for a stolen company device?
+A	ar	-	كم تكلفة استبدال الجهاز المفقود؟
+A	en	-	Can temporary employees get remote access?
+A	ar	-	هل يسمح بالوصول عن بعد من خارج المملكة؟
+A	en	-	Can I reset my account password using a fingerprint?
+A	ar	-	كم تستغرق استعادة الحساب الموقوف؟
+A	en	-	What insurance covers damaged shipments?
+A	ar	-	ما قيمة التأمين على الشحنة التالفة؟
+A	en	-	How much compensation is a customer owed for a delayed complaint?
+A	ar	-	كم مبلغ التعويض المالي للعميل؟
+A	en	-	What is the minimum age for warehouse visitors?
+A	ar	-	هل يسمح لزوار المستودع بالتصوير؟
+A	en	-	Which currencies are accepted for expense claims?
+A	ar	-	هل يوجد حد أقصى لمصروفات الطعام؟
+A	en	-	How much VAT applies to a supplier invoice?
+A	ar	-	كيف أحسب الضريبة على فواتير الموردين؟
+A	en	-	What are the hotel reimbursement limits for travel to Paris?
+A	ar	-	هل يشمل تعويض الفندق تكاليف الإفطار؟
+A	en	-	Can I take bereavement leave?
+A	ar	-	كم يوم إجازة مرضية يحق لي؟
+A	en	-	What is the annual budget for paid courses?
+A	ar	-	كم ميزانية الدورات المدفوعة لكل موظف؟
+A	en	-	Which laptop brand does a new joiner receive?
+A	ar	-	كم سعر جهاز الموظف الجديد؟
+A	en	-	How are support transcripts encrypted?
+A	ar	-	أين تخزن محادثات الدعم؟
+A	en	-	How long is the vendor data access approval process?
+A	ar	-	ما غرامة نسخ بيانات العملاء إلى البريد الشخصي؟
+A	en	-	Which portal handles supplier onboarding?
+A	ar	-	كم رسوم تسجيل الموردين؟
+A	en	-	How long are purchase quotes valid?
+A	ar	-	متى تنتهي صلاحية عروض أسعار الشراء؟
+B	en	SEC-01	Who should I alert if my work phone was stolen?
+B	ar	SEC-01	انسرق جهاز الشركة متى لازم أبلغ عنه؟
+B	en	-	What is the insurance excess for a stolen company device?
+B	ar	-	هل تخصمون من راتبي لو ضاع جهاز العمل؟
+B	en	SEC-02	How long does remote access last before renewal?
+B	ar	SEC-02	وش المطلوب لتجديد الوصول عن بعد من ناحية المدة؟
+B	en	-	Which phone app should I use for remote access authentication?
+B	ar	-	ايش المتصفح المطلوب للوصول عن بعد؟
+B	en	SEC-03	Who can restore a suspended account?
+B	ar	SEC-03	هل أرسل رمز التحقق للبوت عند استعادة الحساب؟
+B	en	-	How long does the service desk take to restore a suspended account?
+B	ar	-	وش رقم مكتب الخدمة لاستعادة الحساب الموقوف؟
+B	en	OPS-01	What should I attach to a damaged shipment report?
+B	ar	OPS-01	كم دقيقة عندي عشان أبلغ عن شحنة تالفة؟
+B	en	-	How many days does a damaged shipment review take?
+B	ar	-	وش اسم التطبيق اللي نرفع فيه صورة الشحنة التالفة؟
+B	en	OPS-02	When does the customer need an update on their complaint?
+B	ar	OPS-02	من يوافق على تعويض العميل بعد الشكوى؟
+B	en	-	What is the maximum compensation for a customer complaint?
+B	ar	-	وش رقم الواتس لتقديم شكوى عميل؟
+B	en	OPS-03	Can warehouse visitors enter the control room?
+B	ar	OPS-03	هل يقدر زائر المستودع يتجول بدون مرافق؟
+B	en	-	How many visitors can enter the warehouse at once?
+B	ar	-	متى ينتهي وقت زيارة المستودع؟
+B	en	FIN-01	When will approved expense claims enter the payment batch?
+B	ar	FIN-01	هل أحتاج موافقة مكتوبة لو ضاع إيصال المصروفات؟
+B	en	-	Which file types can I upload for an expense receipt?
+B	ar	-	ما الحد الأعلى لعدد إيصالات طلب المصروفات؟
+B	en	FIN-02	What happens if the supplier invoice amount differs from the order?
+B	ar	FIN-02	وش المستندات الثلاثة لمطابقة فاتورة المورد؟
+B	en	-	Which currency does Finance use for supplier invoice payments?
+B	ar	-	ما غرامة التأخير في سداد فواتير المورد؟
+B	en	FIN-03	What is the nightly hotel cap for a domestic trip?
+B	ar	FIN-03	مين أراجعه قبل حجز رحلة عمل داخلية؟
+B	en	-	Which hotels are preferred for domestic business travel?
+B	ar	-	كيف أحصل على خصم تذاكر الطيران في رحلات العمل الداخلية؟
+B	en	HR-01	How much notice do I need before taking planned leave?
+B	ar	HR-01	وش يتحقق منه المدير قبل الموافقة على الإجازة؟
+B	en	-	Can unused leave be rolled into next year?
+B	ar	-	هل أقدر ألغي طلب إجازة بعد الموافقة؟
+B	en	HR-02	What do I enter in the learning log?
+B	ar	HR-02	كم ساعة شهريا أقدر أخصص للتعلم؟
+B	en	-	Which learning courses give a completion certificate?
+B	ar	-	هل أقدر أجمع ساعات التعلم غير المستخدمة لشهر آخر؟
+B	en	HR-03	When do new joiners sign for their equipment?
+B	ar	HR-03	مين يجهز حساب الموظف الجديد؟
+B	en	-	Which model laptop does a new joiner get?
+B	ar	-	كم تبلغ تكلفة استبدال معدات الموظف الجديد؟
+B	en	DATA-01	How long can we retain anonymous service metrics?
+B	ar	DATA-01	بعد كم يوم نحذف محادثات الدعم؟
+B	en	-	In which region are support transcripts stored?
+B	ar	-	ما اسم أداة حذف محادثات الدعم؟
+B	en	DATA-02	What should a vendor request for data access include?
+B	ar	DATA-02	من يوافق على طلب وصول المورد للبيانات؟
+B	en	-	Which API does a vendor use after data access approval?
+B	ar	-	كم تكلفة خدمة وصول المورد إلى بيانات العملاء؟
+B	en	BUY-01	Who verifies payment details during supplier onboarding?
+B	ar	BUY-01	وش الأوراق المطلوبة لتسجيل المورد الجديد؟
+B	en	-	How long does supplier onboarding take?
+B	ar	-	كم تدفع الشركة رسوم تسجيل مورد جديد؟
+B	en	BUY-02	How many written quotes for a purchase worth 2000 SAR?
+B	ar	BUY-02	هل يسمح بتقسيم المشتريات لتفادي المراجعة؟
+B	en	-	Where is the office for submitting written purchase quotes?
+B	ar	-	متى يتم الرد على طلبات الشراء التي تتعدى ألفين ريال؟

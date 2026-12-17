@@ -1,0 +1,241 @@
+"""Lexical checks on hybrid candidates, after ranking. These cannot prove support."""
+from __future__ import annotations
+
+import re
+from collections.abc import Collection
+
+from .retrieval import normalize, tokenize
+
+_UNIT = re.compile(
+    r'\b(?:minutes?|hours?|days?|weeks?|months?|years?|'
+    r'(?:ال)?(?:دقيقه|دقائق|ساعه|ساعتين|ساعات|يوما?|ايام|اسبوع|اسابيع|شهرا?|اشهر))\b')
+_DURATION = re.compile(
+    r'\b(?:how long|how soon|how quickly|how early|duration|length of|time|notice|'
+    r'(?:ال)?(?:مده|وقت)|يستغرق|تستغرق)\b')
+_RIYAL = re.compile(r'\b(?:(?:saudi )?riyals?|sar|(?:بال)?ريالا?|ريالات)\b')
+_MONEY = re.compile(_RIYAL.pattern + r'|[%$٪]')
+_CHARGES = tuple(set(tokenize(words, True)) for words in (
+    'tax taxes VAT ضريبة ضرائب', 'fee fees رسوم', 'fine fines غرامة غرامات',
+    'salary salaries راتب رواتب', 'insurance تأمين'))
+_COST = set(tokenize('price cost سعر تكلفة', True)) | set.union(*_CHARGES)
+_FINANCIAL = _COST | set(tokenize(
+    'payment budget compensation reimbursement pay refund allowance تعويض بدل ميزانية سداد أجر', True))
+_LIMIT = re.compile(r'\b(?:minimum|maximum|cap|limit|(?:ال)?(?:قيمه|حد|سقف))\b')
+_AMOUNT = re.compile(
+    r'\b(?:what amount|(?:what (?:is|was|will be)|at what) (?:the )?(?:\w+ ){0,3}amount|'
+    r'(?:كم|ما) (?:هو )?(?:ال)?مبلغ)\b')
+_GENERIC_FIELDS = {
+    'document', 'item', 'requirement', 'information', 'detail', 'step', 'team',
+    'department', 'person', 'rule', 'process', 'action', 'condition', 'type', 'kind',
+    'time', 'day', 'date', 'amount', 'number', 'limit', 'deadline', 'rate',
+}
+_REFERRAL = re.compile(r'\b(?:who|whom|which (?:team|department|person)|من|مين)\b')
+_CONTACT = re.compile(r'\b(?:contact|ask|reach|[ايت]?تواصل|اتصل|اسال)\b')
+_SECOND_QUESTION = re.compile(
+    r'[?؟]\s*(?=\w)|\band (?=(?:what|who|where|when|how|why|which)\b)|'
+    r'\bو(?=(?:ماذا|كيف|اين|متي|لماذا|كم)\b)')
+_DISCLAIMER = re.compile(r'\b(?:does not specify|not specified|no .+ specified|لا تحدد|لم تحدد)\b')
+_NUMBER = re.compile(r'\d|\b(?:one|two|three|واحد|اثنين|ثلاثه|عرضي)\b')
+
+
+def _base(word: str) -> str:
+    """Compare a few plural, verb and Arabic possessive endings."""
+    if _RIYAL.fullmatch(word):
+        return 'sar'
+    for suffix in ('ing', 'ed', 's', 'ات', 'تها', 'ته', 'ه'):
+        if word.endswith(suffix) and len(word) - len(suffix) >= 3:
+            return word.removesuffix(suffix)
+    return word
+
+
+def inflected_overlap(terms: set[str], source: set[str]) -> set[str]:
+    """Return extra stems, without counting a literal match twice."""
+    literal = {_base(t) for t in terms & source}
+    return ({_base(t) for t in terms} & {_base(t) for t in source}) - literal
+
+
+def asks_for_contact(query: str) -> bool:
+    """A request for a referral can be answered even when the benefit is unspecified."""
+    return bool(_REFERRAL.search(query) and _CONTACT.search(query))
+
+
+def _missing_field(query: str, source: set[str], body: str) -> bool:
+    # A specific object requested by name needs more than surrounding topic words.
+    # Broad requests for lists or instructions can be answered without repeating
+    # the generic noun (e.g. "which documents" can be a list of documents).
+    focus = re.search(
+        r'\bwhich (?!of\b)'
+        r'(\w+)(?: (\w+) (?=(?:can|do|does|should|must|is|are|will)\b))?', query)
+    if focus:
+        for word in focus.groups():
+            if not word or word in _GENERIC_FIELDS or word.removesuffix('s') in _GENERIC_FIELDS:
+                continue
+            if word not in source and not inflected_overlap({word}, source):
+                return True
+    if re.search(r'\b(?:email address|عنوان البريد)\b', query):
+        return '@' not in body
+    call_number = re.search(r'\bnumber\b', query)
+    call_number = call_number and re.search(r'\b(?:call|dial|phone|telephone|extension)\b', query)
+    if call_number or re.search(r'\b(?:رقم|number of the|which number|account number)\b', query):
+        # A long number alone could be a price, an employee count or a date.
+        # Require an identifier label and exclude amounts and time quantities.
+        stripped = re.sub(_MONEY.pattern + r'\s*\d+|\d+\s*(?:' + _MONEY.pattern + '|' + _UNIT.pattern + ')', '', body)
+        return not re.search(r'\b(?:رقم|هاتف|اتصل|phone|call|extension|number)\b[^.;؛\d]{0,50}\d{3,}', stripped)
+    named = re.search(r'\b(?:اسم|name of the|location of the|where is the) (\w+)', query)
+    return bool(named and set(tokenize(named[1], True)) - source)
+
+
+def _notice_only(query: str, body: str) -> bool:
+    """Days before an event describe advance notice, not the event's length."""
+    if not (_DURATION.search(query) or _UNIT.search(query)):
+        return False
+    without_notice, notices = re.subn(r'\bdays before\b|\bقبل\b[^.؛]{0,50}\bايام\b', '', body)
+    # A separate quantified duration may explicitly supply an allowance.
+    # A calendar label such as "the first day" is not another allowance.
+    if not notices or re.search(r'\b(?:\d+|one|two|three) (?:business )?' + _UNIT.pattern, without_notice):
+        return False
+    if re.search(r'\b(?:before|prior|advance|ahead|notice|lead time|how early|قبل|اقدم|ل?تقديم)\b', query):
+        # Keep modifiers such as a particular leave type attached to the noun.
+        leave_type = re.search(
+            r'\b(?:for|of) (?:(?:a|an|the|my|our|your|their|his|her) )?(?:(\w+) )?leave\b', query)
+        return bool(leave_type and leave_type[1] and leave_type[1] + ' leave' not in body)
+    # A question about the submission time still asks for a deadline.
+    return not re.search(r'\b(?:when|what time|how soon)\b.*\bsubmit\b', query)
+
+
+def _unknown_place(query: str, source: set[str], vocabulary: Collection[str]) -> bool:
+    """Do not apply a local amount to a destination absent from the handbook."""
+    locations = _RIYAL.sub('sar', query)
+    for match in re.finditer(r'\b(in|to|from|for|during|في|الي)\s+(\w+)\b', locations):
+        prep, word = match.groups()
+        if word == 'sar' or all(t in vocabulary for t in tokenize(word, True)):
+            continue
+        # "For" can introduce an expense followed by its own context, as in
+        # "for lodging on domestic trips". Check the context in the passage.
+        if prep == 'for':
+            context = re.match(r'\s+(?:on|in|during|while|when)\s+([^.!?]+)', locations[match.end():])
+            if context and source.intersection(tokenize(context[1], True)):
+                continue
+        return True
+    return False
+
+
+def detail_gap(query: str, terms: set[str], doc: dict, arabic: bool, vocabulary: Collection[str]) -> str | None:
+    """Check for a missing detail in the language of the displayed excerpt."""
+    title = set(tokenize(doc['title_ar' if arabic else 'title'], True))
+    text = normalize(doc['text_ar' if arabic else 'text_en'])
+    body = ' '.join(c for c in re.split(r'[.;؛]', text) if not _DISCLAIMER.search(c))
+    source = title | set(tokenize(body, True))
+    # Check each explicit question separately. A match for one topic does
+    # not establish support for another question joined with "and".
+    clauses = _SECOND_QUESTION.split(query)
+    if len(clauses) > 1:
+        context = set(tokenize(doc['text'], True))
+        for index, clause in enumerate(clauses):
+            # A pronoun can refer to the preceding topic. The duration and
+            # action checks below still apply to the whole question.
+            if index and _DURATION.search(clause) and re.search(r'\b(?:it|they|this|that)\b', clause):
+                continue
+            clause_terms = set(tokenize(clause, True))
+            if len(clause_terms & context) < min(2, len(clause_terms)):
+                return 'partial_question'
+    if terms & (set(tokenize(text, True)) - source) - {'rate'}:
+        if not (asks_for_contact(query) and _CONTACT.search(body)):
+            return 'only_in_disclaimer'
+    if _missing_field(query, source, body):
+        return 'missing_field'
+    duration = _DURATION.search(query) or _UNIT.search(query)
+    # Both halves identify the topic in a mixed-language question. Units
+    # and requested facts must still occur in the displayed paragraph.
+    topic = set(tokenize(doc['text'], True)) if arabic and re.search('[a-z]', query) else source
+    if duration and len(terms) > 1 and not any(
+            not (_UNIT.fullmatch(t) or _DURATION.fullmatch(t)) for t in terms & topic):
+        return 'time_word_only'
+    if _DURATION.search(query) and not _UNIT.search(body):
+        return 'missing_duration'
+    # A deadline can only support the operation it describes. Look for
+    # English infinitives and common Arabic verbal nouns after a duration.
+    task = re.search(r'\btakes? to (\w+)\b|\b(?:ال)?مده (?:ال)?(است\w{3,}|ت\w{2}ي\w+)\b', query)
+    if duration and task:
+        action = task[1] or task[2]
+        if action not in topic and not inflected_overlap({action}, topic):
+            return 'missing_action'
+    # A number for one kind of charge cannot establish a different one.
+    if any(terms & group and not source & group for group in _CHARGES):
+        return 'missing_charge'
+    # Amounts mentioned in a condition (e.g. inconsistent invoice amounts)
+    # are distinct from questions asking for a specific sum.
+    if _AMOUNT.search(query) and not _MONEY.search(body):
+        return 'missing_amount'
+    if _LIMIT.search(query) and not (_NUMBER.search(body) or _LIMIT.search(body) or _UNIT.search(body)):
+        return 'missing_limit'
+    if not _MONEY.search(body):
+        if (('how much' in query and not duration) or (_COST & (terms - source))
+                or (_LIMIT.search(query) and terms & _FINANCIAL)):
+            return 'missing_amount'
+    if _notice_only(query, body):
+        return 'notice_period_only'
+    if re.search(r'\b(?:how many|كم|ل?عدد)\b', query):
+        values = re.sub(r'\d+ (?:business )?' + _UNIT.pattern, '', body)
+        if not (duration and _UNIT.search(body)) and not _NUMBER.search(values):
+            return 'missing_quantity'
+    if _MONEY.search(body) and _unknown_place(query, source, vocabulary):
+        return 'unknown_qualifier'
+    # Do not transfer a familiar operation to a different subject.
+    action = re.search(r'\b(?:can|may) (?:i|we) (\w{4,})\b', query)
+    if action and action[1] in vocabulary and not any(
+            t.startswith(action[1].removesuffix('e').removesuffix('y')) for t in source):
+        return 'missing_action'
+    # Keep partial matches supported by the title or an inflected second term.
+    if len(terms) >= 4 and len(terms & source) == 1 and not (terms & title):
+        if not any(len(q) >= 4 and (q.startswith(t) or q.endswith(t) or t.startswith(q))
+                   for q in terms for t in (title if q in source else source) if len(t) >= 4):
+            return 'incidental_match'
+    return None
+
+
+def select_hybrid(candidates: list[dict], query: str, terms: set[str], arabic: bool,
+                  vocabulary: Collection[str], guards: list[str]) -> list[dict]:
+    """Filter retrieved passages without changing their original ranks or scores."""
+    title_key, text_key = ('title_ar', 'text_ar') if arabic else ('title', 'text_en')
+    selected = []
+    leader_hits = 0
+    rejected_topic = set()
+    asks_list = terms & {'documents', 'requirements', 'items', 'steps', 'مستندات', 'اوراق', 'متطلبات', 'خطوات'}
+    for doc in candidates:
+        literal = len(terms & set(tokenize(doc['text'], True)))
+        # A replacement needs enough distinct processed terms to equal the
+        # rejected leader. A variant can help but cannot create a hit alone.
+        required = max((len(terms) + 3) // 4, leader_hits if not selected else 0)
+        needs_variant = literal < required
+        if needs_variant:
+            extra = inflected_overlap(terms, set(tokenize(doc[text_key], True)))
+            if not literal or literal + len(extra) < required:
+                if doc['rank'] == 1:
+                    guards.append('insufficient_evidence')
+                    return []
+                continue
+        if doc['rank'] == 1:
+            leader_hits = literal
+        if rejected_topic and not rejected_topic.intersection(tokenize(doc['text'], True)):
+            continue
+        gap = detail_gap(query, terms, doc, arabic, vocabulary)
+        if gap:
+            if not selected:
+                guards.append(gap)
+                if gap == 'notice_period_only':
+                    rejected_topic = terms.intersection(tokenize(doc[title_key], True))
+            continue
+        # A policy covering the entire named topic can outrank another policy
+        # that mentions the topic in passing, e.g. a prerequisite for an invoice.
+        title = set(tokenize(doc[title_key], True))
+        names_topic = bool(asks_list) and len(title) >= 2 and all(
+            t in terms or inflected_overlap({t}, terms) for t in title)
+        selected.append((doc, needs_variant, names_topic))
+    if selected:
+        if not selected[0][2] and any(named for _, _, named in selected):
+            selected.sort(key=lambda row: not row[2])
+            guards.append('topic_title_match')
+        if selected[0][1]:
+            guards.append('inflection_match')
+    return [doc for doc, _, _ in selected]

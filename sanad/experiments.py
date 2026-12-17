@@ -38,7 +38,7 @@ PROBE_TOPICS = {
 
 def experiment_implementation_fingerprint() -> str:
     return hashlib.sha256(b''.join((ROOT / 'sanad' / name).read_bytes()
-                                  for name in ['retrieval.py', 'engine.py', 'evaluate.py', 'report_validation.py', 'validation.py', 'experiment_validation.py', 'experiment_controls.py', 'experiments.py'])).hexdigest()
+                                  for name in ['retrieval.py', 'engine.py', 'details.py', 'evaluate.py', 'report_validation.py', 'validation.py', 'experiment_validation.py', 'experiment_controls.py', 'experiments.py'])).hexdigest()
 
 
 EXPERIMENT_IMPLEMENTATION_FINGERPRINT = experiment_implementation_fingerprint()

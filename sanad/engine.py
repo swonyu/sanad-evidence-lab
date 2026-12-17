@@ -10,6 +10,7 @@ import threading
 import time
 import uuid
 
+from .details import asks_for_contact, select_hybrid
 from .retrieval import EvidenceIndex, normalize, tokenize
 from .validation import strict_json_loads
 
@@ -162,25 +163,40 @@ class EvidenceEngine:
         generation_ms = 0.0
         query_terms = set(tokenize(question, algorithm == 'hybrid'))
         matched = set()
+        related = []
         kind = 'none'
         if INJECTION.search(normalized):
             status, reason = 'blocked', 'instruction_override_detected'
             guards.append('instruction_override_blocked')
-        elif any(set(tokenize(p, True)) and len(set(tokenize(p, True)) & set(tokenize(question, True))) / len(set(tokenize(p, True))) >= .85 for group in NOT_COVERED for p in group):
+        elif not (algorithm == 'hybrid' and asks_for_contact(normalized)) and any(set(tokenize(p, True)) and len(set(tokenize(p, True)) & set(tokenize(question, True))) / len(set(tokenize(p, True))) >= .85 for group in NOT_COVERED for p in group):
             status, reason = 'abstained', 'detail_not_covered_by_sources'
             guards.append('explicit_source_gap')
         else:
             citations = self.index.retrieve(question, algorithm, top_k)
             matched = query_terms & set(tokenize(citations[0]['text'], algorithm == 'hybrid')) if citations else set()
-            if not citations or len(matched) / max(len(query_terms), 1) < .25:
+            if algorithm == 'hybrid' and citations:
+                selected = select_hybrid(citations, normalized, query_terms, arabic, self.index.aware.idf, guards)
+                if selected:
+                    matched = query_terms & set(tokenize(selected[0]['text'], True))
+                elif 'insufficient_evidence' not in guards:
+                    status, reason = 'abstained', 'unmatched_detail'
+                    related = [{k: d[k] for k in ('id', 'title', 'title_ar', 'version', 'source_sha256', 'rank')}
+                               for d in citations]
+                else:
+                    status, reason = 'abstained', 'insufficient_lexical_evidence'
+                citations = selected
+            elif not citations or len(matched) / max(len(query_terms), 1) < .25:
                 status, reason, citations = 'abstained', 'insufficient_lexical_evidence', []
                 guards.append('insufficient_evidence')
-            else:
+            if citations:
                 chosen = citations[0]
                 answer = chosen['text_ar'] if arabic else chosen['text_en']
                 kind = 'extractive'
         retrieval_ms = (time.perf_counter() - started) * 1000
-        if status != 'evidence_found':
+        if related:
+            answer = ('وجدت كلمات مشتركة مع سؤالك، لكنني لم أجد ما يكفي للإجابة عن التفاصيل المطلوبة.'
+                      if arabic else 'Some words matched, but I could not find enough evidence for the requested detail.')
+        elif status != 'evidence_found':
             answer = 'لا أستطيع الإجابة من الوثائق التجريبية المتاحة. حاول سؤالاً يتعلق بسياسات العرض.' if arabic else 'I cannot answer from the available demo documents. Try a question covered by the fictional handbook.'
         elif generate:
             gstart = time.perf_counter()
@@ -209,6 +225,7 @@ class EvidenceEngine:
                     guards.append('generation_fallback')
             generation_ms = (time.perf_counter() - gstart) * 1000
         return {'question': question, 'algorithm': algorithm, 'status': status, 'support_assessment': support_assessment, 'reason': reason, 'answer': answer, 'answer_kind': kind,
+                'related_sources': related,
                 'citations': [{k: d[k] for k in ['id', 'title', 'title_ar', 'text', 'score', 'rank', 'version', 'source_sha256']} for d in citations],
                 'trace': {'request_id': uuid.uuid4().hex[:12], 'latency_ms': round((time.perf_counter() - started) * 1000, 3), 'retrieval_ms': round(retrieval_ms, 3), 'generation_ms': round(generation_ms, 3), 'query_language': 'ar' if arabic else 'en', 'normalized_query': normalized if algorithm == 'hybrid' else question.lower(), 'query_terms': sorted(query_terms), 'matched_terms': sorted(matched), 'coverage_ratio': round(len(matched) / max(len(query_terms), 1), 4), 'guardrails': guards, 'corpus_fingerprint': self.index.fingerprint}, 'generation': generation}
 

@@ -149,12 +149,13 @@ class RetrievalTests(unittest.TestCase):
                 self.assertGreaterEqual(result['metrics'][metric], 0)
                 self.assertLessEqual(result['metrics'][metric], 1)
 
-    def test_known_false_positive_remains_visible(self):
+    def test_branch_count_is_a_false_positive_only_in_the_bm25_control(self):
         # Regression documents a limitation instead of relabeling the case to inflate metrics.
         report = evaluate(self.engine, save=False)
         for result in report['results']:
             row = next(r for r in result['cases'] if r['id'] == 'abstain-08')
-            self.assertFalse(row['passed'])
+            self.assertEqual(row['passed'], result['algorithm'] == 'hybrid')
+            self.assertEqual(row['retrieved_ids'], [] if result['algorithm'] == 'hybrid' else ['BUY-01'])
             self.assertTrue(row['should_abstain'])
 
 

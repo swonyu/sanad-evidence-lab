@@ -137,10 +137,13 @@ class RegressionGateTests(unittest.TestCase):
             cls.report = run_experiments()
         cls.baseline = json.loads(GATES.read_bytes())
 
-    def test_current_declared_baseline_passes_and_keeps_known_failures(self):
+    def test_declared_baseline_stays_visible_alongside_updated_engine(self):
         result = check_regression(self.report, self.baseline)
         self.assertTrue(result['passed'], result)
-        self.assertEqual(len(result['current_unsupported_source_match_ids']['hybrid']), 13)
+        self.assertEqual(len(result['current_unsupported_source_match_ids']['bm25']), 13)
+        self.assertEqual(result['current_unsupported_source_match_ids']['hybrid'], ['U16'])
+        self.assertEqual(result['baseline_known_limitations'], self.baseline['known_limitations'])
+        self.assertEqual(self.report['failure_analysis'][1]['authored']['overall']['passed'], 48)
         self.assertEqual(self.report['failure_analysis'][1]['unsupported_probes']['overall']['total'], 20)
         self.assertEqual(len(self.report['failure_analysis'][1]['unscored_review_ids']), 12)
         self.assertIn('not independently sampled', self.report['interval_warning'])
@@ -187,7 +190,8 @@ class RegressionGateTests(unittest.TestCase):
     def test_previously_passing_negative_cannot_trade_places_with_known_failure(self):
         report = copy.deepcopy(self.report)
         rows = report['failure_analysis'][1]['probe_cases']
-        was_passed = next(r for r in rows if r['passed'])
+        protected = self.baseline['engine']['hybrid']['unsupported_probes']['required_pass_ids']
+        was_passed = next(r for r in rows if r['id'] in protected)
         was_failed = next(r for r in rows if not r['passed'])
         for row, passed in [(was_passed, False), (was_failed, True)]:
             row.update(passed=passed, source_match=not passed, status='abstained' if passed else 'evidence_found')

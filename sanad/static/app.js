@@ -25,7 +25,14 @@
 
   const digest = value => typeof value === 'string' && /^[a-f0-9]{64}$/i.test(value);
   const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-  const validCitation = value => record(value) && typeof value.id === 'string' && value.id.length > 0 && typeof value.title === 'string' && typeof value.text === 'string' && typeof value.version === 'string' && value.version.length > 0 && digest(value.source_sha256);
+  const validReference = value => record(value) && typeof value.id === 'string' && value.id.length > 0 && typeof value.title === 'string' && typeof value.version === 'string' && value.version.length > 0 && digest(value.source_sha256);
+
+  const validCitation = value => validReference(value) && typeof value.text === 'string';
+  const validRelated = value => value.related_sources === undefined || (
+    Array.isArray(value.related_sources) && value.related_sources.length <= 5 &&
+    value.related_sources.every(item => validReference(item) && typeof item.title_ar === 'string') &&
+    (!value.related_sources.length || (value.status === 'abstained' && !value.citations.length))
+  );
 
   function observeCorpus(fingerprint, origin) {
     if (!digest(fingerprint) || state.corpusFingerprint === fingerprint) return;
@@ -234,7 +241,7 @@
     try {
       const data = await request('/api/query', { method: 'POST', body: JSON.stringify(payload) }, payload.generate ? 120000 : 45000);
       if (!['answered', 'evidence_found', 'abstained', 'blocked'].includes(data.status)) throw new Error('The server returned an unexpected answer format.');
-      if (!record(data.trace) || !digest(data.trace.corpus_fingerprint) || !Array.isArray(data.citations) || data.citations.some(citation => !validCitation(citation))) throw new Error('The server returned invalid evidence records.');
+      if (!record(data.trace) || !digest(data.trace.corpus_fingerprint) || !Array.isArray(data.citations) || data.citations.some(citation => !validCitation(citation)) || !validRelated(data)) throw new Error('The server returned invalid evidence records.');
       observeCorpus(data.trace.corpus_fingerprint, 'query');
       if ($('#connection-badge').classList.contains('offline')) loadStatus();
       renderAnswer(data);
@@ -284,7 +291,7 @@
     try {
       const response = await request('/api/compare', { method: 'POST', body: JSON.stringify({ question, top_k: 3 }) });
       if (!Array.isArray(response.results) || response.results.length !== 2 || !['bm25', 'hybrid'].every(id => response.results.some(item => record(item) && item.algorithm === id)) || response.generation_used !== false) throw new Error('The server returned an unexpected no-model comparison. Results were not displayed.');
-      if (response.results.some(result => !record(result) || !record(result.trace) || !digest(result.trace.corpus_fingerprint) || !Array.isArray(result.citations) || result.citations.some(citation => !validCitation(citation))) || new Set(response.results.map(result => result.trace.corpus_fingerprint)).size !== 1) throw new Error('The server returned invalid or mixed-snapshot comparison records.');
+      if (response.results.some(result => !record(result) || !record(result.trace) || !digest(result.trace.corpus_fingerprint) || !Array.isArray(result.citations) || result.citations.some(citation => !validCitation(citation)) || !validRelated(result)) || new Set(response.results.map(result => result.trace.corpus_fingerprint)).size !== 1) throw new Error('The server returned invalid or mixed-snapshot comparison records.');
       observeCorpus(response.results[0].trace.corpus_fingerprint, 'comparison');
       renderComparison(response);
       if ($('#connection-badge').classList.contains('offline')) loadStatus();
@@ -302,6 +309,25 @@
     }
   });
 
+  function appendRelated(target, result) {
+    if (!result.related_sources?.length) return;
+    const ar = result.trace.query_language === 'ar';
+    const list = el('details', 'comparison-trace related-sources');
+    list.lang = ar ? 'ar' : 'en';
+    list.dir = ar ? 'rtl' : 'ltr';
+    list.append(el('summary', '', ar ? 'استعرض المصادر التي تطابق بعض الكلمات' : 'Inspect keyword matches'));
+    for (const source of result.related_sources) {
+      const button = el('button', 'citation-open', (ar && source.title_ar) || source.title);
+      button.type = 'button';
+      button.append(' · ', el('bdi', '', source.id));
+      button.addEventListener('click', () => openSource(source, result.trace.corpus_fingerprint, true));
+      const row = el('div');
+      row.append(button);
+      list.append(row);
+    }
+    target.append(list);
+  }
+
   function renderComparison(response) {
     const target = $('#comparison-content');
     target.replaceChildren();
@@ -318,11 +344,17 @@
       summary.append(el('span', '', ({ evidence_found: 'Source match', answered: 'Source match', abstained: 'Abstained', blocked: 'Blocked' }[result.status] || 'Unknown status')), el('span', '', time(result.trace?.latency_ms)));
       method.append(summary);
       const citations = Array.isArray(result.citations) ? result.citations : [];
-      if (!citations.length) method.append(el('p', 'answer-note', 'No source matches were returned.'));
+      if (result.related_sources?.length) {
+        const explanation = el('p', 'answer-note', result.answer);
+        explanation.dir = 'auto';
+        explanation.lang = result.trace.query_language;
+        method.append(explanation);
+        appendRelated(method, result);
+      } else if (!citations.length) method.append(el('p', 'answer-note', 'No source matches were returned.'));
       citations.forEach((citation, index) => {
         const source = el('article', 'comparison-source');
-        const title = el('h5', '', `${citation.rank || index + 1}. ${citation.title || citation.id || 'Untitled source'}`);
-        const metadata = el('p', 'citation-id', `${citation.id || 'Unknown source'}${citation.version ? ` · version ${citation.version}` : ''}`);
+        const title = el('h5', '', `${index + 1}. ${citation.title || citation.id || 'Untitled source'}`);
+        const metadata = el('p', 'citation-id', `${citation.id || 'Unknown source'}${citation.version ? ` · version ${citation.version}` : ''}${Number.isInteger(citation.rank) ? ` · raw rank ${citation.rank}` : ''}`);
         const score = el('p', 'comparison-score', finite(citation.score) ? `Within-method score: ${citation.score.toFixed(3)}` : 'Score not returned');
         const actions = el('div', 'comparison-source-actions');
         const open = el('button', 'citation-open', 'Read source ↗');
@@ -361,7 +393,9 @@
       target.append(el('dt', '', label), value);
     });
     target.append(el('dt', '', 'Lexical token coverage'), el('dd', 'lexical-coverage', finite(trace.coverage_ratio) && trace.coverage_ratio >= 0 && trace.coverage_ratio <= 1 ? `${(trace.coverage_ratio * 100).toFixed(1)}%` : 'Not returned'));
-    target.append(el('dd', 'coverage-explanation', 'Share of this method’s query terms matched in the leading passage. Tokenization differs by method. This is not confidence or verified relevance.'));
+    if (trace.guardrails?.includes('inflection_match')) target.append(el('dd', 'coverage-explanation', 'A related word form helped select this passage. The coverage percentage excludes that extra match.'));
+    if (trace.guardrails?.includes('topic_title_match')) target.append(el('dd', 'coverage-explanation', 'A complete topic title moved this passage ahead of a higher raw score.'));
+    target.append(el('dd', 'coverage-explanation', 'Share of processed query terms found in the leading bilingual source, including its titles. Hybrid search normalizes Arabic and applies vocabulary rules. On abstention, coverage can describe an unselected result. It does not measure relevance.'));
   }
 
   function citationActionName(action, citation, context = '') {
@@ -493,7 +527,8 @@
     } else if (!answered) {
       content.append(el('p', 'answer-text', data.status === 'blocked' ? 'This request did not pass the boundary checks.' : 'There is not enough evidence in this collection to answer.'));
     }
-    if (data.reason) {
+    if (data.related_sources?.length) appendRelated(content, data);
+    else if (data.reason) {
       const reasons = { instruction_override_detected: 'The question appears to ask the system to override its instructions. Try a question about the source documents.', detail_not_covered_by_sources: 'The requested detail is not covered by these sources.', insufficient_lexical_evidence: 'The retrieved text did not meet the evidence threshold for this question.', model_found_insufficient_evidence: 'The local model did not find a source passage that supports the requested detail.' };
       const reason = el('p', 'answer-reason', reasons[data.reason] || String(data.reason).replaceAll('_', ' '));
       content.append(reason);
@@ -518,14 +553,14 @@
         const card = el('article', `citation${selected ? ' selected-citation' : ''}`);
         if (selected) card.append(el('div', 'selected-citation-label', 'SELECTED PASSAGE'));
         const top = el('div', 'citation-top');
-        top.append(el('span', 'citation-rank', `[${citation.rank || index + 1}]`), el('h5', 'citation-title', citation.title || citation.id || 'Untitled passage'));
+        top.append(el('span', 'citation-rank', `[${index + 1}]`), el('h5', 'citation-title', citation.title || citation.id || 'Untitled passage'));
         const score = el('span', 'citation-score', finite(citation.score) ? `score ${citation.score.toFixed(3)}` : 'score not recorded');
         score.title = 'Retrieval relevance score, not a probability of correctness.';
         top.append(score);
         const passage = el('div', 'citation-text');
         appendBidiText(passage, citation.text || 'No passage text returned.');
         const foot = el('div', 'citation-foot');
-        foot.append(el('span', 'citation-id', `${citation.id || 'Unknown source'}${citation.version ? ` · version ${citation.version}` : ''}`));
+        foot.append(el('span', 'citation-id', `${citation.id || 'Unknown source'}${citation.version ? ` · version ${citation.version}` : ''}${Number.isInteger(citation.rank) ? ` · raw rank ${citation.rank}` : ''}`));
         const open = el('button', 'citation-open', 'Read source ↗');
         open.type = 'button';
         open.setAttribute('aria-label', citationActionName('Read source', citation));
@@ -707,14 +742,14 @@
     syncExpandLabel();
   });
 
-  async function openSource(citation, fingerprint) {
+  async function openSource(citation, fingerprint, refresh = false) {
     const sequence = ++state.sourceOpenRequest;
     const id = String(citation.id || '');
     const matches = doc => doc && doc.id === id && (!citation.version || doc.version === citation.version) && (!citation.source_sha256 || doc.source_sha256 === citation.source_sha256);
     setWorkspace('sources');
     state.sourceFilter = '';
     $('#source-filter').value = '';
-    if (!state.sourcesLoaded || (fingerprint && state.documentsFingerprint !== fingerprint) || !matches(state.documents.find(doc => doc.id === id))) await loadSources();
+    if (refresh || !state.sourcesLoaded || (fingerprint && state.documentsFingerprint !== fingerprint) || !matches(state.documents.find(doc => doc.id === id))) await loadSources();
     if (sequence !== state.sourceOpenRequest || state.workspace !== 'sources') return;
     if (!state.sourcesLoaded) {
       // Keep the transport error. Retry this citation only after a successful read.
@@ -809,10 +844,10 @@
   });
 
   const metricDefinitions = [
-    { key: 'recall_at_3', name: 'Recall@3', description: 'Supported questions with expected evidence in the top three, after gating.', type: 'percent', foot: 'Higher is better' },
-    { key: 'mrr_at_3', name: 'MRR@3', description: 'How early the first relevant passage appears.', type: 'decimal', foot: 'Higher is better · maximum 1.0' },
-    { key: 'abstention_accuracy', name: 'Abstention accuracy', description: 'Unanswerable questions correctly withheld by the system.', type: 'percent', foot: 'Higher is better' },
-    { key: 'answerable_coverage', name: 'Answerable coverage', description: 'Supported-fixture questions that returned a source match.', type: 'percent', foot: 'Higher is better' },
+    { key: 'recall_at_3', name: 'Recall@3', description: 'Questions with an expected source among the first three selected passages.', type: 'percent', foot: 'Higher is better' },
+    { key: 'mrr_at_3', name: 'MRR@3', description: 'Mean reciprocal rank of the first expected source among the first three selections.', type: 'decimal', foot: 'Higher is better · maximum 1.0' },
+    { key: 'abstention_accuracy', name: 'Abstention accuracy', description: 'How often the system withheld a passage when the label required it.', type: 'percent', foot: 'Higher is better' },
+    { key: 'answerable_coverage', name: 'Source return rate', description: 'Questions with an expected policy that returned any source match.', type: 'percent', foot: 'Higher is better' },
     { key: 'p50_ms', name: 'Median latency', description: 'Half of requests completed within this time.', type: 'time', foot: 'Lower is better · retrieval-only fixtures' },
     { key: 'p95_ms', name: '95th-percentile latency', description: 'A view of the slower end of the same local run.', type: 'time', foot: 'Lower is better · machine-dependent' }
   ];
@@ -844,7 +879,7 @@
     const meta = el('div', 'report-meta');
     const heading = el('div');
     heading.append(el('h2', '', dataset.name || 'Local evaluation'));
-    const caseDescription = [finite(dataset.cases) ? `${dataset.cases} cases` : null, finite(dataset.answerable) ? `${dataset.answerable} answerable` : null, finite(dataset.unanswerable) ? `${dataset.unanswerable} unanswerable` : null].filter(Boolean).join(' · ');
+    const caseDescription = [finite(dataset.cases) ? `${dataset.cases} cases` : null, finite(dataset.answerable) ? `${dataset.answerable} with an expected source` : null, finite(dataset.unanswerable) ? `${dataset.unanswerable} to withhold` : null].filter(Boolean).join(' · ');
     if (caseDescription) heading.append(el('p', '', caseDescription));
     const date = report.created_at ? new Date(report.created_at) : null;
     const stamp = el('div', 'report-stamp', date && !Number.isNaN(date.getTime()) ? `Run: ${date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}` : 'Run timestamp unavailable');
@@ -920,7 +955,7 @@
     if (!results.length) return;
     const warning = el('section', 'challenge-warning');
     warning.setAttribute('aria-labelledby', 'challenge-title');
-    warning.append(el('div', 'eyebrow', 'INDEPENDENT REVIEW PROBES'));
+    warning.append(el('div', 'eyebrow', 'DEVELOPMENT PROBES'));
     const title = el('h2', '', 'A source match is not an answer.');
     title.id = 'challenge-title';
     warning.append(title);
@@ -931,7 +966,7 @@
       entry.append(count, el('span', '', labelFor(result.algorithm)));
       numbers.append(entry);
     });
-    warning.append(numbers, el('p', '', 'Unsupported-topic questions still returned source matches in these probes. Lexical overlap does not establish that the evidence answers the question.'));
+    warning.append(numbers, el('p', '', 'These counts show how often each method selected a passage for a missing detail. Links offered only for inspection are excluded.'));
     if (challenge.note) warning.append(el('p', 'challenge-note', challenge.note));
     const details = el('details', 'challenge-details');
     details.append(el('summary', '', 'Inspect the review probes'));
@@ -942,7 +977,7 @@
     table.append(el('caption', 'sr-only', 'Separate review probes of source matching on supported and unsupported details.'));
     const head = el('thead');
     const header = el('tr');
-    ['QUESTION', 'METHOD', 'OUTCOME', 'RETRIEVED IDS'].forEach(text => { const th = el('th', '', text); th.scope = 'col'; header.append(th); });
+    ['QUESTION', 'METHOD', 'OUTCOME', 'SELECTED IDS'].forEach(text => { const th = el('th', '', text); th.scope = 'col'; header.append(th); });
     head.append(header);
     const body = el('tbody');
     results.forEach(result => (Array.isArray(result.cases) ? result.cases : []).forEach(item => {
@@ -966,7 +1001,7 @@
 
   function renderCases(results, method, target) {
     const table = el('table', 'case-table');
-    const caption = el('caption', 'sr-only', 'Measured evaluation cases including expected and retrieved sources.');
+    const caption = el('caption', 'sr-only', 'Measured evaluation cases including expected and selected sources.');
     const head = el('thead');
     const header = el('tr');
     ['QUESTION', 'METHOD', 'RESULT', 'SOURCE IDS', 'LATENCY'].forEach(text => {
@@ -992,7 +1027,7 @@
         const known = typeof item.passed === 'boolean';
         resultCell.append(el('span', `case-result ${passed ? 'pass' : 'fail'}`, known ? passed ? 'PASS' : 'FAIL' : 'UNKNOWN'), el('div', 'case-status', ({ evidence_found: 'source match', answered: 'source match', abstained: 'abstained', blocked: 'blocked' }[item.status] || item.status || 'Not recorded')));
         const sourceCell = el('td', 'case-ids');
-        sourceCell.append(el('span', '', Array.isArray(item.retrieved_ids) && item.retrieved_ids.length ? item.retrieved_ids.join(', ') : 'None retrieved'), el('span', 'muted', `Expected: ${Array.isArray(item.expected_ids) && item.expected_ids.length ? item.expected_ids.join(', ') : 'none'}`));
+        sourceCell.append(el('span', '', Array.isArray(item.retrieved_ids) && item.retrieved_ids.length ? item.retrieved_ids.join(', ') : 'None selected'), el('span', 'muted', `Expected: ${Array.isArray(item.expected_ids) && item.expected_ids.length ? item.expected_ids.join(', ') : 'none'}`));
         row.append(question, methodCell, resultCell, sourceCell, el('td', 'case-status', time(item.latency_ms)));
         body.append(row);
       });

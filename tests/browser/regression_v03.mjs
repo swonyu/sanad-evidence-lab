@@ -311,9 +311,13 @@ export async function runV03Regression({ browser, base, root }) {
           await p.getByRole("tab", { name: "Evaluation 02" }).click();
           await p.waitForSelector(".metric-card");
           ok(
+            "Coverage card names the measured event",
+            (await p.locator(".metric-card h3").nth(3).textContent()) === "Source return rate",
+          );
+          ok(
             "Coverage description measures source matches rather than answers",
             (await p.locator(".metric-card").nth(3).textContent()).includes(
-              "Supported-fixture questions that returned a source match.",
+              "Questions with an expected policy that returned any source match.",
             ),
           );
           const original = await p

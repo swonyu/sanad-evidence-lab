@@ -222,6 +222,7 @@ class RunnerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.plan = prepare(MODEL, BUDGET)
+        cls.control = prepare(MODEL, BUDGET, algorithm='bm25')
         cls.fixture = read_json(JUDGMENTS)
         cls.cases = {c['id']: c for c in cls.fixture['cases']}
         cls.index = EvidenceIndex()
@@ -238,6 +239,21 @@ class RunnerTests(unittest.TestCase):
         row = row or self.row(cid, condition)
         return run_row(row, self.cases[cid], self.plan, self.index, self.meter, self.identity)
 
+    def run_control(self, cid, condition='whole_pipeline'):
+        # The hybrid screen now withholds these unsupported questions. Exercise
+        # the same real fallback path using the unchanged BM25 candidate list.
+        row = next(r for r in self.control['rows']
+                   if r['case_id'] == cid and r['condition'] == condition)
+        return run_row(row, self.cases[cid], self.control, self.index, self.meter, self.identity)
+
+    def test_unmatched_detail_stops_before_selector(self):
+        for cid in ('U01', 'U02'):
+            result = self.run_one(cid)
+            self.assertFalse(result['attempted'])
+            self.assertFalse(result['accepted'])
+            self.assertTrue(result['actual_grade']['correct_abstention'])
+            self.assertFalse(result['fallback_shown'])
+
     def test_prepare_is_offline_and_preserves_exact_app_prompt(self):
         with patch.object(engine, 'local_json', side_effect=AssertionError('Network is forbidden')):
             plan = prepare(MODEL, BUDGET)
@@ -249,13 +265,13 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(digest(row['request']), row['request_sha256'])
         self.assertFalse(row['context']['context_fit_verified'])
 
-    def test_guard_causality_reproduces_only_the_original_four_gap_cases(self):
+    def test_only_baseline_depends_on_explicit_gap_guard(self):
         ablation = self.plan['guard_causality']
         self.assertEqual(96, len(ablation['records']))
         self.assertEqual(0, ablation['model_calls'])
-        for algorithm in ('bm25', 'hybrid'):
-            self.assertEqual(['abstain-09', 'abstain-10', 'abstain-11', 'abstain-12'],
-                             ablation['changed_ids_by_algorithm'][algorithm])
+        self.assertEqual(['abstain-09', 'abstain-10', 'abstain-11', 'abstain-12'],
+                         ablation['changed_ids_by_algorithm']['bm25'])
+        self.assertEqual([], ablation['changed_ids_by_algorithm']['hybrid'])
 
     def test_explicit_model_abstention_is_accepted_and_false_for_supported_case(self):
         result = self.run_one()
@@ -268,7 +284,7 @@ class RunnerTests(unittest.TestCase):
 
     def test_model_supported_true_is_not_judging_oracle(self):
         self.fake.answer = {'supported': True, 'document_id': 'HR-01'}
-        result = self.run_one('U01')
+        result = self.run_control('U01')
         self.assertTrue(result['accepted'])
         self.assertTrue(result['selector_grade']['erroneous_selection'])
         self.assertFalse(result['selector_grade']['displayed_paragraph_adequate'])
@@ -280,19 +296,29 @@ class RunnerTests(unittest.TestCase):
         self.assertTrue(result['selector_grade']['supported_negative_answer'])
         self.assertTrue(result['actual_grade']['displayed_paragraph_adequate'])
 
+    def test_referral_can_reach_the_selector_even_when_the_amount_is_unspecified(self):
+        self.fake.answer = {'supported': True, 'document_id': 'HR-01'}
+        for case in ('D01', 'D02'):
+            with self.subTest(case=case):
+                result = self.run_one(case)
+                self.assertTrue(result['attempted'])
+                self.assertTrue(result['accepted'])
+                self.assertTrue(result['actual_grade']['displayed_paragraph_adequate'])
+
     def test_guard_skips_are_not_model_successes(self):
-        result = self.run_one('D01')
+        # The baseline still blocks this referral through the explicit gap guard.
+        result = self.run_control('D01')
         self.assertEqual('guard_skip', result['outcome'])
         self.assertFalse(result['attempted'])
         self.assertFalse(result['accepted'])
         self.assertTrue(result['actual_grade']['false_abstention'])
-        fixed = self.run_one('D01', 'fixed_candidates')
+        fixed = self.run_control('D01', 'fixed_candidates')
         self.assertTrue(fixed['attempted'])
         self.assertEqual('explicit_abstention', fixed['outcome'])
 
     def test_invalid_output_retains_actual_extract_fallback(self):
         self.fake.answer = {'supported': True, 'document_id': 'NOT-IN-CANDIDATES'}
-        result = self.run_one('U01')
+        result = self.run_control('U01')
         self.assertEqual('invalid_output', result['outcome'])
         self.assertTrue(result['attempted'])
         self.assertFalse(result['accepted'])
@@ -305,7 +331,7 @@ class RunnerTests(unittest.TestCase):
 
     def test_timeout_is_failure_not_successful_abstention(self):
         self.fake.error = TimeoutError('fixture deadline')
-        result = self.run_one('U01')
+        result = self.run_control('U01')
         self.assertEqual('timeout', result['outcome'])
         self.assertTrue(result['fallback_shown'])
         self.assertTrue(result['attempted'])
@@ -386,9 +412,9 @@ class RunnerTests(unittest.TestCase):
 
     def test_summary_arithmetic_keeps_errors_out_of_abstention_success(self):
         self.fake.error = TimeoutError('fixture deadline')
-        failure = self.run_one('U01')
+        failure = self.run_control('U01')
         self.fake.error = None
-        success = self.run_one('U02')
+        success = self.run_control('U02')
         result = summarize([failure, success], self.fixture)['whole_pipeline']['unsupported_detail']
         self.assertEqual(20, result['planned'])
         self.assertEqual(2, result['recorded_outcomes'])
@@ -409,8 +435,9 @@ class RunnerTests(unittest.TestCase):
             report = execute(self.plan, output, transport=self.fake)
             self.assertTrue(report['complete_record_set'])
             self.assertEqual(160, len(report['results']))
-            self.assertEqual(128, report['inference_calls'])
-            self.assertEqual(258, report['http_requests'])
+            # 70 raw candidate lists and 43 whole-pipeline lists reach the fake model.
+            self.assertEqual(113, report['inference_calls'])
+            self.assertEqual(228, report['http_requests'])
             events = [json.loads(x) for x in (output / 'events.jsonl').read_text().splitlines()]
             self.assertEqual(160, sum(e['event'] == 'started' for e in events))
             self.assertEqual(160, sum(e['event'] == 'finished' for e in events))
@@ -439,7 +466,7 @@ class RunnerTests(unittest.TestCase):
             self.assertTrue(all(path in {'/api/tags', '/api/show', '/api/generate'} for path, _, _ in self.fake.calls))
 
     def test_mutated_prepared_plan_fails_before_any_transport_or_output(self):
-        changes = [lambda p: p['rows'][0]['candidates'].reverse(),
+        changes = [lambda p: p['rows'][1]['candidates'].reverse(),
                    lambda p: p['rows'][0]['request'].update(prompt='changed'),
                    lambda p: p['input_code_sha256'].update({'sanad/engine.py': 'b' * 64})]
         with tempfile.TemporaryDirectory() as parent:
@@ -459,8 +486,8 @@ class RunnerTests(unittest.TestCase):
             report = execute(plan, Path(parent) / 'capped', transport=self.fake)
         self.assertEqual(1, report['inference_calls'])
         self.assertEqual(160, len(report['results']))
-        self.assertEqual(127, sum(r['outcome'] == 'budget_skip' for r in report['results']))
-        self.assertEqual(32, sum(r['outcome'] in {'guard_skip', 'no_candidates'} for r in report['results']))
+        self.assertEqual(112, sum(r['outcome'] == 'budget_skip' for r in report['results']))
+        self.assertEqual(47, sum(r['outcome'] in {'guard_skip', 'no_candidates'} for r in report['results']))
 
     def test_unavailable_model_preserves_guards_and_pipeline_fallbacks(self):
         self.fake.remote = True
@@ -469,7 +496,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(0, report['inference_calls'])
         self.assertEqual('unknown', report['model_identity'])
         self.assertEqual(160, len(report['results']))
-        self.assertEqual(128, sum(r['outcome'] == 'model_unavailable' for r in report['results']))
+        self.assertEqual(113, sum(r['outcome'] == 'model_unavailable' for r in report['results']))
         self.assertTrue(any(r['fallback_shown'] for r in report['results']))
         pipeline = report['summary']['whole_pipeline']['primary_56']
         self.assertEqual(33, pipeline['paired_actual_adequate'])

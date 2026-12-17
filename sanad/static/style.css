@@ -541,6 +541,8 @@ progress.metric-track.hybrid::-moz-progress-bar{background:var(--green)}
 .citation-copy-text{font-family:var(--mono);font-size:10px;line-height:1.8;padding:12px;margin-top:10px;min-height:115px;white-space:pre;overflow:auto}
 .comparison-trace,.comparison-overlap{font-size:10px;color:var(--green);line-height:1.7;margin-top:18px}
 .comparison-trace summary,.comparison-overlap summary{cursor:pointer;min-height:24px}
+.related-sources,.related-sources button{font-size:13px;overflow-wrap:anywhere}
+.related-sources button{max-width:100%;text-align:start;text-decoration:underline}
 .comparison-overlap{border-top:1px solid var(--line);padding-top:15px}
 .trace-extra .coverage-explanation{font-family:var(--sans);line-height:1.8;color:var(--muted);margin:7px 0 12px}
 .lexical-coverage{font-weight:550}

@@ -12,8 +12,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 INCLUDE_ROOT = {'README.md','LICENSE','pyproject.toml','run.command','.gitignore','AGENTS.md'}
-DOCS = {'sanad.png','workbench.png','ARCHITECTURE.md','EXPERIMENTS.md','MARKET_FIT.md','RECRUITER_DEMO.md','RESEARCH_BRIEF.md','REVIEW_ROUNDS.md','CORE_REVIEW_V03.md','EVALUATION_REVIEW_V03.md','SECURITY_REVIEW_V03.md','UI_REVIEW_V03.md','FINE_UI_REVIEW_V04.md','SELECTOR_REVIEW.md','SELECTOR_RUN_V04.md'}
-DATA = {'build_fixture.py','README.md','corpus.json','evaluation.json','challenge.json','quality-gates.json','selector_judgments.json'}
+DOCS = {'sanad.png','workbench.png','ARCHITECTURE.md','EXPERIMENTS.md','DETAIL_CHECKS.md','MARKET_FIT.md','RECRUITER_DEMO.md','RESEARCH_BRIEF.md','REVIEW_ROUNDS.md','CORE_REVIEW_V03.md','EVALUATION_REVIEW_V03.md','SECURITY_REVIEW_V03.md','UI_REVIEW_V03.md','FINE_UI_REVIEW_V04.md','SELECTOR_REVIEW.md','SELECTOR_RUN_V04.md'}
+DATA = {'build_fixture.py','README.md','corpus.json','evaluation.json','challenge.json','detail_checks.tsv','quality-gates.json','selector_judgments.json'}
 STATIC = {'index.html','app.js','style.css'}
 ARTIFACTS = {'experiments.json','ui-v03-qa.json','ui-v04-qa.json','ui-provenance-qa.json','evaluation.json','local-model-diagnostics.json','local-model-smoke.json','ui-smoke.json','ui-critique-rounds.json','ui-extension-qa.json','release-verification.json'}
 SECRET = re.compile(r'(?:sk-[A-Za-z0-9]{24,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[A-Z0-9]{16}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)')

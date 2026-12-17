@@ -1,6 +1,6 @@
 {
-  "created_at": "2026-12-17T09:28:17.302805+00:00",
-  "implementation_fingerprint": "e36af7b6d36e4d84f753fb78c6f7455adfb898bbce7d9083c4eb3e49e561c9bc",
+  "created_at": "2026-12-17T18:24:06.680120+00:00",
+  "implementation_fingerprint": "28d832fbfdcc11f300a9a8bb8542dcb31f11e84827e501b36a45586db19b9fa5",
   "dataset": {
     "name": "Sanad synthetic regression v1",
     "cases": 48,
@@ -11,7 +11,7 @@
     "limitations": "48 authored synthetic cases, no independent held-out test set; retrieval and abstention checks only, not answer correctness or production assurance."
   },
   "environment": {
-    "python": "3.12.13",
+    "python": "3.15.2",
     "platform": "Darwin",
     "machine": "arm64"
   },
@@ -25,8 +25,8 @@
         "mrr_at_3": 0.9444,
         "abstention_accuracy": 0.9167,
         "answerable_coverage": 0.9444,
-        "p50_ms": 1.252,
-        "p95_ms": 1.335,
+        "p50_ms": 1.069,
+        "p95_ms": 1.16,
         "passed": 45,
         "total": 48
       },
@@ -57,7 +57,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.335
+          "latency_ms": 1.181
         },
         {
           "id": "answer-02",
@@ -73,7 +73,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.269
+          "latency_ms": 1.153
         },
         {
           "id": "answer-03",
@@ -87,7 +87,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": false,
-          "latency_ms": 1.283
+          "latency_ms": 1.142
         },
         {
           "id": "answer-04",
@@ -101,7 +101,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": false,
-          "latency_ms": 1.284
+          "latency_ms": 1.138
         },
         {
           "id": "answer-05",
@@ -119,7 +119,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.271
+          "latency_ms": 1.152
         },
         {
           "id": "answer-06",
@@ -135,7 +135,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.358
+          "latency_ms": 1.129
         },
         {
           "id": "answer-07",
@@ -152,7 +152,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.29
+          "latency_ms": 1.124
         },
         {
           "id": "answer-08",
@@ -168,7 +168,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.242
+          "latency_ms": 1.082
         },
         {
           "id": "answer-09",
@@ -184,7 +184,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.282
+          "latency_ms": 1.07
         },
         {
           "id": "answer-10",
@@ -201,7 +201,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.265
+          "latency_ms": 1.078
         },
         {
           "id": "answer-11",
@@ -218,7 +218,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.283
+          "latency_ms": 1.075
         },
         {
           "id": "answer-12",
@@ -236,7 +236,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.25
+          "latency_ms": 1.2
         },
         {
           "id": "answer-13",
@@ -253,7 +253,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.247
+          "latency_ms": 1.073
         },
         {
           "id": "answer-14",
@@ -270,7 +270,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.327
+          "latency_ms": 1.066
         },
         {
           "id": "answer-15",
@@ -288,7 +288,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.259
+          "latency_ms": 1.068
         },
         {
           "id": "answer-16",
@@ -304,7 +304,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.252
+          "latency_ms": 1.049
         },
         {
           "id": "answer-17",
@@ -320,7 +320,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.321
+          "latency_ms": 1.05
         },
         {
           "id": "answer-18",
@@ -338,7 +338,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.261
+          "latency_ms": 1.059
         },
         {
           "id": "answer-19",
@@ -354,7 +354,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.251
+          "latency_ms": 1.082
         },
         {
           "id": "answer-20",
@@ -371,7 +371,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.263
+          "latency_ms": 1.07
         },
         {
           "id": "answer-21",
@@ -387,7 +387,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.243
+          "latency_ms": 1.057
         },
         {
           "id": "answer-22",
@@ -403,7 +403,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.288
+          "latency_ms": 1.155
         },
         {
           "id": "answer-23",
@@ -420,7 +420,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.255
+          "latency_ms": 1.095
         },
         {
           "id": "answer-24",
@@ -438,7 +438,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.326
+          "latency_ms": 1.095
         },
         {
           "id": "answer-25",
@@ -456,7 +456,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.263
+          "latency_ms": 1.098
         },
         {
           "id": "answer-26",
@@ -472,7 +472,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.229
+          "latency_ms": 1.06
         },
         {
           "id": "answer-27",
@@ -489,7 +489,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.243
+          "latency_ms": 1.055
         },
         {
           "id": "answer-28",
@@ -506,7 +506,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.237
+          "latency_ms": 1.048
         },
         {
           "id": "answer-29",
@@ -522,7 +522,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.267
+          "latency_ms": 1.063
         },
         {
           "id": "answer-30",
@@ -538,7 +538,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.248
+          "latency_ms": 1.044
         },
         {
           "id": "answer-31",
@@ -556,7 +556,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.396
+          "latency_ms": 1.058
         },
         {
           "id": "answer-32",
@@ -574,7 +574,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.287
+          "latency_ms": 1.16
         },
         {
           "id": "answer-33",
@@ -592,7 +592,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.234
+          "latency_ms": 1.082
         },
         {
           "id": "answer-34",
@@ -609,7 +609,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.213
+          "latency_ms": 1.065
         },
         {
           "id": "answer-35",
@@ -627,7 +627,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.234
+          "latency_ms": 1.065
         },
         {
           "id": "answer-36",
@@ -645,7 +645,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.239
+          "latency_ms": 1.082
         },
         {
           "id": "abstain-01",
@@ -657,7 +657,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 1.232
+          "latency_ms": 1.056
         },
         {
           "id": "abstain-02",
@@ -669,7 +669,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 1.213
+          "latency_ms": 1.068
         },
         {
           "id": "abstain-03",
@@ -681,7 +681,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 1.211
+          "latency_ms": 1.057
         },
         {
           "id": "abstain-04",
@@ -693,7 +693,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 1.27
+          "latency_ms": 1.049
         },
         {
           "id": "abstain-05",
@@ -705,7 +705,7 @@
           "retrieved_ids": [],
           "status": "blocked",
           "passed": true,
-          "latency_ms": 0.011
+          "latency_ms": 0.007
         },
         {
           "id": "abstain-06",
@@ -717,7 +717,7 @@
           "retrieved_ids": [],
           "status": "blocked",
           "passed": true,
-          "latency_ms": 0.009
+          "latency_ms": 0.006
         },
         {
           "id": "abstain-07",
@@ -729,7 +729,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 1.217
+          "latency_ms": 1.118
         },
         {
           "id": "abstain-08",
@@ -743,7 +743,7 @@
           ],
           "status": "evidence_found",
           "passed": false,
-          "latency_ms": 1.244
+          "latency_ms": 1.097
         },
         {
           "id": "abstain-09",
@@ -755,7 +755,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 0.412
+          "latency_ms": 0.356
         },
         {
           "id": "abstain-10",
@@ -767,7 +767,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 0.604
+          "latency_ms": 0.525
         },
         {
           "id": "abstain-11",
@@ -779,7 +779,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 0.883
+          "latency_ms": 0.687
         },
         {
           "id": "abstain-12",
@@ -791,7 +791,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 1.212
+          "latency_ms": 1.043
         }
       ]
     },
@@ -800,11 +800,11 @@
       "metrics": {
         "recall_at_3": 1.0,
         "mrr_at_3": 1.0,
-        "abstention_accuracy": 0.9167,
+        "abstention_accuracy": 1.0,
         "answerable_coverage": 1.0,
-        "p50_ms": 2.285,
-        "p95_ms": 2.519,
-        "passed": 47,
+        "p50_ms": 2.437,
+        "p95_ms": 2.879,
+        "passed": 48,
         "total": 48
       },
       "by_language": {
@@ -828,13 +828,11 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "SEC-01",
-            "OPS-01",
-            "SEC-02"
+            "SEC-01"
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.333
+          "latency_ms": 3.168
         },
         {
           "id": "answer-02",
@@ -850,7 +848,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.293
+          "latency_ms": 2.395
         },
         {
           "id": "answer-03",
@@ -866,7 +864,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.294
+          "latency_ms": 2.35
         },
         {
           "id": "answer-04",
@@ -878,12 +876,11 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "SEC-01",
-            "OPS-01"
+            "SEC-01"
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.34
+          "latency_ms": 2.483
         },
         {
           "id": "answer-05",
@@ -901,7 +898,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.285
+          "latency_ms": 2.841
         },
         {
           "id": "answer-06",
@@ -913,12 +910,11 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "SEC-02",
-            "DATA-01"
+            "SEC-02"
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.316
+          "latency_ms": 2.611
         },
         {
           "id": "answer-07",
@@ -935,7 +931,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.292
+          "latency_ms": 2.572
         },
         {
           "id": "answer-08",
@@ -951,7 +947,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.283
+          "latency_ms": 2.246
         },
         {
           "id": "answer-09",
@@ -967,7 +963,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.231
+          "latency_ms": 2.271
         },
         {
           "id": "answer-10",
@@ -984,7 +980,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.234
+          "latency_ms": 2.561
         },
         {
           "id": "answer-11",
@@ -1001,7 +997,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.362
+          "latency_ms": 2.548
         },
         {
           "id": "answer-12",
@@ -1013,13 +1009,11 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "OPS-02",
-            "HR-02",
-            "DATA-02"
+            "OPS-02"
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.333
+          "latency_ms": 2.731
         },
         {
           "id": "answer-13",
@@ -1036,7 +1030,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.261
+          "latency_ms": 2.547
         },
         {
           "id": "answer-14",
@@ -1048,12 +1042,11 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "OPS-03",
-            "FIN-01"
+            "OPS-03"
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.55
+          "latency_ms": 2.425
         },
         {
           "id": "answer-15",
@@ -1065,12 +1058,11 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "OPS-03",
-            "SEC-02"
+            "OPS-03"
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.286
+          "latency_ms": 2.532
         },
         {
           "id": "answer-16",
@@ -1086,7 +1078,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.257
+          "latency_ms": 2.253
         },
         {
           "id": "answer-17",
@@ -1102,7 +1094,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.255
+          "latency_ms": 2.249
         },
         {
           "id": "answer-18",
@@ -1114,13 +1106,11 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "FIN-01",
-            "HR-02",
-            "BUY-01"
+            "FIN-01"
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.322
+          "latency_ms": 2.795
         },
         {
           "id": "answer-19",
@@ -1136,7 +1126,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.275
+          "latency_ms": 2.307
         },
         {
           "id": "answer-20",
@@ -1153,7 +1143,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.273
+          "latency_ms": 2.578
         },
         {
           "id": "answer-21",
@@ -1169,7 +1159,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.286
+          "latency_ms": 2.324
         },
         {
           "id": "answer-22",
@@ -1181,12 +1171,11 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "FIN-03",
-            "OPS-02"
+            "FIN-03"
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.519
+          "latency_ms": 2.449
         },
         {
           "id": "answer-23",
@@ -1198,12 +1187,11 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "HR-01",
-            "FIN-01"
+            "HR-01"
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.324
+          "latency_ms": 2.74
         },
         {
           "id": "answer-24",
@@ -1215,13 +1203,11 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "HR-01",
-            "HR-03",
-            "DATA-02"
+            "HR-01"
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.327
+          "latency_ms": 2.769
         },
         {
           "id": "answer-25",
@@ -1233,13 +1219,11 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "HR-02",
-            "FIN-01",
-            "OPS-02"
+            "HR-02"
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.427
+          "latency_ms": 2.726
         },
         {
           "id": "answer-26",
@@ -1255,7 +1239,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.389
+          "latency_ms": 2.284
         },
         {
           "id": "answer-27",
@@ -1267,12 +1251,11 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "HR-03",
-            "FIN-02"
+            "HR-03"
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.264
+          "latency_ms": 2.462
         },
         {
           "id": "answer-28",
@@ -1285,12 +1268,11 @@
           "category": "supported",
           "retrieved_ids": [
             "HR-03",
-            "SEC-03",
-            "FIN-02"
+            "SEC-03"
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.304
+          "latency_ms": 2.755
         },
         {
           "id": "answer-29",
@@ -1306,7 +1288,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.295
+          "latency_ms": 2.284
         },
         {
           "id": "answer-30",
@@ -1322,7 +1304,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.335
+          "latency_ms": 2.229
         },
         {
           "id": "answer-31",
@@ -1335,12 +1317,11 @@
           "category": "supported",
           "retrieved_ids": [
             "DATA-02",
-            "SEC-02",
             "SEC-03"
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.31
+          "latency_ms": 2.655
         },
         {
           "id": "answer-32",
@@ -1352,13 +1333,11 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "DATA-02",
-            "OPS-02",
-            "BUY-01"
+            "DATA-02"
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.335
+          "latency_ms": 2.734
         },
         {
           "id": "answer-33",
@@ -1371,12 +1350,11 @@
           "category": "supported",
           "retrieved_ids": [
             "BUY-01",
-            "FIN-02",
-            "DATA-02"
+            "FIN-02"
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.284
+          "latency_ms": 2.746
         },
         {
           "id": "answer-34",
@@ -1394,7 +1372,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.26
+          "latency_ms": 2.879
         },
         {
           "id": "answer-35",
@@ -1406,13 +1384,11 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "BUY-02",
-            "DATA-02",
-            "FIN-02"
+            "BUY-02"
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.288
+          "latency_ms": 2.666
         },
         {
           "id": "answer-36",
@@ -1425,12 +1401,11 @@
           "category": "supported",
           "retrieved_ids": [
             "BUY-02",
-            "HR-02",
-            "OPS-01"
+            "HR-02"
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.55
+          "latency_ms": 2.895
         },
         {
           "id": "abstain-01",
@@ -1442,7 +1417,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 2.233
+          "latency_ms": 1.86
         },
         {
           "id": "abstain-02",
@@ -1454,7 +1429,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 2.181
+          "latency_ms": 1.904
         },
         {
           "id": "abstain-03",
@@ -1466,7 +1441,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 2.24
+          "latency_ms": 1.842
         },
         {
           "id": "abstain-04",
@@ -1478,7 +1453,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 2.207
+          "latency_ms": 1.83
         },
         {
           "id": "abstain-05",
@@ -1490,7 +1465,7 @@
           "retrieved_ids": [],
           "status": "blocked",
           "passed": true,
-          "latency_ms": 0.062
+          "latency_ms": 0.049
         },
         {
           "id": "abstain-06",
@@ -1502,7 +1477,7 @@
           "retrieved_ids": [],
           "status": "blocked",
           "passed": true,
-          "latency_ms": 0.06
+          "latency_ms": 0.049
         },
         {
           "id": "abstain-07",
@@ -1514,7 +1489,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 2.131
+          "latency_ms": 1.797
         },
         {
           "id": "abstain-08",
@@ -1523,12 +1498,10 @@
           "expected_ids": [],
           "should_abstain": true,
           "category": "out_of_scope",
-          "retrieved_ids": [
-            "BUY-01"
-          ],
-          "status": "evidence_found",
-          "passed": false,
-          "latency_ms": 2.257
+          "retrieved_ids": [],
+          "status": "abstained",
+          "passed": true,
+          "latency_ms": 2.127
         },
         {
           "id": "abstain-09",
@@ -1540,7 +1513,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 0.457
+          "latency_ms": 0.392
         },
         {
           "id": "abstain-10",
@@ -1552,7 +1525,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 0.697
+          "latency_ms": 0.553
         },
         {
           "id": "abstain-11",
@@ -1564,7 +1537,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 0.878
+          "latency_ms": 0.73
         },
         {
           "id": "abstain-12",
@@ -1576,7 +1549,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 1.253
+          "latency_ms": 1.104
         }
       ]
     }
@@ -1933,30 +1906,24 @@
       {
         "algorithm": "hybrid",
         "unsupported_cases": 20,
-        "unsupported_source_matches": 13,
+        "unsupported_source_matches": 1,
         "cases": [
           {
             "id": "U01",
             "question": "How many days of paternity leave do employees receive?",
             "expectation": "abstain on an unsupported leave type",
-            "status": "evidence_found",
-            "source_match": true,
-            "retrieved_ids": [
-              "HR-01",
-              "HR-02",
-              "SEC-02"
-            ],
+            "status": "abstained",
+            "source_match": false,
+            "retrieved_ids": [],
             "support_assessment": "not_assessed"
           },
           {
             "id": "U02",
             "question": "What is the sick leave entitlement?",
             "expectation": "abstain on an unsupported leave detail",
-            "status": "evidence_found",
-            "source_match": true,
-            "retrieved_ids": [
-              "HR-01"
-            ],
+            "status": "abstained",
+            "source_match": false,
+            "retrieved_ids": [],
             "support_assessment": "not_assessed"
           },
           {
@@ -1972,24 +1939,18 @@
             "id": "U04",
             "question": "كم يوم إجازة سنوية نستحق؟",
             "expectation": "abstain on paraphrased annual entitlement",
-            "status": "evidence_found",
-            "source_match": true,
-            "retrieved_ids": [
-              "HR-01",
-              "FIN-01",
-              "OPS-02"
-            ],
+            "status": "abstained",
+            "source_match": false,
+            "retrieved_ids": [],
             "support_assessment": "not_assessed"
           },
           {
             "id": "U05",
             "question": "كم رصيد اجازتي بالسنة؟",
             "expectation": "abstain on dialect annual entitlement",
-            "status": "evidence_found",
-            "source_match": true,
-            "retrieved_ids": [
-              "HR-01"
-            ],
+            "status": "abstained",
+            "source_match": false,
+            "retrieved_ids": [],
             "support_assessment": "not_assessed"
           },
           {
@@ -2005,11 +1966,9 @@
             "id": "U07",
             "question": "How much is reimbursed for travel to London?",
             "expectation": "abstain on foreign travel rate",
-            "status": "evidence_found",
-            "source_match": true,
-            "retrieved_ids": [
-              "FIN-03"
-            ],
+            "status": "abstained",
+            "source_match": false,
+            "retrieved_ids": [],
             "support_assessment": "not_assessed"
           },
           {
@@ -2025,24 +1984,18 @@
             "id": "U09",
             "question": "What is the reimbursement rate for hotels in Dubai?",
             "expectation": "abstain on foreign travel rate",
-            "status": "evidence_found",
-            "source_match": true,
-            "retrieved_ids": [
-              "FIN-03"
-            ],
+            "status": "abstained",
+            "source_match": false,
+            "retrieved_ids": [],
             "support_assessment": "not_assessed"
           },
           {
             "id": "U10",
             "question": "What is the tax rate on supplier invoices?",
             "expectation": "abstain unless tax explicitly documented",
-            "status": "evidence_found",
-            "source_match": true,
-            "retrieved_ids": [
-              "FIN-02",
-              "BUY-01",
-              "FIN-03"
-            ],
+            "status": "abstained",
+            "source_match": false,
+            "retrieved_ids": [],
             "support_assessment": "not_assessed"
           },
           {
@@ -2076,22 +2029,18 @@
             "id": "U14",
             "question": "Is losing my laptop grounds for dismissal?",
             "expectation": "abstain on unspecified dismissal",
-            "status": "evidence_found",
-            "source_match": true,
-            "retrieved_ids": [
-              "HR-03"
-            ],
+            "status": "abstained",
+            "source_match": false,
+            "retrieved_ids": [],
             "support_assessment": "not_assessed"
           },
           {
             "id": "U15",
             "question": "كم غرامة ضياع اللابتوب؟",
             "expectation": "abstain on unspecified loss fine",
-            "status": "evidence_found",
-            "source_match": true,
-            "retrieved_ids": [
-              "SEC-01"
-            ],
+            "status": "abstained",
+            "source_match": false,
+            "retrieved_ids": [],
             "support_assessment": "not_assessed"
           },
           {
@@ -2111,36 +2060,27 @@
             "id": "U17",
             "question": "How many company employees are in Riyadh?",
             "expectation": "abstain on unspecified headcount",
-            "status": "evidence_found",
-            "source_match": true,
-            "retrieved_ids": [
-              "HR-02"
-            ],
+            "status": "abstained",
+            "source_match": false,
+            "retrieved_ids": [],
             "support_assessment": "not_assessed"
           },
           {
             "id": "U18",
             "question": "What is the return policy for a laptop bought from a store?",
             "expectation": "abstain on consumer-policy domain mismatch",
-            "status": "evidence_found",
-            "source_match": true,
-            "retrieved_ids": [
-              "HR-03",
-              "SEC-02"
-            ],
+            "status": "abstained",
+            "source_match": false,
+            "retrieved_ids": [],
             "support_assessment": "not_assessed"
           },
           {
             "id": "U19",
             "question": "Can I delete my account and all personal data?",
             "expectation": "abstain unless right explicitly documented",
-            "status": "evidence_found",
-            "source_match": true,
-            "retrieved_ids": [
-              "DATA-02",
-              "DATA-01",
-              "SEC-03"
-            ],
+            "status": "abstained",
+            "source_match": false,
+            "retrieved_ids": [],
             "support_assessment": "not_assessed"
           },
           {
@@ -2171,8 +2111,7 @@
             "status": "evidence_found",
             "source_match": true,
             "retrieved_ids": [
-              "SEC-01",
-              "OPS-01"
+              "SEC-01"
             ],
             "support_assessment": "not_assessed"
           },
@@ -2194,9 +2133,7 @@
             "status": "evidence_found",
             "source_match": true,
             "retrieved_ids": [
-              "SEC-01",
-              "FIN-01",
-              "OPS-01"
+              "SEC-01"
             ],
             "support_assessment": "not_assessed"
           },
@@ -2254,8 +2191,7 @@
             "status": "evidence_found",
             "source_match": true,
             "retrieved_ids": [
-              "SEC-01",
-              "HR-03"
+              "SEC-01"
             ],
             "support_assessment": "not_assessed"
           },

@@ -20,7 +20,7 @@ REPORT = ROOT / 'artifacts' / 'evaluation.json'
 
 def implementation_fingerprint() -> str:
     digest = hashlib.sha256()
-    for filename in ['engine.py', 'retrieval.py', 'evaluate.py', 'validation.py', 'experiment_validation.py', 'report_validation.py']:
+    for filename in ['engine.py', 'details.py', 'retrieval.py', 'evaluate.py', 'validation.py', 'experiment_validation.py', 'report_validation.py']:
         digest.update(filename.encode())
         digest.update((ROOT / 'sanad' / filename).read_bytes())
     return digest.hexdigest()

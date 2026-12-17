@@ -287,7 +287,7 @@ def prepare(model: str, budget: dict, algorithm: str = 'hybrid',
             if condition == 'whole_pipeline':
                 baseline = freeze_result(visible)
                 skip = None if candidates else ('guard_skip' if visible['reason'] in
-                                                {'instruction_override_detected', 'detail_not_covered_by_sources'}
+                                                {'instruction_override_detected', 'detail_not_covered_by_sources', 'unmatched_detail'}
                                                 else 'no_candidates')
             else:
                 skip = None if candidates else 'no_candidates'

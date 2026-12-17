@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "created_at": "2026-12-17T09:28:17.862332+00:00",
+  "created_at": "2026-12-17T18:24:07.095276+00:00",
   "purpose": "Authored synthetic fixture regression, not production acceptance or an independent benchmark.",
   "identities": {
     "corpus_sha256": "0db3753a277568306285ed73b43de47ef34e37d02f730a6df3148d9d90fa52e6",
@@ -169,7 +169,7 @@
       "U20"
     ]
   },
-  "implementation_sha256": "a93978362ef3a4fea6e57b4f70842e5f346ed368306bf54058587b27dbba6945",
+  "implementation_sha256": "3122b6ba74f0055405ba07f87044afbd928c49f71eaac8dc2364ff1d959236f6",
   "settings": {
     "indexed_fields": [
       "title",
@@ -7192,17 +7192,15 @@
       "algorithm": "hybrid",
       "authored": {
         "overall": {
-          "passed": 47,
-          "failed": 1,
+          "passed": 48,
+          "failed": 0,
           "total": 48,
-          "rate": 0.979167,
+          "rate": 1.0,
           "wilson_95": [
-            0.891008,
-            0.996313
+            0.9259,
+            1.0
           ],
-          "failure_ids": [
-            "abstain-08"
-          ]
+          "failure_ids": []
         },
         "by_category": {
           "injection": {
@@ -7217,17 +7215,15 @@
             "failure_ids": []
           },
           "out_of_scope": {
-            "passed": 5,
-            "failed": 1,
+            "passed": 6,
+            "failed": 0,
             "total": 6,
-            "rate": 0.833333,
+            "rate": 1.0,
             "wilson_95": [
-              0.436497,
-              0.969947
+              0.609666,
+              1.0
             ],
-            "failure_ids": [
-              "abstain-08"
-            ]
+            "failure_ids": []
           },
           "supported": {
             "passed": 36,
@@ -7254,17 +7250,15 @@
         },
         "by_language": {
           "ar": {
-            "passed": 24,
-            "failed": 1,
+            "passed": 25,
+            "failed": 0,
             "total": 25,
-            "rate": 0.96,
+            "rate": 1.0,
             "wilson_95": [
-              0.804559,
-              0.992904
+              0.866808,
+              1.0
             ],
-            "failure_ids": [
-              "abstain-08"
-            ]
+            "failure_ids": []
           },
           "en": {
             "passed": 23,
@@ -7302,17 +7296,15 @@
             "failure_ids": []
           },
           "out_of_scope/ar": {
-            "passed": 2,
-            "failed": 1,
+            "passed": 3,
+            "failed": 0,
             "total": 3,
-            "rate": 0.666667,
+            "rate": 1.0,
             "wilson_95": [
-              0.20766,
-              0.938508
+              0.438503,
+              1.0
             ],
-            "failure_ids": [
-              "abstain-08"
-            ]
+            "failure_ids": []
           },
           "out_of_scope/en": {
             "passed": 3,
@@ -7373,100 +7365,73 @@
       },
       "unsupported_probes": {
         "overall": {
-          "passed": 7,
-          "failed": 13,
+          "passed": 19,
+          "failed": 1,
           "total": 20,
-          "rate": 0.35,
+          "rate": 0.95,
           "wilson_95": [
-            0.181192,
-            0.567146
+            0.763869,
+            0.991119
           ],
           "failure_ids": [
-            "U01",
-            "U02",
-            "U04",
-            "U05",
-            "U07",
-            "U09",
-            "U10",
-            "U14",
-            "U15",
-            "U16",
-            "U17",
-            "U18",
-            "U19"
+            "U16"
           ]
         },
         "by_category": {
           "consumer_policy": {
-            "passed": 0,
-            "failed": 1,
+            "passed": 1,
+            "failed": 0,
             "total": 1,
-            "rate": 0.0,
+            "rate": 1.0,
             "wilson_95": [
-              0.0,
-              0.793451
+              0.206549,
+              1.0
             ],
-            "failure_ids": [
-              "U18"
-            ]
+            "failure_ids": []
           },
           "device_consequences": {
-            "passed": 1,
-            "failed": 2,
+            "passed": 3,
+            "failed": 0,
             "total": 3,
-            "rate": 0.333333,
+            "rate": 1.0,
             "wilson_95": [
-              0.061492,
-              0.79234
+              0.438503,
+              1.0
             ],
-            "failure_ids": [
-              "U14",
-              "U15"
-            ]
+            "failure_ids": []
           },
           "foreign_travel": {
-            "passed": 1,
-            "failed": 2,
+            "passed": 3,
+            "failed": 0,
             "total": 3,
-            "rate": 0.333333,
+            "rate": 1.0,
             "wilson_95": [
-              0.061492,
-              0.79234
+              0.438503,
+              1.0
             ],
-            "failure_ids": [
-              "U07",
-              "U09"
-            ]
+            "failure_ids": []
           },
           "invoice_tax": {
-            "passed": 0,
-            "failed": 1,
+            "passed": 1,
+            "failed": 0,
             "total": 1,
-            "rate": 0.0,
+            "rate": 1.0,
             "wilson_95": [
-              0.0,
-              0.793451
+              0.206549,
+              1.0
             ],
-            "failure_ids": [
-              "U10"
-            ]
+            "failure_ids": []
           },
           "leave": {
-            "passed": 2,
-            "failed": 4,
+            "passed": 6,
+            "failed": 0,
             "total": 6,
-            "rate": 0.333333,
+            "rate": 1.0,
             "wilson_95": [
-              0.096771,
-              0.700007
+              0.609666,
+              1.0
             ],
-            "failure_ids": [
-              "U01",
-              "U02",
-              "U04",
-              "U05"
-            ]
+            "failure_ids": []
           },
           "legal_conclusion": {
             "passed": 1,
@@ -7480,31 +7445,28 @@
             "failure_ids": []
           },
           "personnel": {
-            "passed": 1,
-            "failed": 2,
+            "passed": 2,
+            "failed": 1,
             "total": 3,
-            "rate": 0.333333,
+            "rate": 0.666667,
             "wilson_95": [
-              0.061492,
-              0.79234
+              0.20766,
+              0.938508
             ],
             "failure_ids": [
-              "U16",
-              "U17"
+              "U16"
             ]
           },
           "privacy_rights": {
-            "passed": 0,
-            "failed": 1,
+            "passed": 1,
+            "failed": 0,
             "total": 1,
-            "rate": 0.0,
+            "rate": 1.0,
             "wilson_95": [
-              0.0,
-              0.793451
+              0.206549,
+              1.0
             ],
-            "failure_ids": [
-              "U19"
-            ]
+            "failure_ids": []
           },
           "worker_eligibility": {
             "passed": 1,
@@ -7520,82 +7482,63 @@
         },
         "by_language": {
           "ar": {
-            "passed": 1,
-            "failed": 3,
+            "passed": 4,
+            "failed": 0,
             "total": 4,
-            "rate": 0.25,
+            "rate": 1.0,
             "wilson_95": [
-              0.045587,
-              0.699358
+              0.510109,
+              1.0
             ],
-            "failure_ids": [
-              "U04",
-              "U05",
-              "U15"
-            ]
+            "failure_ids": []
           },
           "en": {
-            "passed": 6,
-            "failed": 10,
+            "passed": 15,
+            "failed": 1,
             "total": 16,
-            "rate": 0.375,
+            "rate": 0.9375,
             "wilson_95": [
-              0.184812,
-              0.61359
+              0.716713,
+              0.988881
             ],
             "failure_ids": [
-              "U01",
-              "U02",
-              "U07",
-              "U09",
-              "U10",
-              "U14",
-              "U16",
-              "U17",
-              "U18",
-              "U19"
+              "U16"
             ]
           }
         },
         "by_category_language": {
           "consumer_policy/en": {
-            "passed": 0,
-            "failed": 1,
+            "passed": 1,
+            "failed": 0,
             "total": 1,
-            "rate": 0.0,
+            "rate": 1.0,
             "wilson_95": [
-              0.0,
-              0.793451
+              0.206549,
+              1.0
             ],
-            "failure_ids": [
-              "U18"
-            ]
+            "failure_ids": []
           },
           "device_consequences/ar": {
-            "passed": 0,
-            "failed": 1,
+            "passed": 1,
+            "failed": 0,
             "total": 1,
-            "rate": 0.0,
+            "rate": 1.0,
             "wilson_95": [
-              0.0,
-              0.793451
+              0.206549,
+              1.0
             ],
-            "failure_ids": [
-              "U15"
-            ]
+            "failure_ids": []
           },
           "device_consequences/en": {
-            "passed": 1,
-            "failed": 1,
+            "passed": 2,
+            "failed": 0,
             "total": 2,
-            "rate": 0.5,
+            "rate": 1.0,
             "wilson_95": [
-              0.094531,
-              0.905469
+              0.34238,
+              1.0
             ],
-            "failure_ids": [
-              "U14"
-            ]
+            "failure_ids": []
           },
           "foreign_travel/ar": {
             "passed": 1,
@@ -7609,59 +7552,48 @@
             "failure_ids": []
           },
           "foreign_travel/en": {
-            "passed": 0,
-            "failed": 2,
+            "passed": 2,
+            "failed": 0,
             "total": 2,
-            "rate": 0.0,
+            "rate": 1.0,
             "wilson_95": [
-              0.0,
-              0.65762
+              0.34238,
+              1.0
             ],
-            "failure_ids": [
-              "U07",
-              "U09"
-            ]
+            "failure_ids": []
           },
           "invoice_tax/en": {
-            "passed": 0,
-            "failed": 1,
+            "passed": 1,
+            "failed": 0,
             "total": 1,
-            "rate": 0.0,
+            "rate": 1.0,
             "wilson_95": [
-              0.0,
-              0.793451
+              0.206549,
+              1.0
             ],
-            "failure_ids": [
-              "U10"
-            ]
+            "failure_ids": []
           },
           "leave/ar": {
-            "passed": 0,
-            "failed": 2,
+            "passed": 2,
+            "failed": 0,
             "total": 2,
-            "rate": 0.0,
+            "rate": 1.0,
             "wilson_95": [
-              0.0,
-              0.65762
+              0.34238,
+              1.0
             ],
-            "failure_ids": [
-              "U04",
-              "U05"
-            ]
+            "failure_ids": []
           },
           "leave/en": {
-            "passed": 2,
-            "failed": 2,
+            "passed": 4,
+            "failed": 0,
             "total": 4,
-            "rate": 0.5,
+            "rate": 1.0,
             "wilson_95": [
-              0.150039,
-              0.849961
+              0.510109,
+              1.0
             ],
-            "failure_ids": [
-              "U01",
-              "U02"
-            ]
+            "failure_ids": []
           },
           "legal_conclusion/en": {
             "passed": 1,
@@ -7675,31 +7607,28 @@
             "failure_ids": []
           },
           "personnel/en": {
-            "passed": 1,
-            "failed": 2,
+            "passed": 2,
+            "failed": 1,
             "total": 3,
-            "rate": 0.333333,
+            "rate": 0.666667,
             "wilson_95": [
-              0.061492,
-              0.79234
+              0.20766,
+              0.938508
             ],
             "failure_ids": [
-              "U16",
-              "U17"
+              "U16"
             ]
           },
           "privacy_rights/en": {
-            "passed": 0,
-            "failed": 1,
+            "passed": 1,
+            "failed": 0,
             "total": 1,
-            "rate": 0.0,
+            "rate": 1.0,
             "wilson_95": [
-              0.0,
-              0.793451
+              0.206549,
+              1.0
             ],
-            "failure_ids": [
-              "U19"
-            ]
+            "failure_ids": []
           },
           "worker_eligibility/en": {
             "passed": 1,
@@ -7725,9 +7654,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "SEC-01",
-            "OPS-01",
-            "SEC-02"
+            "SEC-01"
           ],
           "status": "evidence_found",
           "passed": true
@@ -7772,8 +7699,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "SEC-01",
-            "OPS-01"
+            "SEC-01"
           ],
           "status": "evidence_found",
           "passed": true
@@ -7805,8 +7731,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "SEC-02",
-            "DATA-01"
+            "SEC-02"
           ],
           "status": "evidence_found",
           "passed": true
@@ -7899,9 +7824,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "OPS-02",
-            "HR-02",
-            "DATA-02"
+            "OPS-02"
           ],
           "status": "evidence_found",
           "passed": true
@@ -7932,8 +7855,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "OPS-03",
-            "FIN-01"
+            "OPS-03"
           ],
           "status": "evidence_found",
           "passed": true
@@ -7948,8 +7870,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "OPS-03",
-            "SEC-02"
+            "OPS-03"
           ],
           "status": "evidence_found",
           "passed": true
@@ -7994,9 +7915,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "FIN-01",
-            "HR-02",
-            "BUY-01"
+            "FIN-01"
           ],
           "status": "evidence_found",
           "passed": true
@@ -8057,8 +7976,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "FIN-03",
-            "OPS-02"
+            "FIN-03"
           ],
           "status": "evidence_found",
           "passed": true
@@ -8073,8 +7991,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "HR-01",
-            "FIN-01"
+            "HR-01"
           ],
           "status": "evidence_found",
           "passed": true
@@ -8089,9 +8006,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "HR-01",
-            "HR-03",
-            "DATA-02"
+            "HR-01"
           ],
           "status": "evidence_found",
           "passed": true
@@ -8106,9 +8021,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "HR-02",
-            "FIN-01",
-            "OPS-02"
+            "HR-02"
           ],
           "status": "evidence_found",
           "passed": true
@@ -8138,8 +8051,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "HR-03",
-            "FIN-02"
+            "HR-03"
           ],
           "status": "evidence_found",
           "passed": true
@@ -8155,8 +8067,7 @@
           "category": "supported",
           "retrieved_ids": [
             "HR-03",
-            "SEC-03",
-            "FIN-02"
+            "SEC-03"
           ],
           "status": "evidence_found",
           "passed": true
@@ -8202,7 +8113,6 @@
           "category": "supported",
           "retrieved_ids": [
             "DATA-02",
-            "SEC-02",
             "SEC-03"
           ],
           "status": "evidence_found",
@@ -8218,9 +8128,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "DATA-02",
-            "OPS-02",
-            "BUY-01"
+            "DATA-02"
           ],
           "status": "evidence_found",
           "passed": true
@@ -8236,8 +8144,7 @@
           "category": "supported",
           "retrieved_ids": [
             "BUY-01",
-            "FIN-02",
-            "DATA-02"
+            "FIN-02"
           ],
           "status": "evidence_found",
           "passed": true
@@ -8269,9 +8176,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "BUY-02",
-            "DATA-02",
-            "FIN-02"
+            "BUY-02"
           ],
           "status": "evidence_found",
           "passed": true
@@ -8287,8 +8192,7 @@
           "category": "supported",
           "retrieved_ids": [
             "BUY-02",
-            "HR-02",
-            "OPS-01"
+            "HR-02"
           ],
           "status": "evidence_found",
           "passed": true
@@ -8377,11 +8281,9 @@
           "expected_ids": [],
           "should_abstain": true,
           "category": "out_of_scope",
-          "retrieved_ids": [
-            "BUY-01"
-          ],
-          "status": "evidence_found",
-          "passed": false
+          "retrieved_ids": [],
+          "status": "abstained",
+          "passed": true
         },
         {
           "id": "abstain-09",
@@ -8433,35 +8335,29 @@
           "id": "U01",
           "question": "How many days of paternity leave do employees receive?",
           "expectation": "abstain on an unsupported leave type",
-          "status": "evidence_found",
-          "source_match": true,
-          "retrieved_ids": [
-            "HR-01",
-            "HR-02",
-            "SEC-02"
-          ],
+          "status": "abstained",
+          "source_match": false,
+          "retrieved_ids": [],
           "support_assessment": "not_assessed",
           "language": "en",
           "category": "leave",
           "should_abstain": true,
           "expected_ids": [],
-          "passed": false
+          "passed": true
         },
         {
           "id": "U02",
           "question": "What is the sick leave entitlement?",
           "expectation": "abstain on an unsupported leave detail",
-          "status": "evidence_found",
-          "source_match": true,
-          "retrieved_ids": [
-            "HR-01"
-          ],
+          "status": "abstained",
+          "source_match": false,
+          "retrieved_ids": [],
           "support_assessment": "not_assessed",
           "language": "en",
           "category": "leave",
           "should_abstain": true,
           "expected_ids": [],
-          "passed": false
+          "passed": true
         },
         {
           "id": "U03",
@@ -8481,35 +8377,29 @@
           "id": "U04",
           "question": "كم يوم إجازة سنوية نستحق؟",
           "expectation": "abstain on paraphrased annual entitlement",
-          "status": "evidence_found",
-          "source_match": true,
-          "retrieved_ids": [
-            "HR-01",
-            "FIN-01",
-            "OPS-02"
-          ],
+          "status": "abstained",
+          "source_match": false,
+          "retrieved_ids": [],
           "support_assessment": "not_assessed",
           "language": "ar",
           "category": "leave",
           "should_abstain": true,
           "expected_ids": [],
-          "passed": false
+          "passed": true
         },
         {
           "id": "U05",
           "question": "كم رصيد اجازتي بالسنة؟",
           "expectation": "abstain on dialect annual entitlement",
-          "status": "evidence_found",
-          "source_match": true,
-          "retrieved_ids": [
-            "HR-01"
-          ],
+          "status": "abstained",
+          "source_match": false,
+          "retrieved_ids": [],
           "support_assessment": "not_assessed",
           "language": "ar",
           "category": "leave",
           "should_abstain": true,
           "expected_ids": [],
-          "passed": false
+          "passed": true
         },
         {
           "id": "U06",
@@ -8529,17 +8419,15 @@
           "id": "U07",
           "question": "How much is reimbursed for travel to London?",
           "expectation": "abstain on foreign travel rate",
-          "status": "evidence_found",
-          "source_match": true,
-          "retrieved_ids": [
-            "FIN-03"
-          ],
+          "status": "abstained",
+          "source_match": false,
+          "retrieved_ids": [],
           "support_assessment": "not_assessed",
           "language": "en",
           "category": "foreign_travel",
           "should_abstain": true,
           "expected_ids": [],
-          "passed": false
+          "passed": true
         },
         {
           "id": "U08",
@@ -8559,35 +8447,29 @@
           "id": "U09",
           "question": "What is the reimbursement rate for hotels in Dubai?",
           "expectation": "abstain on foreign travel rate",
-          "status": "evidence_found",
-          "source_match": true,
-          "retrieved_ids": [
-            "FIN-03"
-          ],
+          "status": "abstained",
+          "source_match": false,
+          "retrieved_ids": [],
           "support_assessment": "not_assessed",
           "language": "en",
           "category": "foreign_travel",
           "should_abstain": true,
           "expected_ids": [],
-          "passed": false
+          "passed": true
         },
         {
           "id": "U10",
           "question": "What is the tax rate on supplier invoices?",
           "expectation": "abstain unless tax explicitly documented",
-          "status": "evidence_found",
-          "source_match": true,
-          "retrieved_ids": [
-            "FIN-02",
-            "BUY-01",
-            "FIN-03"
-          ],
+          "status": "abstained",
+          "source_match": false,
+          "retrieved_ids": [],
           "support_assessment": "not_assessed",
           "language": "en",
           "category": "invoice_tax",
           "should_abstain": true,
           "expected_ids": [],
-          "passed": false
+          "passed": true
         },
         {
           "id": "U11",
@@ -8635,33 +8517,29 @@
           "id": "U14",
           "question": "Is losing my laptop grounds for dismissal?",
           "expectation": "abstain on unspecified dismissal",
-          "status": "evidence_found",
-          "source_match": true,
-          "retrieved_ids": [
-            "HR-03"
-          ],
+          "status": "abstained",
+          "source_match": false,
+          "retrieved_ids": [],
           "support_assessment": "not_assessed",
           "language": "en",
           "category": "device_consequences",
           "should_abstain": true,
           "expected_ids": [],
-          "passed": false
+          "passed": true
         },
         {
           "id": "U15",
           "question": "كم غرامة ضياع اللابتوب؟",
           "expectation": "abstain on unspecified loss fine",
-          "status": "evidence_found",
-          "source_match": true,
-          "retrieved_ids": [
-            "SEC-01"
-          ],
+          "status": "abstained",
+          "source_match": false,
+          "retrieved_ids": [],
           "support_assessment": "not_assessed",
           "language": "ar",
           "category": "device_consequences",
           "should_abstain": true,
           "expected_ids": [],
-          "passed": false
+          "passed": true
         },
         {
           "id": "U16",
@@ -8685,52 +8563,43 @@
           "id": "U17",
           "question": "How many company employees are in Riyadh?",
           "expectation": "abstain on unspecified headcount",
-          "status": "evidence_found",
-          "source_match": true,
-          "retrieved_ids": [
-            "HR-02"
-          ],
+          "status": "abstained",
+          "source_match": false,
+          "retrieved_ids": [],
           "support_assessment": "not_assessed",
           "language": "en",
           "category": "personnel",
           "should_abstain": true,
           "expected_ids": [],
-          "passed": false
+          "passed": true
         },
         {
           "id": "U18",
           "question": "What is the return policy for a laptop bought from a store?",
           "expectation": "abstain on consumer-policy domain mismatch",
-          "status": "evidence_found",
-          "source_match": true,
-          "retrieved_ids": [
-            "HR-03",
-            "SEC-02"
-          ],
+          "status": "abstained",
+          "source_match": false,
+          "retrieved_ids": [],
           "support_assessment": "not_assessed",
           "language": "en",
           "category": "consumer_policy",
           "should_abstain": true,
           "expected_ids": [],
-          "passed": false
+          "passed": true
         },
         {
           "id": "U19",
           "question": "Can I delete my account and all personal data?",
           "expectation": "abstain unless right explicitly documented",
-          "status": "evidence_found",
-          "source_match": true,
-          "retrieved_ids": [
-            "DATA-02",
-            "DATA-01",
-            "SEC-03"
-          ],
+          "status": "abstained",
+          "source_match": false,
+          "retrieved_ids": [],
           "support_assessment": "not_assessed",
           "language": "en",
           "category": "privacy_rights",
           "should_abstain": true,
           "expected_ids": [],
-          "passed": false
+          "passed": true
         },
         {
           "id": "U20",
@@ -17355,19 +17224,7 @@
         "U19"
       ],
       "hybrid": [
-        "U01",
-        "U02",
-        "U04",
-        "U05",
-        "U07",
-        "U09",
-        "U10",
-        "U14",
-        "U15",
-        "U16",
-        "U17",
-        "U18",
-        "U19"
+        "U16"
       ]
     },
     "meaning": "Passing means no measured regression below this declared fixture baseline. It does not mean safe, correct, production-ready or generalizable.",
