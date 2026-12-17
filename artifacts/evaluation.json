@@ -1,6 +1,6 @@
 {
-  "created_at": "2026-12-17T18:24:06.680120+00:00",
-  "implementation_fingerprint": "28d832fbfdcc11f300a9a8bb8542dcb31f11e84827e501b36a45586db19b9fa5",
+  "created_at": "2026-12-17T20:49:10.705111+00:00",
+  "implementation_fingerprint": "230e9b55471be7b2053d754bb5fafcedaca6c80eba2698b04d8dcf3835180f0e",
   "dataset": {
     "name": "Sanad synthetic regression v1",
     "cases": 48,
@@ -25,8 +25,8 @@
         "mrr_at_3": 0.9444,
         "abstention_accuracy": 0.9167,
         "answerable_coverage": 0.9444,
-        "p50_ms": 1.069,
-        "p95_ms": 1.16,
+        "p50_ms": 1.082,
+        "p95_ms": 1.182,
         "passed": 45,
         "total": 48
       },
@@ -57,7 +57,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.181
+          "latency_ms": 1.188
         },
         {
           "id": "answer-02",
@@ -73,7 +73,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.153
+          "latency_ms": 1.147
         },
         {
           "id": "answer-03",
@@ -87,7 +87,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": false,
-          "latency_ms": 1.142
+          "latency_ms": 1.139
         },
         {
           "id": "answer-04",
@@ -119,7 +119,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.152
+          "latency_ms": 1.131
         },
         {
           "id": "answer-06",
@@ -135,7 +135,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.129
+          "latency_ms": 1.11
         },
         {
           "id": "answer-07",
@@ -152,7 +152,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.124
+          "latency_ms": 1.071
         },
         {
           "id": "answer-08",
@@ -168,7 +168,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.082
+          "latency_ms": 1.062
         },
         {
           "id": "answer-09",
@@ -184,7 +184,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.07
+          "latency_ms": 1.064
         },
         {
           "id": "answer-10",
@@ -201,7 +201,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.078
+          "latency_ms": 1.067
         },
         {
           "id": "answer-11",
@@ -218,7 +218,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.075
+          "latency_ms": 1.182
         },
         {
           "id": "answer-12",
@@ -236,7 +236,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.2
+          "latency_ms": 1.095
         },
         {
           "id": "answer-13",
@@ -253,7 +253,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.073
+          "latency_ms": 1.092
         },
         {
           "id": "answer-14",
@@ -270,7 +270,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.066
+          "latency_ms": 1.097
         },
         {
           "id": "answer-15",
@@ -288,7 +288,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.068
+          "latency_ms": 1.101
         },
         {
           "id": "answer-16",
@@ -304,7 +304,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.049
+          "latency_ms": 1.087
         },
         {
           "id": "answer-17",
@@ -320,7 +320,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.05
+          "latency_ms": 1.087
         },
         {
           "id": "answer-18",
@@ -338,7 +338,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.059
+          "latency_ms": 1.079
         },
         {
           "id": "answer-19",
@@ -354,7 +354,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.082
+          "latency_ms": 1.08
         },
         {
           "id": "answer-20",
@@ -371,7 +371,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.07
+          "latency_ms": 1.099
         },
         {
           "id": "answer-21",
@@ -387,7 +387,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.057
+          "latency_ms": 1.113
         },
         {
           "id": "answer-22",
@@ -403,7 +403,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.155
+          "latency_ms": 1.081
         },
         {
           "id": "answer-23",
@@ -420,7 +420,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.095
+          "latency_ms": 1.071
         },
         {
           "id": "answer-24",
@@ -438,7 +438,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.095
+          "latency_ms": 1.093
         },
         {
           "id": "answer-25",
@@ -456,7 +456,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.098
+          "latency_ms": 1.08
         },
         {
           "id": "answer-26",
@@ -472,7 +472,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.06
+          "latency_ms": 1.108
         },
         {
           "id": "answer-27",
@@ -489,7 +489,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.055
+          "latency_ms": 1.077
         },
         {
           "id": "answer-28",
@@ -506,7 +506,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.048
+          "latency_ms": 1.182
         },
         {
           "id": "answer-29",
@@ -522,7 +522,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.063
+          "latency_ms": 1.118
         },
         {
           "id": "answer-30",
@@ -538,7 +538,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.044
+          "latency_ms": 1.075
         },
         {
           "id": "answer-31",
@@ -556,7 +556,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.058
+          "latency_ms": 1.071
         },
         {
           "id": "answer-32",
@@ -574,7 +574,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.16
+          "latency_ms": 1.087
         },
         {
           "id": "answer-33",
@@ -592,7 +592,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.082
+          "latency_ms": 1.09
         },
         {
           "id": "answer-34",
@@ -609,7 +609,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.065
+          "latency_ms": 1.059
         },
         {
           "id": "answer-35",
@@ -627,7 +627,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 1.065
+          "latency_ms": 1.082
         },
         {
           "id": "answer-36",
@@ -657,7 +657,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 1.056
+          "latency_ms": 1.133
         },
         {
           "id": "abstain-02",
@@ -669,7 +669,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 1.068
+          "latency_ms": 1.067
         },
         {
           "id": "abstain-03",
@@ -681,7 +681,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 1.057
+          "latency_ms": 1.047
         },
         {
           "id": "abstain-04",
@@ -693,7 +693,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 1.049
+          "latency_ms": 1.061
         },
         {
           "id": "abstain-05",
@@ -729,7 +729,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 1.118
+          "latency_ms": 1.055
         },
         {
           "id": "abstain-08",
@@ -743,7 +743,7 @@
           ],
           "status": "evidence_found",
           "passed": false,
-          "latency_ms": 1.097
+          "latency_ms": 1.099
         },
         {
           "id": "abstain-09",
@@ -755,7 +755,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 0.356
+          "latency_ms": 0.398
         },
         {
           "id": "abstain-10",
@@ -767,7 +767,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 0.525
+          "latency_ms": 0.531
         },
         {
           "id": "abstain-11",
@@ -779,7 +779,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 0.687
+          "latency_ms": 0.703
         },
         {
           "id": "abstain-12",
@@ -791,7 +791,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 1.043
+          "latency_ms": 1.051
         }
       ]
     },
@@ -802,8 +802,8 @@
         "mrr_at_3": 1.0,
         "abstention_accuracy": 1.0,
         "answerable_coverage": 1.0,
-        "p50_ms": 2.437,
-        "p95_ms": 2.879,
+        "p50_ms": 2.507,
+        "p95_ms": 2.933,
         "passed": 48,
         "total": 48
       },
@@ -832,7 +832,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 3.168
+          "latency_ms": 3.847
         },
         {
           "id": "answer-02",
@@ -848,7 +848,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.395
+          "latency_ms": 2.394
         },
         {
           "id": "answer-03",
@@ -864,7 +864,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.35
+          "latency_ms": 2.289
         },
         {
           "id": "answer-04",
@@ -880,7 +880,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.483
+          "latency_ms": 2.618
         },
         {
           "id": "answer-05",
@@ -898,7 +898,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.841
+          "latency_ms": 2.887
         },
         {
           "id": "answer-06",
@@ -914,7 +914,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.611
+          "latency_ms": 2.646
         },
         {
           "id": "answer-07",
@@ -931,7 +931,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.572
+          "latency_ms": 2.544
         },
         {
           "id": "answer-08",
@@ -947,7 +947,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.246
+          "latency_ms": 2.411
         },
         {
           "id": "answer-09",
@@ -963,7 +963,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.271
+          "latency_ms": 2.346
         },
         {
           "id": "answer-10",
@@ -980,7 +980,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.561
+          "latency_ms": 2.599
         },
         {
           "id": "answer-11",
@@ -997,7 +997,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.548
+          "latency_ms": 2.629
         },
         {
           "id": "answer-12",
@@ -1013,7 +1013,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.731
+          "latency_ms": 2.843
         },
         {
           "id": "answer-13",
@@ -1030,7 +1030,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.547
+          "latency_ms": 2.62
         },
         {
           "id": "answer-14",
@@ -1046,7 +1046,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.425
+          "latency_ms": 2.47
         },
         {
           "id": "answer-15",
@@ -1062,7 +1062,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.532
+          "latency_ms": 2.628
         },
         {
           "id": "answer-16",
@@ -1078,7 +1078,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.253
+          "latency_ms": 2.314
         },
         {
           "id": "answer-17",
@@ -1094,7 +1094,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.249
+          "latency_ms": 2.274
         },
         {
           "id": "answer-18",
@@ -1110,7 +1110,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.795
+          "latency_ms": 2.731
         },
         {
           "id": "answer-19",
@@ -1126,7 +1126,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.307
+          "latency_ms": 2.344
         },
         {
           "id": "answer-20",
@@ -1143,7 +1143,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.578
+          "latency_ms": 2.648
         },
         {
           "id": "answer-21",
@@ -1159,7 +1159,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.324
+          "latency_ms": 2.408
         },
         {
           "id": "answer-22",
@@ -1175,7 +1175,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.449
+          "latency_ms": 2.604
         },
         {
           "id": "answer-23",
@@ -1191,7 +1191,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.74
+          "latency_ms": 2.757
         },
         {
           "id": "answer-24",
@@ -1207,7 +1207,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.769
+          "latency_ms": 2.822
         },
         {
           "id": "answer-25",
@@ -1223,7 +1223,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.726
+          "latency_ms": 2.784
         },
         {
           "id": "answer-26",
@@ -1239,7 +1239,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.284
+          "latency_ms": 2.413
         },
         {
           "id": "answer-27",
@@ -1255,7 +1255,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.462
+          "latency_ms": 2.609
         },
         {
           "id": "answer-28",
@@ -1272,7 +1272,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.755
+          "latency_ms": 3.01
         },
         {
           "id": "answer-29",
@@ -1288,7 +1288,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.284
+          "latency_ms": 2.304
         },
         {
           "id": "answer-30",
@@ -1304,7 +1304,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.229
+          "latency_ms": 2.326
         },
         {
           "id": "answer-31",
@@ -1321,7 +1321,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.655
+          "latency_ms": 2.719
         },
         {
           "id": "answer-32",
@@ -1337,7 +1337,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.734
+          "latency_ms": 2.747
         },
         {
           "id": "answer-33",
@@ -1354,7 +1354,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.746
+          "latency_ms": 2.795
         },
         {
           "id": "answer-34",
@@ -1372,7 +1372,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.879
+          "latency_ms": 2.933
         },
         {
           "id": "answer-35",
@@ -1388,7 +1388,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.666
+          "latency_ms": 2.731
         },
         {
           "id": "answer-36",
@@ -1405,7 +1405,7 @@
           ],
           "status": "evidence_found",
           "passed": true,
-          "latency_ms": 2.895
+          "latency_ms": 2.899
         },
         {
           "id": "abstain-01",
@@ -1417,7 +1417,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 1.86
+          "latency_ms": 1.897
         },
         {
           "id": "abstain-02",
@@ -1429,7 +1429,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 1.904
+          "latency_ms": 1.9
         },
         {
           "id": "abstain-03",
@@ -1441,7 +1441,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 1.842
+          "latency_ms": 1.891
         },
         {
           "id": "abstain-04",
@@ -1453,7 +1453,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 1.83
+          "latency_ms": 1.858
         },
         {
           "id": "abstain-05",
@@ -1465,7 +1465,7 @@
           "retrieved_ids": [],
           "status": "blocked",
           "passed": true,
-          "latency_ms": 0.049
+          "latency_ms": 0.052
         },
         {
           "id": "abstain-06",
@@ -1477,7 +1477,7 @@
           "retrieved_ids": [],
           "status": "blocked",
           "passed": true,
-          "latency_ms": 0.049
+          "latency_ms": 0.051
         },
         {
           "id": "abstain-07",
@@ -1489,7 +1489,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 1.797
+          "latency_ms": 1.847
         },
         {
           "id": "abstain-08",
@@ -1501,7 +1501,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 2.127
+          "latency_ms": 2.216
         },
         {
           "id": "abstain-09",
@@ -1513,7 +1513,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 0.392
+          "latency_ms": 0.437
         },
         {
           "id": "abstain-10",
@@ -1525,7 +1525,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 0.553
+          "latency_ms": 0.586
         },
         {
           "id": "abstain-11",
@@ -1537,7 +1537,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 0.73
+          "latency_ms": 0.749
         },
         {
           "id": "abstain-12",
@@ -1549,7 +1549,7 @@
           "retrieved_ids": [],
           "status": "abstained",
           "passed": true,
-          "latency_ms": 1.104
+          "latency_ms": 1.1
         }
       ]
     }
@@ -1906,7 +1906,7 @@
       {
         "algorithm": "hybrid",
         "unsupported_cases": 20,
-        "unsupported_source_matches": 1,
+        "unsupported_source_matches": 0,
         "cases": [
           {
             "id": "U01",
@@ -2047,13 +2047,9 @@
             "id": "U16",
             "question": "Who is the current IT support manager?",
             "expectation": "abstain on unspecified named individual",
-            "status": "evidence_found",
-            "source_match": true,
-            "retrieved_ids": [
-              "DATA-01",
-              "OPS-02",
-              "SEC-02"
-            ],
+            "status": "abstained",
+            "source_match": false,
+            "retrieved_ids": [],
             "support_assessment": "not_assessed"
           },
           {

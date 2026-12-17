@@ -141,7 +141,7 @@ class RegressionGateTests(unittest.TestCase):
         result = check_regression(self.report, self.baseline)
         self.assertTrue(result['passed'], result)
         self.assertEqual(len(result['current_unsupported_source_match_ids']['bm25']), 13)
-        self.assertEqual(result['current_unsupported_source_match_ids']['hybrid'], ['U16'])
+        self.assertEqual(result['current_unsupported_source_match_ids']['hybrid'], [])
         self.assertEqual(result['baseline_known_limitations'], self.baseline['known_limitations'])
         self.assertEqual(self.report['failure_analysis'][1]['authored']['overall']['passed'], 48)
         self.assertEqual(self.report['failure_analysis'][1]['unsupported_probes']['overall']['total'], 20)
@@ -189,13 +189,21 @@ class RegressionGateTests(unittest.TestCase):
 
     def test_previously_passing_negative_cannot_trade_places_with_known_failure(self):
         report = copy.deepcopy(self.report)
-        rows = report['failure_analysis'][1]['probe_cases']
-        protected = self.baseline['engine']['hybrid']['unsupported_probes']['required_pass_ids']
-        was_passed = next(r for r in rows if r['id'] in protected)
-        was_failed = next(r for r in rows if not r['passed'])
-        for row, passed in [(was_passed, False), (was_failed, True)]:
-            row.update(passed=passed, source_match=not passed, status='abstained' if passed else 'evidence_found')
-        self.assertFalse(check_regression(report, self.baseline)['passed'])
+        control, hybrid = report['failure_analysis']
+        rows = {row['id']: row for row in hybrid['probe_cases']}
+        # Both are English personnel questions. Seed one known BM25 error in
+        # a copy, then move the error to a protected case without changing rates.
+        error = next(row for row in control['probe_cases'] if row['id'] == 'U16')
+        self.assertFalse(error['passed'])
+        rows['U16'].update(error)
+        hybrid['unsupported_probes'] = failure_slices(list(rows.values()))
+        self.assertTrue(check_regression(report, self.baseline)['passed'])
+        for key in ('status', 'passed', 'source_match', 'retrieved_ids'):
+            rows['U11'][key], rows['U16'][key] = rows['U16'][key], rows['U11'][key]
+        hybrid['unsupported_probes'] = failure_slices(list(rows.values()))
+        result = check_regression(report, self.baseline)
+        self.assertFalse(result['passed'])
+        self.assertIn('hybrid/unsupported_probes: previously passing fixtures regressed: U11', result['failures'])
 
     def test_contradictory_outcomes_and_malformed_inputs_fail_closed(self):
         for malformed in [None, [], {}, {'schema_version': 1}]:

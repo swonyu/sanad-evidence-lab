@@ -15,11 +15,15 @@ _DURATION = re.compile(
 _RIYAL = re.compile(r'\b(?:(?:saudi )?riyals?|sar|(?:بال)?ريالا?|ريالات)\b')
 _MONEY = re.compile(_RIYAL.pattern + r'|[%$٪]')
 _CHARGES = tuple(set(tokenize(words, True)) for words in (
-    'tax taxes VAT ضريبة ضرائب', 'fee fees رسوم', 'fine fines غرامة غرامات',
-    'salary salaries راتب رواتب', 'insurance تأمين'))
+    'tax taxes VAT ضريبة ضرائب', 'fee fees رسوم', 'fine fines غرامة غرامات', 'insurance تأمين'))
+_PAYROLL = re.compile(
+    r'\b(?:salar(?:y|ies)|wages?|payroll|'
+    r'(?:[بل]?ال|لل|[بل])?(?:راتب|رواتب|اجر|اجور)(?:ي|ك|نا|كم|ه|ها|هم)?)\b')
+_DEDUCTION = re.compile(r'\b(?:deduct(?:s|ed|ing|ions?)?|(?:[يتن]خصم(?:ون)?|(?:ال)?خصم(?:ا|ات|ومات)?))\b')
 _COST = set(tokenize('price cost سعر تكلفة', True)) | set.union(*_CHARGES)
 _FINANCIAL = _COST | set(tokenize(
-    'payment budget compensation reimbursement pay refund allowance تعويض بدل ميزانية سداد أجر', True))
+    'payment budget compensation reimbursement pay refund allowance salary salaries '
+    'تعويض بدل ميزانية سداد أجر راتب رواتب', True))
 _LIMIT = re.compile(r'\b(?:minimum|maximum|cap|limit|(?:ال)?(?:قيمه|حد|سقف))\b')
 _AMOUNT = re.compile(
     r'\b(?:what amount|(?:what (?:is|was|will be)|at what) (?:the )?(?:\w+ ){0,3}amount|'
@@ -36,6 +40,19 @@ _SECOND_QUESTION = re.compile(
     r'\bو(?=(?:ماذا|كيف|اين|متي|لماذا|كم)\b)')
 _DISCLAIMER = re.compile(r'\b(?:does not specify|not specified|no .+ specified|لا تحدد|لم تحدد)\b')
 _NUMBER = re.compile(r'\d|\b(?:one|two|three|واحد|اثنين|ثلاثه|عرضي)\b')
+
+
+# A temporary permit does not establish eligibility for temporary workers.
+_AR_WORKER = r'(?:[كب]?ال|لل|[لكب])?(?:موظف|عامل|عمال)(?:ه|ات|ون|ين)?'
+_WORKER_STATUS = tuple(
+    re.compile(rf'\b(?:{en}\s+(?:employees?|workers?|staff)|{_AR_WORKER}\s+(?:ال)?{ar}(?:ه|ات|ون|ين)?)\b')
+    for en, ar in (('temporary', 'مؤقت'), ('permanent', 'دائم'), ('seasonal', 'موسمي'),
+                   ('part[ -]time', 'بدوام جزئي'), ('full[ -]time', 'بدوام كامل'))
+)
+_WORKER_TYPES = tuple(
+    re.compile(rf'\b(?:{en}s?|(?:ال|لل|ل)?{ar}(?:ه|ات|ون|ين)?)\b')
+    for en, ar in (('contractor', 'متعاقد'), ('intern', 'متدرب'), ('trainee', 'متدرب'))
+)
 
 
 def _base(word: str) -> str:
@@ -57,6 +74,22 @@ def inflected_overlap(terms: set[str], source: set[str]) -> set[str]:
 def asks_for_contact(query: str) -> bool:
     """A request for a referral can be answered even when the benefit is unspecified."""
     return bool(_REFERRAL.search(query) and _CONTACT.search(query))
+
+
+def _asks_for_officeholder(query: str) -> bool:
+    """This handbook has no staff directory. Decline identity lookups, not referrals."""
+    question = ' '.join(query.split()).rstrip(' ?؟.!')
+    role = (r'(?:(?:the|my|our|your) )?(?:current )?(?:\w+ ){0,3}'
+            r'(?:manager|director|lead|head|officer|supervisor|coordinator|owner)')
+    if (re.search(r"\bwho(?: is|['’]s) " + role + r'(?=$|[^\w ]| (?:of|for|in|at|now|today)\b)', question)
+            or re.search(r"(?:^|\bwhat(?: is|['’]s) (?:the )?)(?:full )?name of " + role + r'\b', question)
+            or re.search(r"\bwhat(?: is|['’]s) " + role + r"['’]s (?:full )?name\b", question)):
+        return True
+    # Treat مسؤول as a role in a name request or a definite title like مسؤول العمليات.
+    title = r'(?:ال)?(?:مدير|رئيس|مشرف|منسق)ه?'
+    return bool(re.search(
+        rf'(?:^|[?؟.،] *)(?:(?:(?:ما|وش|ايش)(?: هو)? )?اسم (?:{title}|(?:ال)?مسؤوله?)(?! (?:مطلوب|لازم)\b)|'
+        rf'(?:من|مين)(?: هو| هي)? (?:{title}|(?:ال)?مسؤوله?(?=(?: ال\w+)*$)))\b', question))
 
 
 def _missing_field(query: str, source: set[str], body: str) -> bool:
@@ -87,8 +120,6 @@ def _missing_field(query: str, source: set[str], body: str) -> bool:
 
 def _notice_only(query: str, body: str) -> bool:
     """Days before an event describe advance notice, not the event's length."""
-    if not (_DURATION.search(query) or _UNIT.search(query)):
-        return False
     without_notice, notices = re.subn(r'\bdays before\b|\bقبل\b[^.؛]{0,50}\bايام\b', '', body)
     # A separate quantified duration may explicitly supply an allowance.
     # A calendar label such as "the first day" is not another allowance.
@@ -139,19 +170,24 @@ def detail_gap(query: str, terms: set[str], doc: dict, arabic: bool, vocabulary:
             clause_terms = set(tokenize(clause, True))
             if len(clause_terms & context) < min(2, len(clause_terms)):
                 return 'partial_question'
-    if terms & (set(tokenize(text, True)) - source) - {'rate'}:
-        if not (asks_for_contact(query) and _CONTACT.search(body)):
-            return 'only_in_disclaimer'
-    if _missing_field(query, source, body):
+    text_terms = set(tokenize(text, True))
+    referral = asks_for_contact(query) and _CONTACT.search(body)
+    if terms & (text_terms - source) - {'rate'} and not referral:
+        return 'only_in_disclaimer'
+    if _asks_for_officeholder(query) or _missing_field(query, source, body):
         return 'missing_field'
-    duration = _DURATION.search(query) or _UNIT.search(query)
+    if any(kind.search(query) and not kind.search(body) for kind in _WORKER_STATUS + _WORKER_TYPES):
+        return 'unknown_qualifier'
+    # In an employment status, "time" does not ask for a duration.
+    timing = _DURATION.search(re.sub(r'\b(?:part|full)[ -]time\b', '', query))
+    duration = timing or _UNIT.search(query)
     # Both halves identify the topic in a mixed-language question. Units
     # and requested facts must still occur in the displayed paragraph.
     topic = set(tokenize(doc['text'], True)) if arabic and re.search('[a-z]', query) else source
     if duration and len(terms) > 1 and not any(
             not (_UNIT.fullmatch(t) or _DURATION.fullmatch(t)) for t in terms & topic):
         return 'time_word_only'
-    if _DURATION.search(query) and not _UNIT.search(body):
+    if timing and not _UNIT.search(body):
         return 'missing_duration'
     # A deadline can only support the operation it describes. Look for
     # English infinitives and common Arabic verbal nouns after a duration.
@@ -161,6 +197,12 @@ def detail_gap(query: str, terms: set[str], doc: dict, arabic: bool, vocabulary:
         if action not in topic and not inflected_overlap({action}, topic):
             return 'missing_action'
     # A number for one kind of charge cannot establish a different one.
+    pay_referral = referral and 'pay' in text_terms - source and not title.isdisjoint(terms)
+    asks_pay = re.search(r'\b(?:my|our|your|their)\s+pay\b', query) and 'pay' not in text_terms
+    if not pay_referral and (_PAYROLL.search(query) or asks_pay) and not _PAYROLL.search(text if referral else body):
+        return 'missing_charge'
+    if _DEDUCTION.search(query) and not _DEDUCTION.search(body):
+        return 'missing_charge'
     if any(terms & group and not source & group for group in _CHARGES):
         return 'missing_charge'
     # Amounts mentioned in a condition (e.g. inconsistent invoice amounts)
@@ -173,7 +215,7 @@ def detail_gap(query: str, terms: set[str], doc: dict, arabic: bool, vocabulary:
         if (('how much' in query and not duration) or (_COST & (terms - source))
                 or (_LIMIT.search(query) and terms & _FINANCIAL)):
             return 'missing_amount'
-    if _notice_only(query, body):
+    if duration and _notice_only(query, body):
         return 'notice_period_only'
     if re.search(r'\b(?:how many|كم|ل?عدد)\b', query):
         values = re.sub(r'\d+ (?:business )?' + _UNIT.pattern, '', body)

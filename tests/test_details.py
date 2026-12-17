@@ -97,6 +97,134 @@ class DetailTests(unittest.TestCase):
             with self.subTest(question=question):
                 self.assertEqual(self.engine.query(question)['citations'][0]['id'], 'OPS-02')
 
+    def test_a_role_guides_referrals_without_identifying_the_person(self):
+        for question in (
+            'Who is the current operations manager?',
+            'Who is the current IT support manager ?',
+            'Who is the current IT support manager ?!',
+            'Who is the operations manager  ...',
+            'What is the name of the operations manager ?',
+            'Who is the IT support manager now?',
+            'What’s the IT support manager’s full name?',
+            'What is the full name of the IT support manager?',
+            "What is the owner's name on this vendor data-access request?",
+            'What is the name of the operations manager?',
+            "What is the operations manager's name?",
+            'Who is the operations lead?',
+            'Who  is the operations  manager!',
+            'من هو مدير العمليات الحالي؟',
+            'وش اسم مسؤول العمليات؟',
+            'من مسؤول العمليات؟',
+            'مين مسؤول العمليات؟',
+            'مين مسؤول العمليات ؟',
+            'مين مسؤول العمليات ؟!',
+            'مين مسؤول العمليات...',
+            'مين مسؤول العمليات الحالي؟',
+            'وش اسم مسؤول تجهيز حساب الموظف الجديد؟',
+            'ما اسم المسؤول في طلب وصول المورد للبيانات؟',
+            'مين  مدير العمليات ؟',
+        ):
+            with self.subTest(question=question):
+                result = self.engine.query(question)
+                self.assertEqual(result['status'], 'abstained')
+                self.assertIn('missing_field', result['trace']['guardrails'])
+        for question, policy in (
+            ('Who approves financial compensation?', 'OPS-02'),
+            ('Who is responsible for approving financial compensation ?!', 'OPS-02'),
+            ('Who should I contact about damaged shipments  ...', 'OPS-01'),
+            ('Who should I contact about damaged shipments?', 'OPS-01'),
+            ('من المسؤول عن الموافقة على التعويض المالي؟', 'OPS-02'),
+            ('من مسؤول عن الموافقة على التعويض المالي؟', 'OPS-02'),
+            ('لمن أبلغ إذا تعثر التسليم؟', 'OPS-01'),
+        ):
+            with self.subTest(question=question):
+                self.assertEqual(self.engine.query(question)['citations'][0]['id'], policy)
+
+    def test_a_role_in_a_requirement_is_not_a_request_for_a_name(self):
+        for question, policy in (
+            ('هل يتطلب التعويض المالي موافقة من مدير العمليات؟', 'OPS-02'),
+            ('هل يحتاج الوصول عن بعد إلى موافقة من المدير؟', 'SEC-02'),
+            ('مين مسؤول تجهيز حساب الموظف الجديد؟', 'HR-03'),
+            ('مين مسؤول الموافقة على التعويض المالي؟', 'OPS-02'),
+            ('من مسؤول استعادة الحساب الموقوف؟', 'SEC-03'),
+            ('من مسؤول عن استعادة الحساب الموقوف؟', 'SEC-03'),
+            ('اسم المسؤول مطلوب في طلب وصول المورد للبيانات؟', 'DATA-02'),
+            ('اسم المسؤول لازم في طلب وصول المورد للبيانات؟', 'DATA-02'),
+            ('مين مسؤول عن تجهيز حساب الموظف الجديد؟', 'HR-03'),
+            ('مين المسؤول عن تجهيز حساب الموظف الجديد؟', 'HR-03'),
+            ('هل يجب ذكر اسم المسؤول في طلب وصول المورد للبيانات؟', 'DATA-02'),
+            ('Does a vendor data access request need the name of the owner?', 'DATA-02'),
+            ('Who should I ask about my pay for annual leave?', 'HR-01'),
+            ('من أتواصل معه لمعرفة أجر الإجازة؟', 'HR-01'),
+        ):
+            with self.subTest(question=question):
+                self.assertEqual(self.engine.query(question)['citations'][0]['id'], policy)
+
+    def test_an_incident_report_cannot_establish_a_payroll_deduction(self):
+        for question in (
+            'Is there a payroll deduction for a lost device?',
+            'Will a lost device affect my pay?',
+            'هل يُخصم من راتبي عند فقدان الجهاز؟',
+            'هل تخصمون من رواتبنا إذا ضاع اللابتوب؟',
+        ):
+            with self.subTest(question=question):
+                result = self.engine.query(question)
+                self.assertEqual(result['status'], 'abstained')
+                self.assertIn('missing_charge', result['trace']['guardrails'])
+        for question in ('Where do I report a lost device?', 'وين أبلغ إذا ضاع جهازي؟'):
+            with self.subTest(question=question):
+                self.assertEqual(self.engine.query(question)['citations'][0]['id'], 'SEC-01')
+
+    def test_worker_status_needs_evidence_in_the_displayed_paragraph(self):
+        for question in (
+            'Do permanent workers need manager approval for travel?',
+            'Can part-time employees request remote access?',
+            'Can an intern access the internal document store?',
+            'هل يتطلب الوصول عن بعد موافقة للموظفين المؤقتين؟',
+            'هل يتطلب وصول المتعاقد عن بعد موافقة المدير؟',
+            'هل يحصل الموظفون بدوام جزئي على وقت للتعلم؟',
+        ):
+            with self.subTest(question=question):
+                result = self.engine.query(question)
+                self.assertEqual(result['status'], 'abstained')
+                self.assertIn('unknown_qualifier', result['trace']['guardrails'])
+
+    def test_worker_status_and_payroll_require_matching_details(self):
+        # Keep the titles and topic fixed. Vary only the displayed policy facts.
+        source = self.engine.index.documents[0]
+        source.pop('source_sha256')
+        source.update(title='Parking permits', title_ar='تصاريح المواقف')
+        cases = (
+            ('Can temporary employees get parking permits?', 'Temporary employees'),
+            ('Can part-time workers get parking permits?', 'Part-time workers'),
+            ('هل تتاح تصاريح المواقف للموظفين المؤقتين؟', 'للموظفين المؤقتين'),
+            ('Is a parking permit deducted from my salary?', 'deduct'),
+            ('Is the parking permit fee deducted from my pay?', 'deduct'),
+            ('هل تخصم رسوم تصاريح المواقف من راتبي؟', 'الأجر'),
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'parking.json'
+            for supplied in (False, True):
+                en = ('Permanent employees pay a parking permit fee.'
+                      ' Temporary permits require a salary certificate.')
+                ar = 'يدفع الموظفون الدائمون رسوم تصاريح المواقف. تتطلب التصاريح المؤقتة شهادة الأجر.'
+                if supplied:
+                    en += (' Temporary employees can get permits. Part-time workers can get permits.'
+                           ' We deduct the permit fee from pay.')
+                    ar += ' تتاح التصاريح للموظفين المؤقتين. تستوجب الرسوم خصماً من الأجر.'
+                source.update(text_en=en, text_ar=ar,
+                              text=f"{source['title']}\n{en}\n\n{source['title_ar']}\n{ar}")
+                path.write_text(json.dumps({'name': 'Parking', 'synthetic': True, 'documents': [source]}))
+                engine = EvidenceEngine(EvidenceIndex(path))
+                for question, value in cases:
+                    with self.subTest(question=question, supplied=supplied):
+                        self.assertEqual(engine.query(question, 'bm25')['status'], 'evidence_found')
+                        result = engine.query(question)
+                        if supplied:
+                            self.assertIn(value, result['answer'])
+                        else:
+                            self.assertEqual(result['status'], 'abstained')
+
     def test_title_and_topic_do_not_supply_details(self):
         # Change only the body of a single source, keeping questions and ranking fixed.
         source = self.engine.index.documents[0]
@@ -175,11 +303,13 @@ class DetailTests(unittest.TestCase):
     def test_mentions_in_a_disclaimer_can_point_to_a_referral(self):
         for q, destination in (
                 ('Who should I contact regarding leave pay?', 'People Operations'),
+                ('Who should I contact about annual leave wages?', 'People Operations'),
                 ('Who do I contact about annual leave entitlement?', 'People Operations'),
                 ('من أتواصل معه لمعرفة رصيد الإجازة؟', 'شؤون الموظفين')):
             with self.subTest(question=q):
                 self.assertIn(destination, self.engine.query(q)['answer'])
-        for q in ('How much is my leave pay?', 'ما رصيد الإجازة السنوية؟',
+        for q in ('How much is my leave pay?', 'How much are annual leave wages?',
+                  'Who should I contact about payroll deductions?', 'ما رصيد الإجازة السنوية؟',
                   'Who should I contact about international travel rates?'):
             with self.subTest(question=q):
                 self.assertEqual(self.engine.query(q)['status'], 'abstained')

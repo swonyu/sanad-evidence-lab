@@ -10,7 +10,9 @@ The experiment also runs four ranking methods before applying the engine rules. 
 
 ## Detecting missing information
 
-The [challenge set](../data/challenge.json) includes 20 questions about details absent from otherwise relevant policies. The recorded baseline lists 13 false matches for each method. BM25 still selects a passage for 13. After the additional checks, hybrid search selects one for `U16` alone. That passage addresses support records and gives no name for the current IT support manager. For questions withheld by the new checks, expand **Inspect keyword matches** to review related sources. These links are excluded from the count of selected passages. These examples informed the checks, so the improvement measures performance on familiar questions. Twelve other challenge questions require qualitative interpretation and are excluded from that denominator.
+The [challenge set](../data/challenge.json) includes 20 questions about details absent from otherwise relevant policies. The recorded baseline lists 13 false matches for each method. BM25 still selects a passage for 13. Hybrid search now withholds all 20. The previous version selected a support records policy for `U16`, which asks who currently manages IT support. The handbook has no staff directory. Sanad now declines recognized requests for a person's name. It can still show which role approves compensation or handles a report.
+
+For questions withheld by the detail checks, expand **Inspect keyword matches** to review related sources. These links are excluded from the count of selected passages. The questions informed the checks, so the improvement measures performance on familiar examples. Twelve other challenge questions require qualitative interpretation and are excluded from that denominator.
 
 ## Source matches and missing facts
 
@@ -28,10 +30,14 @@ The referral questions in `D01` and `D02` now retrieve the handbook’s named co
 | :--- | :--- | ---: | ---: | ---: |
 | A | BM25 | 27/32 | 29/32 | 31/32 |
 | A | Earlier hybrid | 28/32 | 30/32 | 31/32 |
-| A | Current hybrid | 32/32 | 32/32 | 10/32 |
+| A | Hybrid at `0ec04b7` | 32/32 | 32/32 | 10/32 |
+| A | Current hybrid | 32/32 | 32/32 | 9/32 |
 | B | BM25 | 25/32 | 27/32 | 25/32 |
 | B | Earlier hybrid | 28/32 | 29/32 | 29/32 |
-| B | Current hybrid | 29/32 | 29/32 | 7/32 |
+| B | Hybrid at `0ec04b7` | 29/32 | 29/32 | 7/32 |
+| B | Current hybrid | 29/32 | 29/32 | 6/32 |
+
+Since `0ec04b7`, one false match in each set changed to an abstention. In set A the remote access policy says nothing about temporary employees. In set B the lost device policy gives a reporting deadline and says nothing about deductions from the employee's salary.
 
 A false match means a passage was selected even though the requested detail was missing. For example, a question about encryption still returns a retention policy. The earlier hybrid missed two set A paraphrases about a lost phone and monthly learning time. Both now retrieve their expected policy. The three source misses in set B remain. They concern a stolen phone, domestic travel approval and supplier registration documents. See the [case table](DETAIL_CHECKS.md) for both methods, including all errors.
 

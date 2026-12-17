@@ -34,7 +34,7 @@ False version_or_hash_mismatch
 
 For **وش اسوي لو اللابتوب ضاع؟**, plain BM25 finds no matching terms. The [Arabic rules](../sanad/retrieval.py#L19-L36) turn `اللابتوب` into `جهاز` and `ضاع` into `فقدان`. Look at `lost["results"][1]["trace"]["matched_terms"]` to see all three matches.
 
-For **كم قيمة غرامة فقدان الجهاز؟**, BM25 finds the device policy. Hybrid search finds it too, then the [charge check](../sanad/details.py#L162-L169) flags `missing_charge`. The [engine](../sanad/engine.py#L175-L190) puts `SEC-01` in `related_sources` and leaves `citations` empty. A client can still link to that policy for inspection. The [comparison tests](../tests/test_compare.py#L48-L65) check that the excerpt stays out of the answer.
+For **كم قيمة غرامة فقدان الجهاز؟**, BM25 finds the device policy. Hybrid search finds it too, then the [charge check](../sanad/details.py#L199-L207) flags `missing_charge`. The [engine](../sanad/engine.py#L175-L190) puts `SEC-01` in `related_sources` and leaves `citations` empty. A client can still link to that policy for inspection. The [comparison tests](../tests/test_compare.py#L48-L65) check that the excerpt stays out of the answer.
 
 The last two lines check the same citation with its original hash and then 64 zeroes. Only the first matches. If a real check fails after the handbook changes, run the question again and review the new passage before citing it.
 
@@ -51,6 +51,10 @@ The [hybrid checks](../sanad/details.py) apply the quarter threshold to each can
 **Lexical token coverage** counts shared terms after each method processes the words. Hybrid processing includes Arabic normalization and vocabulary substitutions. A question about `اللابتوب` can therefore match `جهاز` without repeating the same spelling. Extra matches from word endings or currency variants appear in the trace as `inflection_match` and stay out of the percentage. The trace describes the first selected passage, or the original leading candidate when the search withholds the result.
 
 The checks distinguish a notice period from time off, a price from a telephone number, and an invoice procedure from a request for a specific amount. A disclaimer about missing information can still direct a reader to a named contact. For mixed-language questions, both halves of a source can identify the topic. Checks for amounts and time units use the language of the returned excerpt.
+
+The handbook lists roles and has no staff directory. Ask **من يوافق على التعويض المالي للعميل؟** and the hybrid search returns the policy that requires approval from the operations manager. Ask **ما اسم مدير العمليات؟** and it withholds the passage. The [identity check](../sanad/details.py#L79-L92) declines recognized requests for a person's name even if you load a different handbook containing names. It can miss other ways of asking.
+
+The [detail tests](../tests/test_details.py) also cover employment terms and payroll. A temporary permit says nothing about temporary employees. A salary certificate says nothing about deductions. The checks look for worker categories, payroll terms and deduction wording in the displayed text. Words in the same paragraph can refer to separate events, so a match alone cannot establish that one event triggered a deduction.
 
 If the first result fails a detail check, its replacement needs at least as many matching terms, including applicable word variants. For document lists, a complete multiword title match can move a policy ahead of a passing reference to the same topic. The browser numbers selected passages in display order. The score and `rank` field retain their original retrieval values.
 

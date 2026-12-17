@@ -71,6 +71,11 @@ export async function runFineReviews({ browser, base, root, engine }) {
     node?.properties?.find((item) => item.name === key)?.value?.value;
   async function review(id, title, contract, body, kind = "new_review") {
     const item = { id, title, contract, kind, checks: [], passed: false };
+    if (id === "FU02" && ["firefox", "webkit"].includes(engine)) {
+      const reason = "Playwright CDP accessibility inspection requires Chromium.";
+      results.push({ ...item, status: "unsupported", reason, passed: null });
+      return;
+    }
     const context = await browser.newContext({
       viewport: { width: 1280, height: 900 },
       reducedMotion: "reduce",
@@ -113,7 +118,7 @@ export async function runFineReviews({ browser, base, root, engine }) {
     try {
       await body(page, check, item);
     } catch (e) {
-      item.error = e.message;
+      item.error = e?.message || String(e) || "Review threw an empty error";
     } finally {
       check("No unhandled browser exception", errors.length === 0, errors);
       check("No outbound browser request", outside.length === 0, outside);
@@ -670,6 +675,157 @@ export async function runFineReviews({ browser, base, root, engine }) {
       check(
         "Browser tooling does not alter zero-required-dependency Python runtime",
         /^dependencies = \[\]$/m.test(project),
+      );
+    },
+  );
+
+  await review(
+    "FU07",
+    "Keyboard navigation, named controls and values",
+    "Use Playwright roles and real page state across engines. This does not inspect a platform accessibility tree or run a screen reader.",
+    async (p, check) => {
+      const by = (role, name) => p.getByRole(role, { name, exact: typeof name === "string" });
+      const key = (value) => p.keyboard.press(value);
+      const focused = (target) => target.evaluate((node) => node === document.activeElement);
+      // Walk the actual tab order. locator.press() would focus the target for us.
+      const reach = async (target, reverse = false) => {
+        await target.waitFor();
+        for (let i = 0; i < 24; i++) {
+          if (await focused(target)) return;
+          await key(reverse ? "Shift+Tab" : "Tab");
+        }
+        throw new Error(`Keyboard could not reach ${target}`);
+      };
+      const tabs = ["Ask 01", "Evaluation 02", "Sources 03"];
+      const workspace = async (name) => {
+        const selected = p.getByRole("tab", { selected: true });
+        const stops = await p
+          .getByRole("tab")
+          .evaluateAll((nodes) =>
+            nodes.filter((n) => n.tabIndex >= 0).map((n) => n === document.activeElement),
+          );
+        check(
+          `${name} alone is selected, focused and exposes its workspace`,
+          stops.length === 1 &&
+            stops[0] &&
+            (await selected.count()) === 1 &&
+            (await focused(selected)) &&
+            (await focused(by("tab", name))) &&
+            (await p.getByRole("tabpanel").count()) === 1 &&
+            (await by("tabpanel", name).isVisible()) &&
+            (await p.getByRole("tabpanel", { includeHidden: true }).count()) === 3,
+        );
+      };
+      await p.route("**/api/evaluation", (r) => r.fulfill({ json: report }));
+      await ready(p);
+      const list = by("tablist", "Workspace");
+      check(
+        "The workspace tab list exposes all three named tabs",
+        (await list.getByRole("tab").count()) === 3 &&
+          (await Promise.all(tabs.map((n) => by("tab", n).isVisible()))).every(Boolean),
+      );
+      await reach(by("tab", tabs[0]));
+      await workspace(tabs[0]);
+      await key("End");
+      await workspace(tabs[2]);
+      await reach(by("searchbox", "Filter source documents"));
+      const details = p.locator("details").filter({
+        has: by("heading", docs.documents[0].title),
+      });
+      await reach(details.locator("summary"));
+      const body = details.locator(".source-body");
+      const closed = await body.isHidden();
+      await key("Enter");
+      await body.waitFor();
+      const opened = await details.evaluate((n) => n.open);
+      await key("Space");
+      await body.waitFor({ state: "hidden" });
+      check(
+        "Enter expands the source and Space collapses it",
+        closed && opened && (await details.evaluate((n) => !n.open)),
+      );
+      await reach(by("tab", tabs[2]), true);
+      await key("ArrowRight");
+      await workspace(tabs[0]);
+      const question = by("textbox", "Your question in Arabic or English");
+      await reach(question);
+      await key("Enter");
+      await p.keyboard.insertText("اختبار");
+      check(
+        "The named question accepts multiline Arabic text",
+        (await question.isEditable()) && (await question.inputValue()).includes("\nاختبار"),
+      );
+      await key("ControlOrMeta+a");
+      const prompt = "How soon must a lost device be reported?";
+      await p.keyboard.type(prompt);
+      check("Keyboard input replaces the question", (await question.inputValue()) === prompt);
+      await p.evaluate(() => {
+        navigator.clipboard.writeText = async (value) => {
+          window.qaCopied.push(value);
+          throw new DOMException("Isolated clipboard denial", "NotAllowedError");
+        };
+      });
+      await key("Control+Enter");
+      const c = query.citations[0];
+      await reach(by("button", `Copy citation: ${c.id} · ${c.title}`));
+      await key("Enter");
+      const manual = by(
+        "textbox",
+        `Source citation metadata for manual copying: ${c.id} · ${c.title}`,
+      );
+      await manual.waitFor();
+      const metadata = `Source ID: ${c.id}\nTitle: ${c.title}\nVersion: ${c.version}\nSource SHA-256: ${c.source_sha256}\nCorpus fingerprint: ${query.trace.corpus_fingerprint}`;
+      check(
+        "Denied clipboard leaves exact citation metadata selected in a focused read-only field",
+        (await p.evaluate(() => window.qaCopied.at(-1))) === metadata &&
+          (await manual.inputValue()) === metadata &&
+          (await focused(manual)) &&
+          (await manual.evaluate(
+            (n) => n.readOnly && n.selectionStart === 0 && n.selectionEnd === n.value.length,
+          )),
+      );
+      await reach(by("tab", tabs[0]), true);
+      await key("ArrowRight");
+      await workspace(tabs[1]);
+      const table = by("table", /^Measured evaluation cases/);
+      await table.waitFor();
+      const headers = ["QUESTION", "METHOD", "RESULT", "SOURCE IDS", "LATENCY"];
+      const visible = await Promise.all(
+        headers.map((name) => table.getByRole("columnheader", { name, exact: true }).isVisible()),
+      );
+      check(
+        "Named cases table exposes the five column headers and hides Ask controls",
+        (await table.getByRole("columnheader").count()) === headers.length &&
+          visible.every(Boolean) &&
+          (await question.count()) === 0 &&
+          (await manual.count()) === 0,
+      );
+      const filter = by("combobox", "Filter evaluation method");
+      await reach(filter);
+      const selected = filter.getByRole("option", { selected: true });
+      const rows = table.getByRole("row");
+      check(
+        "Method filter starts on All methods and shows every case",
+        (await filter.inputValue()) === "all" &&
+          (await selected.textContent()) === "All methods" &&
+          (await rows.count()) === report.results.reduce((n, r) => n + r.cases.length, 1),
+      );
+      await key("b");
+      check(
+        "Keyboard typeahead selects BM25 and filters the table",
+        (await filter.inputValue()) === "bm25" &&
+          (await selected.textContent()).includes("BM25") &&
+          (await rows.count()) ===
+            report.results.find((r) => r.algorithm === "bm25").cases.length + 1,
+      );
+      await reach(by("tab", tabs[1]), true);
+      await key("Home");
+      await workspace(tabs[0]);
+      check(
+        "Returning to Ask hides evaluation controls and preserves the question",
+        (await table.count()) === 0 &&
+          (await filter.count()) === 0 &&
+          (await question.inputValue()) === prompt,
       );
     },
   );

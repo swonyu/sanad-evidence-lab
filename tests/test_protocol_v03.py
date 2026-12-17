@@ -1,5 +1,7 @@
 """Raw-wire regressions: independent of high-level HTTP client header normalization."""
+import errno
 import json
+import select
 import socket
 import threading
 import time
@@ -78,38 +80,44 @@ class ProtocolTests(unittest.TestCase):
         for raw in [b'{"question":"secret","question":"device"}',b'{"question":"device","extra":NaN}',b'{"question":"device","extra":1e999}',b'\xff', '{"question":"device"}'.encode('utf-16')]:
             self.assertEqual(self.raw(body=raw)[0],400)
 
-    def test_header_trickle_has_absolute_deadline_and_no_action(self):
-        with patch('sanad.server.REQUEST_READ_TIMEOUT',.12), patch('sanad.server.ENGINE.query') as query:
-            sock=socket.create_connection(('127.0.0.1',self.port),timeout=2)
-            sock.sendall(b'POST /api/query HTTP/1.1\r\n')
-            started=time.monotonic()
-            for _ in range(5):
+    def assert_trickle_cutoff(self, prefix, expected_status):
+        deadline, limit = 0.12, 0.6
+        with patch('sanad.server.REQUEST_READ_TIMEOUT', deadline):
+            started = time.monotonic()
+            with socket.create_connection(('127.0.0.1', self.port), timeout=limit) as sock:
+                sock.sendall(prefix)
+                sent = 0
+                # Keep making progress until the peer responds or closes. Waiting
+                # between writes avoids racing the 120 ms timer with a fourth byte.
+                while not select.select([sock], [], [], 0.05)[0]:
+                    self.assertLess(time.monotonic() - started, limit)
+                    sock.sendall(b' ')
+                    sent += 1
+                self.assertGreater(sent, 0, 'Peer rejected the request before trickling began')
+                self.assertGreaterEqual(time.monotonic() - started, deadline)
+                # After the cutoff a peer may close without sending its error page.
                 try:
-                    sock.sendall(b'X')
-                except OSError:
-                    break
-                time.sleep(.04)
-            reply=sock.recv(4096)
-            sock.close()
-            self.assertLess(time.monotonic()-started,.6)
-            self.assertNotIn(b'200 OK',reply)
+                    reply = sock.recv(4096)
+                except ConnectionResetError as exc:
+                    self.assertEqual(exc.errno, errno.ECONNRESET)
+                    reply = b''
+                self.assertLess(time.monotonic() - started, limit)
+                if reply:
+                    self.assertRegex(reply, rb'^HTTP/1\.[01] ' + expected_status + rb' ')
+
+    def test_header_trickle_has_absolute_deadline_and_no_action(self):
+        with patch('sanad.server.ENGINE.query') as query:
+            prefix = (f'POST /api/query HTTP/1.1\r\nHost: 127.0.0.1:{self.port}\r\n'
+                      'Content-Type: application/json\r\nContent-Length: 0\r\nX-Trickle: ')
+            self.assert_trickle_cutoff(prefix.encode(), b'408')
             query.assert_not_called()
 
     def test_body_trickle_has_absolute_deadline_and_no_action(self):
-        with patch('sanad.server.REQUEST_READ_TIMEOUT',.12), patch('sanad.server.evaluate') as evaluate:
-            sock=socket.create_connection(('127.0.0.1',self.port),timeout=2)
-            sock.sendall((f'POST /api/evaluate HTTP/1.1\r\nHost: 127.0.0.1:{self.port}\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n').encode())
-            started=time.monotonic()
-            for byte in b'{"abc':
-                try:
-                    sock.sendall(bytes([byte]))
-                except OSError:
-                    break
-                time.sleep(.04)
-            reply=sock.recv(4096)
-            sock.close()
-            self.assertLess(time.monotonic()-started,.6)
-            self.assertNotIn(b'200 OK',reply)
+        with patch('sanad.server.evaluate') as evaluate:
+            # Even with trailing spaces this is valid JSON, but the promised body is incomplete.
+            prefix = (f'POST /api/evaluate HTTP/1.1\r\nHost: 127.0.0.1:{self.port}\r\n'
+                      'Content-Type: application/json\r\nContent-Length: 100\r\n\r\n{}')
+            self.assert_trickle_cutoff(prefix.encode(), b'400')
             evaluate.assert_not_called()
 
     def test_source_collection_carries_snapshot_identity(self):

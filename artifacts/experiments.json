@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "created_at": "2026-12-17T18:24:07.095276+00:00",
+  "created_at": "2026-12-17T20:49:11.123725+00:00",
   "purpose": "Authored synthetic fixture regression, not production acceptance or an independent benchmark.",
   "identities": {
     "corpus_sha256": "0db3753a277568306285ed73b43de47ef34e37d02f730a6df3148d9d90fa52e6",
@@ -169,7 +169,7 @@
       "U20"
     ]
   },
-  "implementation_sha256": "3122b6ba74f0055405ba07f87044afbd928c49f71eaac8dc2364ff1d959236f6",
+  "implementation_sha256": "cf5323660e0f8219e3c6a1d3bfa4a556211b6a2a3c043c0e84e1f218f911551d",
   "settings": {
     "indexed_fields": [
       "title",
@@ -7365,17 +7365,15 @@
       },
       "unsupported_probes": {
         "overall": {
-          "passed": 19,
-          "failed": 1,
+          "passed": 20,
+          "failed": 0,
           "total": 20,
-          "rate": 0.95,
+          "rate": 1.0,
           "wilson_95": [
-            0.763869,
-            0.991119
+            0.838875,
+            1.0
           ],
-          "failure_ids": [
-            "U16"
-          ]
+          "failure_ids": []
         },
         "by_category": {
           "consumer_policy": {
@@ -7445,17 +7443,15 @@
             "failure_ids": []
           },
           "personnel": {
-            "passed": 2,
-            "failed": 1,
+            "passed": 3,
+            "failed": 0,
             "total": 3,
-            "rate": 0.666667,
+            "rate": 1.0,
             "wilson_95": [
-              0.20766,
-              0.938508
+              0.438503,
+              1.0
             ],
-            "failure_ids": [
-              "U16"
-            ]
+            "failure_ids": []
           },
           "privacy_rights": {
             "passed": 1,
@@ -7493,17 +7489,15 @@
             "failure_ids": []
           },
           "en": {
-            "passed": 15,
-            "failed": 1,
+            "passed": 16,
+            "failed": 0,
             "total": 16,
-            "rate": 0.9375,
+            "rate": 1.0,
             "wilson_95": [
-              0.716713,
-              0.988881
+              0.806392,
+              1.0
             ],
-            "failure_ids": [
-              "U16"
-            ]
+            "failure_ids": []
           }
         },
         "by_category_language": {
@@ -7607,17 +7601,15 @@
             "failure_ids": []
           },
           "personnel/en": {
-            "passed": 2,
-            "failed": 1,
+            "passed": 3,
+            "failed": 0,
             "total": 3,
-            "rate": 0.666667,
+            "rate": 1.0,
             "wilson_95": [
-              0.20766,
-              0.938508
+              0.438503,
+              1.0
             ],
-            "failure_ids": [
-              "U16"
-            ]
+            "failure_ids": []
           },
           "privacy_rights/en": {
             "passed": 1,
@@ -8545,19 +8537,15 @@
           "id": "U16",
           "question": "Who is the current IT support manager?",
           "expectation": "abstain on unspecified named individual",
-          "status": "evidence_found",
-          "source_match": true,
-          "retrieved_ids": [
-            "DATA-01",
-            "OPS-02",
-            "SEC-02"
-          ],
+          "status": "abstained",
+          "source_match": false,
+          "retrieved_ids": [],
           "support_assessment": "not_assessed",
           "language": "en",
           "category": "personnel",
           "should_abstain": true,
           "expected_ids": [],
-          "passed": false
+          "passed": true
         },
         {
           "id": "U17",
@@ -17223,9 +17211,7 @@
         "U18",
         "U19"
       ],
-      "hybrid": [
-        "U16"
-      ]
+      "hybrid": []
     },
     "meaning": "Passing means no measured regression below this declared fixture baseline. It does not mean safe, correct, production-ready or generalizable.",
     "baseline_known_limitations": [

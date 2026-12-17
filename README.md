@@ -31,9 +31,9 @@ The [main evaluation](artifacts/evaluation.json) checks whether an expected poli
 | :--- | ---: | ---: |
 | Expected source found | 34/36 | 36/36 |
 | Correctly withheld or blocked | 11/12 | 12/12 |
-| False matches on missing details | 13/20 | 1/20 |
+| False matches on missing details | 13/20 | 0/20 |
 
-The remaining false match asks for the current IT support manager. The handbook gives no name. On [two additional sets](docs/DETAIL_CHECKS.md), hybrid search returned a passage for **10 of 32** and **7 of 32** missing details. It found the expected source for **32 of 32** and **29 of 32** source questions. All sets informed development. The [experiment notes](docs/EXPERIMENTS.md) show the individual errors and explain why these scores cannot establish accuracy on new data.
+Hybrid search now withholds all 20 missing details in the [challenge set](data/challenge.json). It still returns a retention policy when asked how support transcripts are encrypted. On [two additional sets](docs/DETAIL_CHECKS.md), it returned a passage for **9 of 32** and **6 of 32** missing details. It found the expected source for **32 of 32** and **29 of 32** source questions. All sets informed development. The [experiment notes](docs/EXPERIMENTS.md) show the errors and explain why these scores cannot establish accuracy on new data.
 
 ## Reproduce the checks
 
@@ -52,13 +52,29 @@ sh scripts/verify.sh
 python3 -m sanad.detail_review
 ```
 
-For the optional [browser suite](scripts/browser_review.mjs#L14-L51), use Node.js, Playwright and an installed Chromium browser. Run it after the core checks. Set `SANAD_PLAYWRIGHT_MODULE` to the Playwright package directory if it lives outside the project. Set `SANAD_BROWSER_EXECUTABLE` if Chromium is outside Playwright's default location.
+The [detail tests](tests/test_details.py) check both sides of the decision. A policy can identify the role that approves compensation without naming the person. The tests also add payroll and eligibility terms to a fictional parking policy and check that the engine returns the passage once the requested detail appears.
+
+```sh
+python3 -m unittest discover -s tests -p 'test_details.py'
+```
+
+## Optional browser checks
+
+Run the [browser suite](scripts/browser_review.mjs#L15-L54) after the core checks. It uses Node.js, Playwright and an installed browser. Set `SANAD_PLAYWRIGHT_MODULE` to the Playwright package directory if it lives outside the project. Set `SANAD_BROWSER_EXECUTABLE` only when you need to point a run at a specific executable for that engine.
+
+The suite starts its own loopback server. Chromium is the default and writes `artifacts/ui-v04-qa.json`. Run each installed engine separately to keep the reports side by side.
 
 ```sh
 node scripts/browser_review.mjs
+SANAD_BROWSER_ENGINE=webkit node scripts/browser_review.mjs --output artifacts/ui-v04-webkit.json
+SANAD_BROWSER_ENGINE=firefox node scripts/browser_review.mjs --output artifacts/ui-v04-firefox.json
 ```
 
-The suite starts its own loopback server and writes `artifacts/ui-v04-qa.json`. [FU02](tests/browser/fine_contracts.mjs#L309-L350) reads Chromium's accessibility tree through the [DevTools Protocol](tests/browser/fine_contracts.mjs#L56-L69). Other engines cannot pass that check. The [print test](tests/browser/fine_contracts.mjs#L502-L534) also checks text in the generated PDF when `pdftotext` is installed.
+All three engines run [FU07](tests/browser/fine_contracts.mjs#L682-L831). Playwright follows keyboard focus, finds controls by role and name, and checks values such as the Arabic text in the question field. These checks do not exercise a screen reader or native input.
+
+Chromium also runs [FU02](tests/browser/fine_contracts.mjs#L314-L402), which reads its accessibility tree through the [DevTools Protocol](tests/browser/fine_contracts.mjs#L56-L69). WebKit and Firefox report FU02 as [unsupported](tests/browser/fine_contracts.mjs#L72-L78). On those engines, `all_passed` stays false even when every applicable check passes. The [exit status](scripts/browser_review.mjs#L228-L237) follows `all_applicable_passed`.
+
+The [print test](tests/browser/fine_contracts.mjs#L474-L560) checks CSS in all three engines. Chromium also generates a PDF and checks the extracted text when `pdftotext` is installed.
 
 ## Optional local model
 

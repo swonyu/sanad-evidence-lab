@@ -22,6 +22,8 @@ SANAD_PYTHON            Existing Python executable (default: python3).
 SANAD_PDFTOTEXT         Optional installed pdftotext executable; default PATH lookup.
 The harness starts and stops its own loopback server on an OS-assigned ephemeral port.
 No external service, system clipboard, persistent browser profile, install or download.
+FU07 checks keyboard and role behavior on every engine. FU02 requires Chromium CDP.
+Firefox and WebKit report FU02 as unsupported. Only applicable checks determine exit status.
 Uninstalled requested dependencies/engines and failing checks exit nonzero.`);
   process.exit(0);
 }
@@ -147,6 +149,39 @@ try {
   const stable =
     JSON.stringify(startingHashes) === JSON.stringify(endingHashes);
   const newReviews = results.filter((item) => item.kind === "new_review");
+  const regressions = results.filter((item) => item.kind === "regression");
+  const unsupported = results.filter((item) => item.status === "unsupported");
+  // Only FU02 has a capability exemption. Missing or duplicate groups must fail too.
+  const expectedGap = engine !== "chromium";
+  const expectedGroups = [
+    "REG01",
+    ...Array.from({ length: 15 }, (_, i) => "V03-U" + String(i + 1).padStart(2, "0")),
+  ];
+  const coverage =
+    newReviews
+      .map((item) => item.id)
+      .sort()
+      .join(",") === "FU01,FU02,FU03,FU04,FU05,FU06,FU07" &&
+    regressions
+      .map((item) => item.id)
+      .sort()
+      .join(",") === expectedGroups.join(",") &&
+    results.length === newReviews.length + regressions.length &&
+    unsupported.length === Number(expectedGap) &&
+    unsupported.every(
+      (item) =>
+        item.id === "FU02" && item.passed === null && !item.checks.length && item.reason,
+    );
+  const applicable = results.filter((item) => item.status !== "unsupported");
+  const applicablePassed =
+    stable &&
+    coverage &&
+    applicable.every(
+      (item) =>
+        item.passed === true &&
+        item.checks.length > 0 &&
+        item.checks.every((check) => check.passed === true),
+    );
   const report = {
     schema: 1,
     started_at: started,
@@ -154,12 +189,16 @@ try {
     scope:
       "Fine UI contracts after v0.3; not 200 reviews per area or a conformance audit",
     new_review_scopes: newReviews.length,
+    applicable_new_review_scopes: newReviews.length - unsupported.length,
+    unsupported_scopes: unsupported.map(({ id, reason }) => ({ id, reason })),
+    expected_scope_coverage: coverage,
     completed_new_review_scopes: newReviews.filter((item) => item.passed)
       .length,
-    regression_groups: results.filter((item) => item.kind === "regression")
-      .length,
+    regression_groups: regressions.length,
+    passed_regression_groups: regressions.filter((item) => item.passed).length,
     assertion_count: results.reduce((n, item) => n + item.checks.length, 0),
-    all_passed: stable && results.every((item) => item.passed),
+    all_passed: applicablePassed && !unsupported.length,
+    all_applicable_passed: applicablePassed,
     source_unchanged_during_run: stable,
     file_sha256: endingHashes,
     environment: {
@@ -175,8 +214,11 @@ try {
     },
     limits: [
       "Assertions and regressions are not additional review scopes.",
-      "Chromium accessibility checks inspect its actual CDP accessibility tree, not a screen reader.",
-      "Print checks use print CSS and generated headless PDF, not a physical printer or native print dialog.",
+      "FU07 exercises Playwright role and name queries, keyboard input and DOM values. It does not test a screen reader or native accessibility tree.",
+      engine === "chromium"
+        ? "FU02 inspects the Chromium accessibility tree through CDP. Print checks include a headless PDF."
+        : "No CDP accessibility tree or PDF generation on this engine. Print checks cover CSS only.",
+      "No physical printer or native print dialog is tested.",
       "No Safari or alternate engine is inferred from Chromium. Select an already-installed engine explicitly for a separate run.",
       "Adversarial data and clipboard operations are isolated fixtures. Ordinary query, comparison and verification use the local server.",
       "No model inference, paid services, remote requests, browser downloads, screenshot uploads or publication.",
@@ -184,10 +226,15 @@ try {
     reviews: results,
   };
   await writeFile(output, JSON.stringify(report, null, 2) + "\n");
+  if (!stable) console.error("FAIL: Source files changed during the run.");
+  if (!coverage) console.error("FAIL: Unexpected review coverage.");
   console.log(
-    `${report.completed_new_review_scopes}/${report.new_review_scopes} new review scopes; ${report.assertion_count} assertions; ${report.all_passed ? "PASS" : "FAIL"}\n${output}`,
+    `${report.completed_new_review_scopes}/${report.applicable_new_review_scopes} applicable new review scopes passed; ` +
+      `${report.passed_regression_groups}/${report.regression_groups} regression groups passed; ` +
+      `${report.assertion_count} assertions; ${applicablePassed ? "PASS (applicable checks)" : "FAIL"}\n` +
+      unsupported.map(({ id, reason }) => `${id} UNSUPPORTED: ${reason}\n`).join("") + output,
   );
-  if (!report.all_passed) process.exitCode = 1;
+  if (!applicablePassed) process.exitCode = 1;
 } finally {
   await stop();
 }

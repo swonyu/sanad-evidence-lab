@@ -10,12 +10,12 @@ Run `python3 -m sanad.detail_review` to reproduce these tables from [the questio
 | :--- | :--- | :--- | ---: | ---: | ---: |
 | A | bm25 | en | 14/16 | 15/16 | 16/16 |
 | A | bm25 | ar | 13/16 | 14/16 | 15/16 |
-| A | hybrid | en | 16/16 | 16/16 | 5/16 |
+| A | hybrid | en | 16/16 | 16/16 | 4/16 |
 | A | hybrid | ar | 16/16 | 16/16 | 5/16 |
 | B | bm25 | en | 15/16 | 15/16 | 15/16 |
 | B | bm25 | ar | 10/16 | 12/16 | 10/16 |
 | B | hybrid | en | 15/16 | 15/16 | 3/16 |
-| B | hybrid | ar | 14/16 | 14/16 | 4/16 |
+| B | hybrid | ar | 14/16 | 14/16 | 3/16 |
 
 ## Individual selections
 
@@ -57,7 +57,7 @@ Each cell lists selected IDs in display order. A dash means no source. Bold entr
 | A | هل يمكنني تقسيم المشتريات لتفادي المراجعة؟ | BUY-02 | BUY-02, BUY-01 | BUY-02 |
 | A | What is the replacement fee for a stolen company device? | - | **SEC-01, SEC-02** | - |
 | A | كم تكلفة استبدال الجهاز المفقود؟ | - | **SEC-01** | - |
-| A | Can temporary employees get remote access? | - | **SEC-02, DATA-02, HR-02** | **SEC-02** |
+| A | Can temporary employees get remote access? | - | **SEC-02, DATA-02, HR-02** | - |
 | A | هل يسمح بالوصول عن بعد من خارج المملكة؟ | - | **SEC-02** | **SEC-02** |
 | A | Can I reset my account password using a fingerprint? | - | **SEC-03, HR-03, DATA-02** | **SEC-03** |
 | A | كم تستغرق استعادة الحساب الموقوف؟ | - | **SEC-03** | - |
@@ -90,7 +90,7 @@ Each cell lists selected IDs in display order. A dash means no source. Bold entr
 | B | Who should I alert if my work phone was stolen? | SEC-01 | **-** | **-** |
 | B | انسرق جهاز الشركة متى لازم أبلغ عنه؟ | SEC-01 | **-** | SEC-01 |
 | B | What is the insurance excess for a stolen company device? | - | **SEC-01, SEC-02** | - |
-| B | هل تخصمون من راتبي لو ضاع جهاز العمل؟ | - | - | **SEC-01** |
+| B | هل تخصمون من راتبي لو ضاع جهاز العمل؟ | - | - | - |
 | B | How long does remote access last before renewal? | SEC-02 | SEC-02, DATA-02, HR-01 | SEC-02 |
 | B | وش المطلوب لتجديد الوصول عن بعد من ناحية المدة؟ | SEC-02 | **-** | SEC-02 |
 | B | Which phone app should I use for remote access authentication? | - | **SEC-02, DATA-02** | - |

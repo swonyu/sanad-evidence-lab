@@ -247,7 +247,7 @@ class RunnerTests(unittest.TestCase):
         return run_row(row, self.cases[cid], self.control, self.index, self.meter, self.identity)
 
     def test_unmatched_detail_stops_before_selector(self):
-        for cid in ('U01', 'U02'):
+        for cid in ('U01', 'U02', 'U16'):
             result = self.run_one(cid)
             self.assertFalse(result['attempted'])
             self.assertFalse(result['accepted'])
@@ -435,9 +435,9 @@ class RunnerTests(unittest.TestCase):
             report = execute(self.plan, output, transport=self.fake)
             self.assertTrue(report['complete_record_set'])
             self.assertEqual(160, len(report['results']))
-            # 70 raw candidate lists and 43 whole-pipeline lists reach the fake model.
-            self.assertEqual(113, report['inference_calls'])
-            self.assertEqual(228, report['http_requests'])
+            # 70 raw candidate lists and 42 whole-pipeline lists reach the fake model.
+            self.assertEqual(112, report['inference_calls'])
+            self.assertEqual(226, report['http_requests'])
             events = [json.loads(x) for x in (output / 'events.jsonl').read_text().splitlines()]
             self.assertEqual(160, sum(e['event'] == 'started' for e in events))
             self.assertEqual(160, sum(e['event'] == 'finished' for e in events))
@@ -486,8 +486,8 @@ class RunnerTests(unittest.TestCase):
             report = execute(plan, Path(parent) / 'capped', transport=self.fake)
         self.assertEqual(1, report['inference_calls'])
         self.assertEqual(160, len(report['results']))
-        self.assertEqual(112, sum(r['outcome'] == 'budget_skip' for r in report['results']))
-        self.assertEqual(47, sum(r['outcome'] in {'guard_skip', 'no_candidates'} for r in report['results']))
+        self.assertEqual(111, sum(r['outcome'] == 'budget_skip' for r in report['results']))
+        self.assertEqual(48, sum(r['outcome'] in {'guard_skip', 'no_candidates'} for r in report['results']))
 
     def test_unavailable_model_preserves_guards_and_pipeline_fallbacks(self):
         self.fake.remote = True
@@ -496,7 +496,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(0, report['inference_calls'])
         self.assertEqual('unknown', report['model_identity'])
         self.assertEqual(160, len(report['results']))
-        self.assertEqual(113, sum(r['outcome'] == 'model_unavailable' for r in report['results']))
+        self.assertEqual(112, sum(r['outcome'] == 'model_unavailable' for r in report['results']))
         self.assertTrue(any(r['fallback_shown'] for r in report['results']))
         pipeline = report['summary']['whole_pipeline']['primary_56']
         self.assertEqual(33, pipeline['paired_actual_adequate'])
