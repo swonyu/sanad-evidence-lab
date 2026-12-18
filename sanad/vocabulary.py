@@ -103,12 +103,18 @@ def approval_amounts(text: str) -> list[Decimal] | None:
     return [Decimal(n[0].replace('٫', '.')) for n in numbers]
 
 
+def period_forms(terms: set[str]) -> set[str]:
+    """Recognize Arabic rate periods introduced by an attached ل."""
+    return {'ل' + t for t in terms & {'ليله', 'يوم', 'اسبوع', 'شهر', 'سنه', 'ساعه'}}
+
+
 def alternatives(query: str, terms: set[str], vocabulary: Collection[str]) -> set[str]:
     """Use only rewrites present in this index. Keep literal coverage separate."""
     choices = {_REWRITES.get(t, t) for t in terms}
     # Only strip attached particles from known words in the index.
     choices.update(t[len(prefix):] for t in terms for prefix in ('بال', 'وال', 'لل')
                    if t.startswith(prefix) and t[len(prefix):] in _WORDS)
+    choices.update(period_forms(terms))
     if re.search(r'\bمهمه عمل\b', query):
         choices.add('سفر')
     if _TIME_OFF.search(query):
@@ -206,7 +212,13 @@ def concepts(text: str) -> set[str]:
     for word in WORDS.findall(text):
         # Remove clitics only if the remainder belongs to this vocabulary.
         for prefix in ('', 'ال', 'لل', 'بال', 'وال', 'ل', 'و', 'ب'):
-            if word.startswith(prefix) and (key := _WORDS.get(word[len(prefix):])):
+            if not word.startswith(prefix):
+                continue
+            noun = word[len(prefix):]
+            key = _WORDS.get(noun)
+            if not key and noun.endswith(('تين', 'تان')):
+                key = _WORDS.get(noun[:-3] + 'ه')
+            if key:
                 result.add(key)
                 break
     if 'complaint' in result and re.search(
@@ -221,7 +233,7 @@ def concepts(text: str) -> set[str]:
     if _TIME_OFF.search(text):
         result.add('leave')
     if (re.search(r'\b(?:sign(?:ed|ing|atures?)?|(?:ال)?توقيع(?:ات)?|[ايتن]وقع)\b', text)
-            and re.search(r'\b(?:(?:digital|electronic)(?:ally)?|(?:ال)?(?:الكتروني|رقمي)[ها]?)\b', text)):
+            and re.search(r'\b(?:(?:digital|electronic)(?:ally)?|online|اونلاين|عبر الانترنت|(?:ال)?(?:الكتروني|رقمي)[ها]?)\b', text)):
         result.add('electronic_signature')
     # A restored account regains access. Keep the account status separate
     # so a personal email account is not evidence for a suspension.

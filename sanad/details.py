@@ -4,6 +4,8 @@ from __future__ import annotations
 import re
 from collections.abc import Collection
 
+from .quantities import UNIT as _UNIT
+from .quantities import count_gap, count_pronoun, count_target, requested_unit
 from .requirements import (
     CONTACT_ADDRESS,
     clause_gap,
@@ -14,11 +16,8 @@ from .requirements import (
 )
 from .retrieval import tokenize
 from .text import normalize
-from .vocabulary import RIYAL, alternatives, concepts, numeric_form, subjects
+from .vocabulary import RIYAL, alternatives, concepts, numeric_form, period_forms, subjects
 
-_UNIT = re.compile(
-    r'\b(?:minutes?|hours?|days?|weeks?|months?|years?|'
-    r'(?:ال)?(?:دقيقه|دقائق|ساعه|ساعتين|ساعات|يوما?|يومين|ايام|اسبوع|اسابيع|شهرا?|اشهر))\b')
 _DURATION = re.compile(
     r'\b(?:how long|how soon|how quickly|how early|duration|length of|time|notice|'
     r'(?:ال)?(?:مده|وقت)|يستغرق|تستغرق)\b')
@@ -102,10 +101,28 @@ def _asks_for_officeholder(query: str) -> bool:
         rf'(?:من|مين)(?: هو| هي)? (?:{title}|(?:ال)?مسؤوله?(?=(?: ال\w+)*$)))\b', question))
 
 
+_ATTRIBUTE = re.compile(
+    r'\b(?:what|which) (?:is (?:the )?)?(?:\w+ ){0,2}?'
+    r'(colou?r|size|weight|capacity|resolution|scale|width|height|depth|diameter|temperature)\b|'
+    r'\b(?:وش|ايش|ما|اي|كم) (?:(?:هو|هي) )?(?:ال)?'
+    r'(لون|مقاس|حجم|وزن|سعه|دقه|مقياس|عرض(?! سعر)|ارتفاع|عمق|قطر|حراره)\b')
+_AR_CHOICE = re.compile(r'\b[لب]?اي (\w+)\b')
+_GENERAL_CHOICES = set('قسم فريق جهه شخص يوم ساعه وقت وحده نوع مكتب طريقه مرحله تاريخ'.split())
+
+
 def _missing_field(query: str, source: set[str], body: str) -> bool:
     # A specific object requested by name needs more than surrounding topic words.
     # Broad requests for lists or instructions can be answered without repeating
     # the generic noun (e.g. "which documents" can be a list of documents).
+    if attribute := _ATTRIBUTE.search(query):
+        field = attribute[1] or attribute[2]
+        if not requested_unit(query) and not re.search(rf'\b(?:ال)?{field}\b', body):
+            return True
+    if (choice := _AR_CHOICE.search(query)) and not CONTACT_ADDRESS.search(query):
+        noun = choice[1]
+        if (noun not in _GENERAL_CHOICES and noun not in source
+                and not re.search(rf'\b(?:[بل]ال|لل|ال|[لب])?{noun}\b', body)):
+            return True
     focus = re.search(
         r'\bwhich (?!of\b)'
         r'(\w+)(?: (\w+) (?=(?:can|do|does|should|must|is|are|will)\b))?', query)
@@ -153,6 +170,8 @@ def _unknown_place(query: str, source: set[str], vocabulary: Collection[str]) ->
         prep, word = match.groups()
         if word in {'sar', 'one', 'each', 'every', 'per', 'exactly'} or word.isdecimal() or all(t in vocabulary for t in tokenize(word, True)):
             continue
+        if prep == 'في' and period_forms(set(tokenize(word, True))) & source:
+            continue
         # "For" can introduce an expense followed by its own context, as in
         # "for lodging on domestic trips". Check the context in the passage.
         if prep == 'for':
@@ -188,6 +207,9 @@ def detail_gap(query: str, terms: set[str], doc: dict, arabic: bool, vocabulary:
             if index and (requested_duration(clause) or _DURATION.search(clause)) and re.search(
                     r'\b(?:it|they|this|that|i|we|their|عندي|لدي|عندنا|معي|معنا)\b', clause):
                 continue
+            if index and count_pronoun(clause, query):
+                # The named item and its quantity are checked together below.
+                continue
             clause_terms = set(tokenize(clause, True))
             clause_terms.update(alternatives(clause, clause_terms, vocabulary))
             if len(clause_terms & context) < min(2, len(clause_terms)):
@@ -203,7 +225,8 @@ def detail_gap(query: str, terms: set[str], doc: dict, arabic: bool, vocabulary:
     # In an employment status, "time" does not ask for a duration.
     focus = question_focus(query)
     timing = requested_duration(focus)
-    duration = timing or _UNIT.search(focus)
+    counted = count_target(focus)
+    duration = timing or (not counted and _UNIT.search(focus))
     # In a role question, the unit can describe leave already requested.
     if (not timing and _REFERRAL.search(focus) and re.search(r'\b(?:days?|weeks?|months?) off\b', focus)
             and re.search(r'\b(?:confirm\w*|coverage|review\w*|approv\w*)\b', focus)):
@@ -259,7 +282,7 @@ def detail_gap(query: str, terms: set[str], doc: dict, arabic: bool, vocabulary:
     # are distinct from questions asking for a specific sum.
     if _AMOUNT.search(query) and not _MONEY.search(body):
         return 'missing_amount'
-    if _LIMIT.search(query) and not (_NUMBER.search(body) or _LIMIT.search(body) or _UNIT.search(body)):
+    if _LIMIT.search(query) and not counted and not (_NUMBER.search(body) or _LIMIT.search(body) or _UNIT.search(body)):
         return 'missing_limit'
     if not _MONEY.search(body):
         if (('how much' in query and not timing) or (_COST & (cost_terms - cost_source))
@@ -273,9 +296,16 @@ def detail_gap(query: str, terms: set[str], doc: dict, arabic: bool, vocabulary:
             return 'missing_field'
     if gap := subject_gap(query, normalize(doc['title_ar' if arabic else 'title']), text, facts):
         return gap
-    if duration and _notice_only(focus, body):
+    # A date can identify an event whose actor is requested.
+    dated_role = (not timing and _REFERRAL.search(focus) and re.search(
+        r'\bon (?:the |my |our )?(?:first|second|third|last|next|\d+(?:st|nd|rd|th)) (?:day|week|month)\b|'
+        r'\bفي (?:اليوم|الاسبوع|الشهر) (?:الاول|الثاني|الاخير|التالي)\b', focus))
+    if duration and not dated_role and _notice_only(focus, body):
         return 'notice_period_only'
-    if re.search(r'\b(?:how many|[وب]?كم|ل?عدد)\b', query):
+    if counted:
+        if gap := count_gap(focus, facts, counted):
+            return gap
+    elif re.search(r'\b(?:how many|[وب]?كم|ل?عدد)\b', query):
         values = re.sub(r'\d+ (?:business )?' + _UNIT.pattern, '', body)
         if not (duration and _UNIT.search(body)) and not _NUMBER.search(values):
             return 'missing_quantity'
@@ -306,6 +336,8 @@ def select_hybrid(candidates: list[dict], query: str, terms: set[str], arabic: b
     title_key, text_key = ('title_ar', 'text_ar') if arabic else ('title', 'text_en')
     selected = []
     leader_hits = 0
+    counted = count_target(question_focus(query))
+    selected_terms = set()
     rejected_topic = set()
     asks_list = terms & {'documents', 'requirements', 'items', 'steps', 'checklist', 'مستندات', 'اوراق', 'متطلبات', 'خطوات'}
     asks_list = asks_list or _ASKS_LIST.search(query)
@@ -333,6 +365,10 @@ def select_hybrid(candidates: list[dict], query: str, terms: set[str], arabic: b
             leader_hits = literal
         if rejected_topic and not rejected_topic.intersection(indexed):
             continue
+        # A second limit on the same unit can belong to another item.
+        # Keep independently named policies and complementary matches.
+        if counted and selected and not title.intersection(terms) and (terms & indexed) < selected_terms:
+            continue
         gap = detail_gap(query, terms | extra_terms, doc, arabic, vocabulary)
         if gap:
             if not selected:
@@ -340,6 +376,8 @@ def select_hybrid(candidates: list[dict], query: str, terms: set[str], arabic: b
                 if gap == 'notice_period_only':
                     rejected_topic = terms.intersection(tokenize(doc[title_key], True))
             continue
+        if not selected:
+            selected_terms = terms & indexed
         selected.append((doc, needs_variant, names_topic))
     if selected:
         if any(named for _, _, named in selected):

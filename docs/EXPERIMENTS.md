@@ -22,6 +22,8 @@ The **Source return rate** card counts any selected source for the 36 questions 
 
 The [80 selector judgments](../data/selector_judgments.json) preserve the earlier retrieval labels. Three of the 36 expected policies are marked insufficient. In `answer-08`, identity checks do not establish who can reset a password. In `answer-18`, a payment batch date does not establish when the money arrives. Both interpretations remain unresolved. In `answer-28`, the policy says when an equipment request opens and omits the account completion date. These judgments have no independent human validation.
 
+Try **متى يجهز حساب الموظف الجديد؟** or **When will the new joiner account be ready?** in Ask. Both methods keep the original source match for `answer-28`. The timing warning explains that the first passage gives no clear date for the account. If the optional selector chooses a passage that still lacks a clear time, Sanad rejects that choice and keeps the original source and warning. The [tests](../tests/test_policy_transfer.py) add a date to the opposite language first. Only a date in the displayed excerpt clears the warning.
+
 The referral questions in `D01` and `D02` now retrieve the handbook’s named contact. The explicit gap check still declines `D03` and `D04`, which ask whether the policy states an international travel rate. The hybrid search also withholds `D09` and `D10` because no single paragraph covers both deadlines. These selector cases are separate from the table below.
 
 ## Three additional development sets
@@ -109,3 +111,27 @@ For each question, the test checks all three cutoffs. A supported request must r
 Each original document pairs an Arabic paragraph with its English counterpart. The experiment removes one language at a time to test whether the search can cross that gap. With Arabic sources alone, all four methods miss every one of the 17 English questions. With English sources alone, they miss all 19 Arabic questions.
 
 The sample covers just 16 fictional policies. Several questions refer to the same document. The report includes descriptive intervals and per-case rankings so readers can inspect the failures. Accuracy on independent data remains unknown.
+
+## Two new policy collections
+
+The [museum](../data/museum/corpus.json) and [radio station](../data/radio/corpus.json) each have eight fictional policies. Each language has one question per policy and eight questions about missing information. The [museum questions](../data/museum/questions.tsv) and [radio questions](../data/radio/questions.tsv) include the reason for each label.
+
+The first run used `4319e86` before these questions informed the checks. Hybrid search returned a source for 20 of the 32 missing details at every cutoff. For example, the museum sets a 40-minute session length for the photography bench. It gives no daily booking limit. With three or five candidates, four more answers included an unrelated source alongside the right one.
+
+| Run | Candidates per search | Expected source alone | Correct abstentions | Total |
+| :--- | ---: | ---: | ---: | ---: |
+| First | 1 | 28/32 | 12/32 | 40/64 |
+| First | 3 or 5 | 24/32 | 12/32 | 36/64 |
+| After reviewing the misses | 1, 3 or 5 | 32/32 | 32/32 | 64/64 |
+
+Run the [transfer tests](../tests/test_policy_transfer.py) from the project directory.
+
+```sh
+python3 -m unittest discover -s tests -p 'test_policy_transfer.py'
+```
+
+The tests check the original files by hash, run each cutoff separately and compare the full excerpt with the source in the question’s language. They also remove facts from other fictional policies while keeping the same questions. Adding or removing a fact should change the result even if the other language still contains it.
+
+Additional development checks cover instructions without a named actor, measurements along different axes and collection times that differ from notification times. For example, a direction to delete records after 30 days leaves open who deletes them. Those paired tests are separate from the 64 questions in the table.
+
+These are development results. The same questions guided the changes. Matching a source does not prove that every detail is supported, and the counts do not estimate performance on unseen policies. The original handbook evaluation and ranking controls remain separate.

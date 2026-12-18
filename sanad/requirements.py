@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import re
 
-from .text import WORDS
+from .quantities import UNIT as _CLOCK
+from .quantities import asks_width, count_target
+from .text import WORDS, normalize
 from .vocabulary import DETAILS, RIYAL, SUBJECTS, approval_amounts, concepts, subjects
 from .vocabulary import alternatives as alternatives
 
@@ -115,6 +117,32 @@ _ISSUE = re.compile(
 _PREPARE = re.compile(r'\b(?:prepar(?:e|es|ed)|provision(?:s|ed)?|يجهز|تجهز|تجهيز)\b')
 _VERIFY = re.compile(
     r'\b(?:check(?:s|ed)?|verif(?:y|ies|ied|ication)|يتحقق|تتحقق|(?:ال|لل|ل)?تحقق|يدقق|تدقق)\b')
+_ROLE_ACTIONS = (
+    (re.compile(r'\b(?:chooses?|selects?|picks?|[يت]ختار|[يت]نتقي)\b'),
+     re.compile(r'\b(?:\w+ (?:chooses|selects|picks)|(?:can|may|must|will) (?:choose|select|pick)|'
+                r'(?:selected|chosen|picked) by|[يت]ختار|[يت]نتقي)\b')),
+    (re.compile(r'\b(?:reviews?|[يت]راجع)\b'),
+     re.compile(r'\b(?:\w+ reviews|(?:can|may|must|will) review|reviewed by|'
+                r'(?:require[sd]?|needs?) \w+ review|[يت]راجع)\b')),
+)
+# A direct assignment needs an actor. "Delete the files" is an instruction,
+# and "Who do I notify?" asks for a recipient, not the person sending notice.
+_ASSIGNMENTS = tuple(
+    (re.compile(rf'\b(?:who (?:(?:can|may|must|will|should) )?(?:{active})|(?:من|مين) (?:{ar})\w*)\b'),
+     re.compile(rf'\b(?:(?!(?:not|never|can|may|must|will|should|to|for)\b)\w+ '
+                rf'(?:(?:can|may|must|will|should) )?(?:{active})|'
+                rf'(?:{passive}) by \w+|(?:{ar})\w* \w+)\b'))
+    for active, passive, ar in (
+        ('prints?', 'printed', '[يت]طبع'),
+        ('deletes?|removes?', 'deleted|removed', '[يت]حذف|[يت]زيل'),
+        ('informs?|notif(?:y|ies)', 'informed|notified', '[يت]بلغ|[يت]خطر'),
+        ('escalates?', 'escalated', '[يت]صعد'),
+        ('compensates?|reimburses?', 'compensated|reimbursed', '[يت]عوض'),
+        ('signs?(?! off)', 'signed', '[يت]وقع'),
+    )
+)
+_COLLECT = re.compile(r'\b(?:collects?|pick(?:s)? up|[اينت]ستلم(?:ون)?)\b')
+_COLLECTION = re.compile(r'\b(?:collect(?:s|ed|ion)?|pick(?:ed|s)?[ -]?up|(?:ال)?استلام|[اينت]ستلم(?:ون)?)\b')
 _INDEPENDENT = re.compile(r'\b(?:independent(?:ly)?|مستقل[ها]?)\b')
 CONTACT_ADDRESS = re.compile(
     r'\b(?:e-?mail address|(?:what|which) (?:is )?(?:the )?(?:approved )?e-?mail|(?:ال)?ايميل|'
@@ -131,9 +159,6 @@ _LOCATION_ACTIONS = (
     re.compile(r'\b(?:upload(?:ed)?|submit(?:ted|ting)?|(?:ال)?(?:رفع|تقديم)|[انتيو]?(?:رفع|قدم))\b'),
     re.compile(r'\b(?:pick(?:ed)? up|collect(?:ion|ed)?|receive[sd]?|[اينت]ستلم|(?:ال)?استلام)\b'),
 )
-_CLOCK = re.compile(
-    r'\b(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?|'
-    r'(?:ال)?(?:ثوان|دقيقه|دقائق|ساعه|ساعتين|ساعات|يوما?|يومين|ايام|اسبوع|اسابيع|شهرا?|اشهر|سنه|سنوات))\b')
 # Timing is meaningful only for the event that owns it. For instance a
 # review mentioned after a reporting instruction may have its own deadline.
 _EVENTS = (
@@ -141,10 +166,14 @@ _EVENTS = (
     r'pay(?:s|ment|ments)?|paid|(?:ال)?(?:دفع|سداد|تسديد)\w*|ل?تسديد\w*',
     r'(?:re)?deliver(?:y|ies|ed|ing)?|(?:ال)?تسليم',
     r'renew(?:s|al|ed|ing)?|(?:ال|ل)?تجديد\w*',
-    r'repl(?:ace|acement)|(?:ال)?استبدال',
+    r'replac(?:es?|ed|ing|ements?)|(?:ال)?استبدال|[ايتن]ستبدل',
     r'restor(?:e|ation)|recover(?:y)?|(?:ال)?استعاده',
     r'acknowledg\w+|اكد|تحديث\w*',
     r'expir(?:e|es|y|ation)|تنتهي|انتهاء|صلاحيه',
+    r'correct(?:s|ion|ed|ing)?|(?:ال)?تصحيح|[يت]صحح',
+    r'book(?:ing|ings)?|reserv(?:e|ed|ations?)|(?:ال)?حجز|[اينت]حجز',
+    r'open(?:s|ed|ing)?|[يت]فتح|(?:ال)?فتح',
+    r'late|lateness|grace|no[ -]show|not arrived|تاخر\w*|لم يحضر',
 )
 # Later stages need their own time and subject. An unrelated deadline
 # elsewhere in the paragraph cannot date the complaint or reimbursement.
@@ -158,10 +187,10 @@ _FOLLOW_UP = (
 )
 _TIMED_EVENTS = tuple(re.compile(rf'\b(?:{event})\b') for event in _EVENTS)
 _DURATION_QUERY = re.compile(
-    r'\b(?:how (?:long|soon|quickly|early|far)|duration|period|deadline|longest|notice|length of|'
+    r'\b(?:how (?:long|soon|quickly|early|far)|duration|period|deadline|longest|notice|interval|length of|'
     r'(?:ال)?(?:مده|مهله)|يستغرق|تستغرق|(?:و|ب)?كم (?:من )?(?:ال)?وقت)\b')
 _ADVANCE = re.compile(
-    r'\b(?:in advance|ahead|early|lead time|how (?:long|many \w+) before|مسبقا|'
+    r'\b(?:in advance|ahead|early|lead time|how (?:long|many \w+) before|مسبقا|كم (?:يوم|ساعه|دقيقه) قبل|'
     r'(?:و)?قبل\b.{0,60}\b(?:اطلب|اقدم|ارفع|طلب|تقديم|ابلغ|نقدم)|'
     r'(?:اطلب|اقدم|ارفع|طلب|تقديم|ابلغ|نقدم)\b.{0,60}\bقبل)\b')
 _BEFORE = re.compile(r'\b(?:before|prior|notice|in advance|ahead|قبل|مسبقا)\b')
@@ -227,7 +256,7 @@ def _expense_gap(query: str, clauses: list[str], scope: set[str]) -> str | None:
     if 'receipt' in scope and _LOST.search(query) and _APPROVAL.search(query):
         if not any('receipt' in subjects(c) and _LOST.search(c) and _APPROVAL.search(c) for c in clauses):
             return 'missing_approver'
-    if _QUOTE_COUNT.search(query):
+    if (quotes := _QUOTE_COUNT.search(query)) and not asks_width(query, quotes.start()):
         if not any(_COUNTED_QUOTES.search(c) and (not _WRITTEN.search(query) or _WRITTEN.search(c))
                    and _applicable_limit(query, c) for c in clauses):
             return 'missing_quantity'
@@ -245,18 +274,70 @@ def _expense_gap(query: str, clauses: list[str], scope: set[str]) -> str | None:
     return None
 
 
+_READINESS = re.compile(
+    r'\b(?:ready|readiness|preparing|preparation|provisioning|set up|setup|'
+    r'(?:ال)?تجهيز|جاهز[اه]?|جاهزيه|[يت]جهز)\b')
+_AVAILABLE = re.compile(r'\b(?:available|activated?|activation|enabled|متاح[اه]?|تفعيل|يفعل)\b')
+_TIME_REFERENCE = re.compile(
+    r'\b(?:within|immediately|noon|midnight|[ap]\.m|ظهرا?|صباحا?|مساء|فجرا?|فورا|خلال|بحلول|'
+    r'\d+(?:th|st|nd|rd))\b')
+
+
+def readiness_notice(query: str, passage: str, arabic: bool) -> str | None:
+    """Keep a source match separate from evidence of a completion time."""
+    focus = question_focus(query)
+    if not (requested_duration(focus) or re.search(r'\b(?:when|متي|موعد)\b', focus)):
+        return None
+    scope = subjects(focus)
+    account = 'account' in scope
+
+    def readiness(text: str) -> bool:
+        return bool(_PREPARE.search(text) or _READINESS.search(text)
+                    or (account and _AVAILABLE.search(text)))
+
+    if not readiness(focus):
+        return None
+    # A date on the request or the handover cannot establish when the
+    # requested item is ready. Check only the displayed language.
+    for clause in re.split(r'\.(?=\s|$)|[;؛\n]', normalize(passage)):
+        if not readiness(clause) or (scope and not scope <= subjects(clause)):
+            continue
+        if _CLOCK.search(clause) or _TIME_REFERENCE.search(clause) or _WEEKDAY.search(clause):
+            return None
+    if account:
+        return ('لم أجد في المقطع الأول موعدًا واضحًا لجاهزية الحساب. قد تخص المواعيد المذكورة خطوات أخرى.'
+                if arabic else 'The first passage gives no clear time for the account to be ready. '
+                'Dates in the passage may refer to other steps.')
+    return ('لم أجد في المقطع الأول موعدًا واضحًا لاكتمال التجهيز. قد تخص المواعيد المذكورة خطوات أخرى.'
+            if arabic else 'The first passage gives no clear completion time. '
+            'Dates in the passage may refer to other steps.')
+
+
 def _time_gap(query: str, clauses: list[str], scope: set[str]) -> str | None:
     """Keep processing times apart from validity and advance notice."""
     query = question_focus(query)
-    elapsed = requested_duration(query) or bool(_CLOCK.search(query) and re.search(
+    elapsed = requested_duration(query) or bool(not count_target(query) and _CLOCK.search(query) and re.search(
         r'\b(?:how many|[وب]?كم|عدد)\b', query))
-    asks_when = re.search(r'(?:^|\band )\s*(?:when|متي)\b', query) and not _ROLE_QUESTION.search(query)
+    asks_when = re.search(r'\b(?:when (?:do|does|will|is|must|should|can|are)|متي)\b', query) and not _ROLE_QUESTION.search(query)
     if not elapsed and not asks_when:
         return None
-    timed = [c for c in clauses if _CLOCK.search(c) or re.search(
-        r'\b(?:within|immediately|فورا|مباشره|خلال|بحلول|\d+(?:th|st|nd|rd))\b', c)]
-    if elapsed and not timed:
+    timed = [c for c in clauses if _CLOCK.search(c) or _TIME_REFERENCE.search(c) or re.search(r'\bمباشره\b', c)]
+    if not timed:
         return 'missing_duration'
+    if asks_when and _COLLECT.search(query) and not any(_COLLECTION.search(c) for c in timed):
+        return 'missing_action'
+    if re.search(r'\b(?:interval|between|بين|فاصل)\b', query) and not any(
+            re.search(r'\b(?:between|apart|interval|gap|بين|فاصل)\b', c) for c in timed):
+        return 'missing_duration'
+    # A check-in deadline or an arrival time cannot establish the length
+    # of the event. Use only elapsed-time clauses for the remaining checks.
+    if (re.search(r'\b(?:how long|how many \w+)\b.*\b(?:takes?|lasts?)\b|\b[يت]ستغرق\b', query)
+            and not _BEFORE.search(query)):
+        timed = [c for c in timed if not _BEFORE.search(c) and re.search(
+            r'\b(?:takes?|lasts?|duration|long|for|valid|expire\w*|within|'
+            r'[يت]ستغرق|[يت]ستمر|[يت]نتهي|(?:ال)?مده|لمده|خلال)\b', c)]
+        if not timed:
+            return 'missing_duration'
     objects = scope - {'incident'} or scope
     for stage in _FOLLOW_UP:
         if stage.search(query) and not any(stage.search(c) and (not objects or objects & subjects(c)) for c in timed):
@@ -413,6 +494,10 @@ def clause_gap(query: str, clauses: list[str]) -> str | None:
         if not any(_APPROVER.search(c) and (not objects or concepts(c) & objects)
                    and _applicable_limit(query, c) for c in clauses):
             return 'missing_approver'
+    if _ROLE_QUESTION.search(query):
+        for request, assignment in _ROLE_ACTIONS + _ASSIGNMENTS:
+            if request.search(query) and not any(assignment.search(c) for c in clauses):
+                return 'missing_action'
     if _ROLE_QUESTION.search(query) and _PREPARE.search(query) and not any(_PREPARE.search(c) for c in clauses):
         return 'missing_action'
     if _ROLE_QUESTION.search(query) and _VERIFY.search(query):

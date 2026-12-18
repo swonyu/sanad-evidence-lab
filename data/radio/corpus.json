@@ -1,0 +1,103 @@
+{
+  "name": "Community Radio Handbook | دليل الإذاعة المجتمعية",
+  "version": "demo-1.0",
+  "synthetic": true,
+  "documents": [
+    {
+      "id": "RAD-01",
+      "language": "ar + en",
+      "section": "Community notices",
+      "synthetic": true,
+      "title": "Weekend events bulletin",
+      "title_ar": "نشرة فعاليات نهاية الأسبوع",
+      "version": "demo-1.0",
+      "text_en": "The weekend events bulletin accepts up to two listings per neighborhood group each week. Each listing may run to 35 words. The bulletin editor must receive the text by 3 p.m. on Wednesday.",
+      "text_ar": "تقبل نشرة فعاليات نهاية الأسبوع إعلانين بحد أقصى من كل مجموعة من مجموعات الأحياء في الأسبوع. لا يتجاوز نص الإعلان الواحد 35 كلمة. يجب أن يصل النص إلى محرر النشرة بحلول الساعة الثالثة عصر الأربعاء.",
+      "text": "Weekend events bulletin\nThe weekend events bulletin accepts up to two listings per neighborhood group each week. Each listing may run to 35 words. The bulletin editor must receive the text by 3 p.m. on Wednesday.\n\nنشرة فعاليات نهاية الأسبوع\nتقبل نشرة فعاليات نهاية الأسبوع إعلانين بحد أقصى من كل مجموعة من مجموعات الأحياء في الأسبوع. لا يتجاوز نص الإعلان الواحد 35 كلمة. يجب أن يصل النص إلى محرر النشرة بحلول الساعة الثالثة عصر الأربعاء."
+    },
+    {
+      "id": "RAD-02",
+      "language": "ar + en",
+      "section": "Community notices",
+      "synthetic": true,
+      "title": "Recorded event promos",
+      "title_ar": "التنويهات الصوتية المسجّلة للفعاليات",
+      "version": "demo-1.0",
+      "text_en": "A recorded event promo may last up to 20 seconds, including the closing jingle. The promotions producer must receive the audio at least five calendar days before the event. If two versions arrive for the same event, the producer uses the later one.",
+      "text_ar": "الحد الأقصى لمدة التنويه الصوتي المسجّل للفعالية 20 ثانية بما فيها النغمة الختامية. يجب أن يصل التسجيل إلى منتج التنويهات قبل الفعالية بخمسة أيام تقويمية على الأقل. إذا وصلت نسختان للفعالية نفسها، يستخدم المنتج النسخة التي وصلت أخيرًا.",
+      "text": "Recorded event promos\nA recorded event promo may last up to 20 seconds, including the closing jingle. The promotions producer must receive the audio at least five calendar days before the event. If two versions arrive for the same event, the producer uses the later one.\n\nالتنويهات الصوتية المسجّلة للفعاليات\nالحد الأقصى لمدة التنويه الصوتي المسجّل للفعالية 20 ثانية بما فيها النغمة الختامية. يجب أن يصل التسجيل إلى منتج التنويهات قبل الفعالية بخمسة أيام تقويمية على الأقل. إذا وصلت نسختان للفعالية نفسها، يستخدم المنتج النسخة التي وصلت أخيرًا."
+    },
+    {
+      "id": "RAD-03",
+      "language": "ar + en",
+      "section": "Listener participation",
+      "synthetic": true,
+      "title": "Live call queue",
+      "title_ar": "طابور المكالمات المباشرة",
+      "version": "demo-1.0",
+      "text_en": "The call producer puts callers on air in the order they joined the queue. During the final ten minutes of the show, first-time callers take priority. Each live call has a limit of 90 seconds.",
+      "text_ar": "يُدخل منتج الاتصالات المتصلين على الهواء حسب ترتيب انضمامهم إلى الطابور. في آخر عشر دقائق من البرنامج تكون الأولوية لمن يتصل لأول مرة. الحد الأقصى لكل مكالمة مباشرة 90 ثانية.",
+      "text": "Live call queue\nThe call producer puts callers on air in the order they joined the queue. During the final ten minutes of the show, first-time callers take priority. Each live call has a limit of 90 seconds.\n\nطابور المكالمات المباشرة\nيُدخل منتج الاتصالات المتصلين على الهواء حسب ترتيب انضمامهم إلى الطابور. في آخر عشر دقائق من البرنامج تكون الأولوية لمن يتصل لأول مرة. الحد الأقصى لكل مكالمة مباشرة 90 ثانية."
+    },
+    {
+      "id": "RAD-04",
+      "language": "ar + en",
+      "section": "Listener participation",
+      "synthetic": true,
+      "title": "Voice notes for the morning show",
+      "title_ar": "الرسائل الصوتية للبرنامج الصباحي",
+      "version": "demo-1.0",
+      "text_en": "The morning show accepts one voice note per listener per episode. A note must be 30 seconds or shorter. Notes that arrive after 7 a.m. go into the selection pool for the next episode.",
+      "text_ar": "يقبل البرنامج الصباحي رسالة صوتية واحدة من كل مستمع لكل حلقة. يجب ألا تتجاوز مدة الرسالة 30 ثانية. تُدرج الرسائل التي تصل بعد السابعة صباحًا ضمن الرسائل المرشحة للحلقة التالية.",
+      "text": "Voice notes for the morning show\nThe morning show accepts one voice note per listener per episode. A note must be 30 seconds or shorter. Notes that arrive after 7 a.m. go into the selection pool for the next episode.\n\nالرسائل الصوتية للبرنامج الصباحي\nيقبل البرنامج الصباحي رسالة صوتية واحدة من كل مستمع لكل حلقة. يجب ألا تتجاوز مدة الرسالة 30 ثانية. تُدرج الرسائل التي تصل بعد السابعة صباحًا ضمن الرسائل المرشحة للحلقة التالية."
+    },
+    {
+      "id": "RAD-05",
+      "language": "ar + en",
+      "section": "Production",
+      "synthetic": true,
+      "title": "Guest sound checks",
+      "title_ar": "تجربة الصوت للضيوف",
+      "version": "demo-1.0",
+      "text_en": "Studio guests report to the sound engineer 25 minutes before a live interview. Remote guests join the sound check 40 minutes before the interview. If a remote guest changes microphones after the check, the engineer repeats the check with that guest.",
+      "text_ar": "يحضر ضيوف الاستوديو إلى مهندس الصوت قبل المقابلة المباشرة بـ25 دقيقة. ينضم الضيوف المشاركون عن بُعد إلى تجربة الصوت قبل المقابلة بـ40 دقيقة. إذا غيّر ضيف مشارك عن بُعد الميكروفون بعد التجربة، يعيد المهندس تجربة الصوت مع ذلك الضيف.",
+      "text": "Guest sound checks\nStudio guests report to the sound engineer 25 minutes before a live interview. Remote guests join the sound check 40 minutes before the interview. If a remote guest changes microphones after the check, the engineer repeats the check with that guest.\n\nتجربة الصوت للضيوف\nيحضر ضيوف الاستوديو إلى مهندس الصوت قبل المقابلة المباشرة بـ25 دقيقة. ينضم الضيوف المشاركون عن بُعد إلى تجربة الصوت قبل المقابلة بـ40 دقيقة. إذا غيّر ضيف مشارك عن بُعد الميكروفون بعد التجربة، يعيد المهندس تجربة الصوت مع ذلك الضيف."
+    },
+    {
+      "id": "RAD-06",
+      "language": "ar + en",
+      "section": "Production",
+      "synthetic": true,
+      "title": "Field recording kits",
+      "title_ar": "حقائب التسجيل الميداني",
+      "version": "demo-1.0",
+      "text_en": "Each field recording kit contains one recorder and two clip-on microphones. The equipment desk issues one kit per reporting team. The team must return the kit by 11 a.m. on the day after the recording.",
+      "text_ar": "تحتوي كل حقيبة تسجيل ميداني على جهاز تسجيل واحد وميكروفونين يُثبّتان بمشبك. يسلّم مكتب المعدات حقيبة واحدة لكل فريق تغطية. على الفريق إعادة الحقيبة بحلول الساعة 11 صباح اليوم التالي للتسجيل.",
+      "text": "Field recording kits\nEach field recording kit contains one recorder and two clip-on microphones. The equipment desk issues one kit per reporting team. The team must return the kit by 11 a.m. on the day after the recording.\n\nحقائب التسجيل الميداني\nتحتوي كل حقيبة تسجيل ميداني على جهاز تسجيل واحد وميكروفونين يُثبّتان بمشبك. يسلّم مكتب المعدات حقيبة واحدة لكل فريق تغطية. على الفريق إعادة الحقيبة بحلول الساعة 11 صباح اليوم التالي للتسجيل."
+    },
+    {
+      "id": "RAD-07",
+      "language": "ar + en",
+      "section": "Archive",
+      "synthetic": true,
+      "title": "Episode transcripts",
+      "title_ar": "النصوص المفرّغة للحلقات",
+      "version": "demo-1.0",
+      "text_en": "The archive editor posts the transcript within three working days of the episode’s first broadcast. The editor marks each speaker change with a timestamp. When a transcript is corrected, the editor adds the revision date at the top.",
+      "text_ar": "ينشر محرر الأرشيف النص المفرّغ خلال ثلاثة أيام عمل من أول بث للحلقة. يضع المحرر توقيتًا عند كل تغيير للمتحدث. وعند تصحيح النص يضيف تاريخ التعديل في أعلاه.",
+      "text": "Episode transcripts\nThe archive editor posts the transcript within three working days of the episode’s first broadcast. The editor marks each speaker change with a timestamp. When a transcript is corrected, the editor adds the revision date at the top.\n\nالنصوص المفرّغة للحلقات\nينشر محرر الأرشيف النص المفرّغ خلال ثلاثة أيام عمل من أول بث للحلقة. يضع المحرر توقيتًا عند كل تغيير للمتحدث. وعند تصحيح النص يضيف تاريخ التعديل في أعلاه."
+    },
+    {
+      "id": "RAD-08",
+      "language": "ar + en",
+      "section": "Archive",
+      "synthetic": true,
+      "title": "Rebroadcast requests",
+      "title_ar": "طلبات إعادة البث",
+      "version": "demo-1.0",
+      "text_en": "A host requesting a rebroadcast must send the episode code and original air date to the schedule producer. Requests close at noon on Monday for the following week. Each episode may be rebroadcast at most twice in a calendar month.",
+      "text_ar": "على المذيع الذي يطلب إعادة البث أن يرسل رمز الحلقة وتاريخ بثها الأصلي إلى منتج الجدول البرامجي. ينتهي استقبال طلبات الأسبوع التالي ظهر الاثنين. تجوز إعادة بث الحلقة الواحدة مرتين كحد أقصى في الشهر التقويمي الواحد.",
+      "text": "Rebroadcast requests\nA host requesting a rebroadcast must send the episode code and original air date to the schedule producer. Requests close at noon on Monday for the following week. Each episode may be rebroadcast at most twice in a calendar month.\n\nطلبات إعادة البث\nعلى المذيع الذي يطلب إعادة البث أن يرسل رمز الحلقة وتاريخ بثها الأصلي إلى منتج الجدول البرامجي. ينتهي استقبال طلبات الأسبوع التالي ظهر الاثنين. تجوز إعادة بث الحلقة الواحدة مرتين كحد أقصى في الشهر التقويمي الواحد."
+    }
+  ]
+}

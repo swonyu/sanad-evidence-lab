@@ -2,7 +2,7 @@
 
 ## One policy, two questions
 
-The [fictional handbook](../data/corpus.json) gives employees 60 minutes to report a missing device. It says nothing about a fine. Run this from the [project root](../README.md#try-it-locally) with Python 3.11 or newer. [`compare`](../sanad/engine.py#L253-L259) runs both methods on the same question with generation off.
+The [fictional handbook](../data/corpus.json) gives employees 60 minutes to report a missing device. It says nothing about a fine. Run this from the [project root](../README.md#try-it-locally) with Python 3.11 or newer. [`compare`](../sanad/engine.py#L265-L271) runs both methods on the same question with generation off.
 
 ```sh
 python3 - <<'PY'
@@ -34,7 +34,7 @@ False version_or_hash_mismatch
 
 For **وش اسوي لو اللابتوب ضاع؟**, plain BM25 finds no matching terms. The [Arabic rules](../sanad/retrieval.py#L18-L37) turn `اللابتوب` into `جهاز` and `ضاع` into `فقدان`. Look at `lost["results"][1]["trace"]["matched_terms"]` to see all three matches.
 
-For **كم قيمة غرامة فقدان الجهاز؟**, BM25 finds the device policy. Hybrid search finds it too, then the [charge check](../sanad/details.py#L218-L254) flags `missing_charge`. The [engine](../sanad/engine.py#L195-L206) puts `SEC-01` in `related_sources` and leaves `citations` empty. A client can still link to that policy for inspection. The [comparison tests](../tests/test_compare.py#L48-L65) check that the excerpt stays out of the answer.
+For **كم قيمة غرامة فقدان الجهاز؟**, BM25 finds the device policy. Hybrid search finds it too, then the [charge check](../sanad/details.py#L249-L280) flags `missing_charge`. The [engine](../sanad/engine.py#L196-L207) puts `SEC-01` in `related_sources` and leaves `citations` empty. A client can still link to that policy for inspection. The [comparison tests](../tests/test_compare.py#L48-L65) check that the excerpt stays out of the answer.
 
 The last two lines check the same citation with its original hash and then 64 zeroes. Only the first matches. If a real check fails after the handbook changes, run the question again and review the new passage before citing it.
 
@@ -73,7 +73,7 @@ A direct question can follow an introductory statement. In **بأباشر الأ
 
 For a question about an account recovery document, a general instruction to verify identity does not name an acceptable document. For a question about final resolution of a complaint, the acknowledgment deadline is insufficient. [Changed policy tests](../tests/test_requirements.py) give the search a distractor and add the requested fact to the opposite language. Only after adding it to the displayed paragraph should the answer change. These checks depend on specific vocabulary and common grammatical forms.
 
-The handbook lists roles and has no staff directory. Ask **من يوافق على التعويض المالي للعميل؟** and the hybrid search returns the policy that requires approval from the operations manager. Ask **ما اسم مدير العمليات؟** and it withholds the passage. The [identity check](../sanad/details.py#L82-L95) declines recognized requests for a person's name even if you load a different handbook containing names. It can miss other ways of asking.
+The handbook lists roles and has no staff directory. Ask **من يوافق على التعويض المالي للعميل؟** and the hybrid search returns the policy that requires approval from the operations manager. Ask **ما اسم مدير العمليات؟** and it withholds the passage. The [identity check](../sanad/details.py#L88-L101) declines recognized requests for a person's name even if you load a different handbook containing names. It can miss other ways of asking.
 
 The [detail tests](../tests/test_details.py) also cover employment terms and payroll. A temporary permit says nothing about temporary employees. A salary certificate says nothing about deductions. The checks look for worker categories, payroll terms and deduction wording in the displayed text. Words in the same paragraph can refer to separate events, so a match alone cannot establish that one event triggered a deduction.
 
@@ -85,13 +85,15 @@ For an amount tied to a location, the checks look for words absent from the hand
 
 The [amount parser](../sanad/vocabulary.py) reads grouped Arabic or Latin digits and a limited set of spoken riyal amounts. It reads **بألف وخمسمية ريال** as 1,500 riyals. The approval check compares this amount with the limit in the displayed paragraph. When there is also an item count, the parser looks for the number next to the currency. For **3 printers at SAR 1,500 each**, it withholds the lower tier approval rule unless it can identify an explicit order total below the threshold. It does not calculate a total from the unit price. It can miss less familiar wording, especially when a question includes several amounts. The [threshold tests](../tests/test_requirements.py) vary the policy limit independently of the question.
 
+The [quantity checks](../sanad/quantities.py) look for the counted item in the displayed paragraph. A limit of two entries per week cannot supply the number of words per entry. Arabic dual forms can supply a count without a digit. For example, **جلستين** means two sessions. The [timing checks](../sanad/requirements.py) separate arrival instructions from event durations. These are lexical rules. They can miss a paraphrase or attach a number to the wrong noun in a long sentence.
+
 A recurring task needs a frequency tied to that task. A schedule for auditing invoices does not answer when to audit data access. A location for filing an incident report can differ from the destination of damaged goods. A requirement to use an approved channel does not name the channel. A receipt can be readable without being a PDF. The checks look for a recognized channel or file format alongside the relevant task or item. They can miss an unfamiliar name, overlook a negation or attach an action to the wrong object in a sentence.
 
-These lexical rules can still mistake one deadline for another when a single sentence mentions both actions. The equipment policy also matches a question about when a new account will be ready, even though the policy only dates the equipment request. A valid paraphrase can also fail because it uses words missing from the source. For questions joined with a second question word or a question mark, the hybrid check looks for overlap with each part. It can miss compound requests or decline two questions that need separate policies.
+These lexical rules can still mistake one deadline for another when a single sentence mentions both actions. For a question about when a new account will be ready, the equipment policy gives a deadline for requesting equipment but no account completion time. Both search methods keep the source match. When the first excerpt lacks a recognizable time tied to preparation, the API returns a localized `timing_notice` and adds `readiness_time_unclear` to the trace. Ask and Compare show the notice before the source. If the optional selector chooses a paragraph that still lacks the requested time, the engine rejects the selection and keeps the original excerpt and notice. An explicit selector abstention removes the excerpt and notice. The check looks for familiar phrases within the same sentence. It can miss an indirect answer or mistake a date for a different step. A valid paraphrase can also fail because it uses words missing from the source. For questions joined with a second question word or a question mark, the hybrid check looks for overlap with each part. It can miss compound requests or decline two questions that need separate policies.
 
 ## Verifying a passage
 
-The [index](../sanad/retrieval.py#L170-L177) checks the source ID, version and SHA-256 digest against the loaded collection. A [malformed digest](../tests/test_citation_verification.py#L26-L33) raises `ValueError`. A valid digest for different content returns `verified: false`. The [browser](../sanad/static/app.js#L440-L452) also checks the collection fingerprint against the original query. A successful check confirms content identity only. The person reading the passage still needs to decide whether it answers the question.
+The [index](../sanad/retrieval.py#L170-L177) checks the source ID, version and SHA-256 digest against the loaded collection. A [malformed digest](../tests/test_citation_verification.py#L26-L33) raises `ValueError`. A valid digest for different content returns `verified: false`. The [browser](../sanad/static/app.js#L456-L468) also checks the collection fingerprint against the original query. A successful check confirms content identity only. The person reading the passage still needs to decide whether it answers the question.
 
 ## Local services and data
 

@@ -11,7 +11,7 @@ import time
 import uuid
 
 from .details import asks_for_contact, select_hybrid
-from .requirements import alternatives
+from .requirements import alternatives, readiness_notice
 from .retrieval import EvidenceIndex, normalize, tokenize
 from .validation import strict_json_loads
 
@@ -167,6 +167,7 @@ class EvidenceEngine:
         ranking_query = question
         related = []
         kind = 'none'
+        notice = None
         if INJECTION.search(normalized):
             status, reason = 'blocked', 'instruction_override_detected'
             guards.append('instruction_override_blocked')
@@ -210,6 +211,9 @@ class EvidenceEngine:
                 chosen = citations[0]
                 answer = chosen['text_ar'] if arabic else chosen['text_en']
                 kind = 'extractive'
+                notice = readiness_notice(normalized, answer, arabic)
+                if notice:
+                    guards.append('readiness_time_unclear')
         retrieval_ms = (time.perf_counter() - started) * 1000
         if related:
             answer = ('وجدت كلمات مشتركة مع سؤالك، لكنني لم أجد ما يكفي للإجابة عن التفاصيل المطلوبة.'
@@ -225,8 +229,9 @@ class EvidenceEngine:
                 try:
                     generation.update({'attempted': True, 'model': model['model']})
                     selected = select_quote(question, citations, model['model'])
-                    generation.update({'used': True, 'model': model['model']})
                     if selected is None:
+                        generation['used'] = True
+                        notice = None
                         status, reason, kind = 'abstained', 'model_found_insufficient_evidence', 'none'
                         support_assessment = 'model_abstained'
                         answer = 'لم يجد النموذج المحلي دليلاً يجيب عن هذا السؤال في الوثائق المسترجعة.' if arabic else 'The local model did not find evidence for the requested detail in the retrieved documents.'
@@ -234,10 +239,17 @@ class EvidenceEngine:
                         guards.append('model_abstention')
                     else:
                         quote, doc_id = selected
-                        answer, kind = quote, 'generated'
-                        support_assessment = 'model_supported'
-                        generation['selected_document_id'] = doc_id
-                        guards.append('complete_source_passage_verified')
+                        # A verified verbatim paragraph can still omit the requested
+                        # time. Keep the original extract and caution in that case.
+                        if readiness_notice(normalized, quote, arabic):
+                            guards.append('model_selection_rejected_missing_timing')
+                            generation['error'] = 'The selected passage lacks a clear completion time. Showing the original source match.'
+                        else:
+                            notice = None
+                            answer, kind = quote, 'generated'
+                            support_assessment = 'model_supported'
+                            generation.update({'used': True, 'selected_document_id': doc_id})
+                            guards.append('complete_source_passage_verified')
                 except (OSError, ValueError, KeyError, TypeError, RecursionError, http.client.HTTPException):
                     generation['error'] = 'Local generation failed or its quote could not be verified. Showing the source excerpt.'
                     guards.append('generation_fallback')
@@ -246,7 +258,7 @@ class EvidenceEngine:
         if algorithm == 'hybrid':
             citation_fields += ('fusion_rank',)
         return {'question': question, 'algorithm': algorithm, 'status': status, 'support_assessment': support_assessment, 'reason': reason, 'answer': answer, 'answer_kind': kind,
-                'related_sources': related,
+                'related_sources': related, 'timing_notice': notice,
                 'citations': [{k: d[k] for k in citation_fields} for d in citations],
                 'trace': {'ranking_query': ranking_query, 'request_id': uuid.uuid4().hex[:12], 'latency_ms': round((time.perf_counter() - started) * 1000, 3), 'retrieval_ms': round(retrieval_ms, 3), 'generation_ms': round(generation_ms, 3), 'query_language': 'ar' if arabic else 'en', 'normalized_query': normalized if algorithm == 'hybrid' else question.lower(), 'query_terms': sorted(query_terms), 'matched_terms': sorted(matched), 'coverage_ratio': round(len(matched) / max(len(query_terms), 1), 4), 'guardrails': guards, 'corpus_fingerprint': self.index.fingerprint}, 'generation': generation}
 

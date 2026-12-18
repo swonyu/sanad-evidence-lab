@@ -31,9 +31,11 @@ def selected_files():
         code = direct and ((parts[0] in {'sanad','tests'} and path.suffix == '.py') or (parts[0] == 'scripts' and path.name in {'verify.sh','package_release.py','browser_review.mjs'}))
         listed = direct and ((parts[0] == 'docs' and path.name in DOCS) or (parts[0] == 'data' and path.name in DATA) or (parts[0] == 'artifacts' and path.name in ARTIFACTS))
         static = len(parts) == 3 and parts[:2] == ('sanad','static') and path.name in STATIC
+        policy_fixture = (len(parts) == 3 and parts[0] == 'data' and parts[1] in {'museum', 'radio'}
+                          and path.name in {'corpus.json', 'questions.tsv'})
         browser_test = len(parts) == 3 and parts[:2] == ('tests', 'browser') and path.name in {'fine_contracts.mjs', 'regression_v03.mjs'}
         selector_artifact = len(parts) == 3 and parts[:2] == ('artifacts', 'selector-v04-public') and path.name in {'plan.json', 'report.json'}
-        if code or listed or static or browser_test or selector_artifact or str(relative) in INCLUDE_ROOT or str(relative) in {'.github/workflows/checks.yml', '.github/workflows/verify.yml'}:
+        if code or listed or static or policy_fixture or browser_test or selector_artifact or str(relative) in INCLUDE_ROOT or str(relative) in {'.github/workflows/checks.yml', '.github/workflows/verify.yml'}:
             yield path, relative
 
 

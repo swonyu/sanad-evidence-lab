@@ -1,0 +1,103 @@
+{
+  "name": "Museum Conservation Studio | مرسم ترميم مقتنيات المتحف",
+  "version": "demo-1.0",
+  "synthetic": true,
+  "documents": [
+    {
+      "id": "ART-01",
+      "language": "ar + en",
+      "section": "Object records",
+      "synthetic": true,
+      "title": "Intake photographs",
+      "title_ar": "صور الاستلام",
+      "version": "demo-1.0",
+      "text_en": "At intake, the studio photographer takes one front view and one back view of each object. If the object bears a maker’s mark, the photographer adds a close-up of the mark. All intake photographs go in the object record by noon on the next working day.",
+      "text_ar": "عند الاستلام يلتقط مصور المرسم صورة لوجه كل قطعة وأخرى لظهرها. إذا كانت على القطعة علامة الصانع، يضيف المصور صورة مقرّبة للعلامة. تُحفظ جميع صور الاستلام في سجل القطعة بحلول ظهر يوم العمل التالي.",
+      "text": "Intake photographs\nAt intake, the studio photographer takes one front view and one back view of each object. If the object bears a maker’s mark, the photographer adds a close-up of the mark. All intake photographs go in the object record by noon on the next working day.\n\nصور الاستلام\nعند الاستلام يلتقط مصور المرسم صورة لوجه كل قطعة وأخرى لظهرها. إذا كانت على القطعة علامة الصانع، يضيف المصور صورة مقرّبة للعلامة. تُحفظ جميع صور الاستلام في سجل القطعة بحلول ظهر يوم العمل التالي."
+    },
+    {
+      "id": "ART-02",
+      "language": "ar + en",
+      "section": "Object records",
+      "synthetic": true,
+      "title": "Return photographs",
+      "title_ar": "صور الإرجاع",
+      "version": "demo-1.0",
+      "text_en": "Before an object goes back to the gallery, the conservator takes a photograph from each angle used at intake. For a framed work, the conservator also photographs all four corners of the frame separately. The gallery coordinator checks the return photographs before collecting the object.",
+      "text_ar": "قبل إعادة القطعة إلى صالة العرض يلتقط المرمم صورة من كل زاوية صُوّرت منها عند الاستلام. إذا كان العمل مؤطّرًا، يصوّر المرمم أيضًا كل زاوية من زوايا الإطار الأربع على حدة. يراجع منسق الصالة صور الإرجاع قبل أن يتسلّم القطعة.",
+      "text": "Return photographs\nBefore an object goes back to the gallery, the conservator takes a photograph from each angle used at intake. For a framed work, the conservator also photographs all four corners of the frame separately. The gallery coordinator checks the return photographs before collecting the object.\n\nصور الإرجاع\nقبل إعادة القطعة إلى صالة العرض يلتقط المرمم صورة من كل زاوية صُوّرت منها عند الاستلام. إذا كان العمل مؤطّرًا، يصوّر المرمم أيضًا كل زاوية من زوايا الإطار الأربع على حدة. يراجع منسق الصالة صور الإرجاع قبل أن يتسلّم القطعة."
+    },
+    {
+      "id": "ART-03",
+      "language": "ar + en",
+      "section": "Exhibition materials",
+      "synthetic": true,
+      "title": "Gallery label copy",
+      "title_ar": "نص بطاقة العرض",
+      "version": "demo-1.0",
+      "text_en": "A gallery label may contain up to 45 words in each language. The object title is excluded from the word count. The exhibition editor approves the Arabic and English texts before printing.",
+      "text_ar": "يُسمح بحد أقصى قدره 45 كلمة لكل لغة في بطاقة العرض. لا يدخل عنوان القطعة في عدد الكلمات. يعتمد محرر المعرض النصين العربي والإنجليزي قبل الطباعة.",
+      "text": "Gallery label copy\nA gallery label may contain up to 45 words in each language. The object title is excluded from the word count. The exhibition editor approves the Arabic and English texts before printing.\n\nنص بطاقة العرض\nيُسمح بحد أقصى قدره 45 كلمة لكل لغة في بطاقة العرض. لا يدخل عنوان القطعة في عدد الكلمات. يعتمد محرر المعرض النصين العربي والإنجليزي قبل الطباعة."
+    },
+    {
+      "id": "ART-04",
+      "language": "ar + en",
+      "section": "Exhibition materials",
+      "synthetic": true,
+      "title": "Display case diagrams",
+      "title_ar": "مخططات خزائن العرض",
+      "version": "demo-1.0",
+      "text_en": "For each display case, the designer numbers the objects from left to right as seen by the visitor. Numbering starts at 1 in each case. If an object moves to a different position, the designer sends a revised diagram to the gallery coordinator that same day.",
+      "text_ar": "يرقّم المصمم القطع في كل خزانة عرض من اليسار إلى اليمين كما يراها الزائر. يبدأ الترقيم من 1 في كل خزانة. إذا تغيّر موضع قطعة، يرسل المصمم المخطط المحدّث إلى منسق الصالة في اليوم نفسه.",
+      "text": "Display case diagrams\nFor each display case, the designer numbers the objects from left to right as seen by the visitor. Numbering starts at 1 in each case. If an object moves to a different position, the designer sends a revised diagram to the gallery coordinator that same day.\n\nمخططات خزائن العرض\nيرقّم المصمم القطع في كل خزانة عرض من اليسار إلى اليمين كما يراها الزائر. يبدأ الترقيم من 1 في كل خزانة. إذا تغيّر موضع قطعة، يرسل المصمم المخطط المحدّث إلى منسق الصالة في اليوم نفسه."
+    },
+    {
+      "id": "ART-05",
+      "language": "ar + en",
+      "section": "Studio bookings",
+      "synthetic": true,
+      "title": "Paper examination table",
+      "title_ar": "طاولة فحص الأعمال الورقية",
+      "version": "demo-1.0",
+      "text_en": "A booking at the paper examination table lasts 90 minutes. A conservator may book up to two sessions per day. The desk releases the table to the waiting list if the conservator has not arrived 15 minutes after the start time.",
+      "text_ar": "مدة حجز طاولة فحص الأعمال الورقية 90 دقيقة. يحق لكل مرمم حجز جلستين كحد أقصى في اليوم. يتيح مكتب الحجز الطاولة لمن على قائمة الانتظار إذا لم يحضر المرمم بعد مرور 15 دقيقة على بداية الحجز.",
+      "text": "Paper examination table\nA booking at the paper examination table lasts 90 minutes. A conservator may book up to two sessions per day. The desk releases the table to the waiting list if the conservator has not arrived 15 minutes after the start time.\n\nطاولة فحص الأعمال الورقية\nمدة حجز طاولة فحص الأعمال الورقية 90 دقيقة. يحق لكل مرمم حجز جلستين كحد أقصى في اليوم. يتيح مكتب الحجز الطاولة لمن على قائمة الانتظار إذا لم يحضر المرمم بعد مرور 15 دقيقة على بداية الحجز."
+    },
+    {
+      "id": "ART-06",
+      "language": "ar + en",
+      "section": "Studio bookings",
+      "synthetic": true,
+      "title": "Photography bench",
+      "title_ar": "طاولة التصوير",
+      "version": "demo-1.0",
+      "text_en": "The photography bench is booked in 40-minute sessions. Bookings for the following week open at 10 a.m. on Thursday. Only the studio photographer can extend a session, and only if the next slot is free.",
+      "text_ar": "تُحجز طاولة التصوير لجلسات مدة كل منها 40 دقيقة. يفتح حجز الأسبوع التالي يوم الخميس الساعة 10 صباحًا. مصور المرسم وحده يملك صلاحية تمديد الجلسة، ويشترط أن تكون الفترة التالية شاغرة.",
+      "text": "Photography bench\nThe photography bench is booked in 40-minute sessions. Bookings for the following week open at 10 a.m. on Thursday. Only the studio photographer can extend a session, and only if the next slot is free.\n\nطاولة التصوير\nتُحجز طاولة التصوير لجلسات مدة كل منها 40 دقيقة. يفتح حجز الأسبوع التالي يوم الخميس الساعة 10 صباحًا. مصور المرسم وحده يملك صلاحية تمديد الجلسة، ويشترط أن تكون الفترة التالية شاغرة."
+    },
+    {
+      "id": "ART-07",
+      "language": "ar + en",
+      "section": "Study loans",
+      "synthetic": true,
+      "title": "Teaching replicas",
+      "title_ar": "النسخ التعليمية",
+      "version": "demo-1.0",
+      "text_en": "A workshop leader can borrow up to six teaching replicas per class. The replicas are due at the study desk by 4 p.m. on the day of the class. The desk attendant counts the replicas in the presence of the workshop leader.",
+      "text_ar": "يستطيع مشرف الورشة استعارة ست نسخ تعليمية كحد أقصى لكل حصة. تُعاد النسخ إلى مكتب الدراسة بحلول الساعة الرابعة عصر يوم الحصة. يعدّ موظف المكتب النسخ بحضور مشرف الورشة.",
+      "text": "Teaching replicas\nA workshop leader can borrow up to six teaching replicas per class. The replicas are due at the study desk by 4 p.m. on the day of the class. The desk attendant counts the replicas in the presence of the workshop leader.\n\nالنسخ التعليمية\nيستطيع مشرف الورشة استعارة ست نسخ تعليمية كحد أقصى لكل حصة. تُعاد النسخ إلى مكتب الدراسة بحلول الساعة الرابعة عصر يوم الحصة. يعدّ موظف المكتب النسخ بحضور مشرف الورشة."
+    },
+    {
+      "id": "ART-08",
+      "language": "ar + en",
+      "section": "Study loans",
+      "synthetic": true,
+      "title": "Pigment swatch sets",
+      "title_ar": "مجموعات عينات الألوان",
+      "version": "demo-1.0",
+      "text_en": "A conservator can check out one pigment swatch set at a time for three working days. The study desk may renew the loan once for two more working days if nobody else has reserved the set.",
+      "text_ar": "يحق للمرمم استعارة مجموعة واحدة من عينات الألوان في كل مرة لمدة ثلاثة أيام عمل. يجوز لمكتب الدراسة تجديد الإعارة مرة واحدة ليومي عمل إضافيين إذا لم يحجز المجموعة شخص آخر.",
+      "text": "Pigment swatch sets\nA conservator can check out one pigment swatch set at a time for three working days. The study desk may renew the loan once for two more working days if nobody else has reserved the set.\n\nمجموعات عينات الألوان\nيحق للمرمم استعارة مجموعة واحدة من عينات الألوان في كل مرة لمدة ثلاثة أيام عمل. يجوز لمكتب الدراسة تجديد الإعارة مرة واحدة ليومي عمل إضافيين إذا لم يحجز المجموعة شخص آخر."
+    }
+  ]
+}

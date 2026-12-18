@@ -45,6 +45,8 @@ The [following set](data/detail_followup.tsv) first scored 47/64 with one candid
 
 The [32 questions in set G](data/detail_transfer.tsv) scored 24/32 on the first run with one candidate and 23/32 with three or five. A reporting deadline was enough for the search to cite a policy when asked how long a shipment inspection takes. It now checks for a time tied to the inspection. [Set G](docs/EXPERIMENTS.md#one-question-per-policy-in-each-language) is part of the regression suite.
 
+The [museum and radio questions](docs/EXPERIMENTS.md#two-new-policy-collections) test what happens when the handbook changes. With three candidates, hybrid search first passed 36 of 64 questions. In one case it cited a 40-minute session length as evidence for a daily booking limit. After reviewing the misses, the same 64 questions pass at all three cutoffs. They now serve as regression tests.
+
 ## Reproduce the checks
 
 Run the [comparison tests](tests/test_compare.py) from the project directory with Python alone.

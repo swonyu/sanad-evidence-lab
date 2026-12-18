@@ -1,0 +1,33 @@
+language	question	expected_source	reason
+en	Which languages will the archive editor publish the episode transcript in?	-	Transcript languages are unspecified.
+en	How soon after the first broadcast should the episode transcript be available?	RAD-07	The archive editor posts it within three working days.
+ar	وش البيانات اللي يرسلها المذيع لمنتج الجدول البرامجي إذا طلب إعادة بث حلقة؟	RAD-08	The request needs the episode code and original air date.
+ar	مين يختار الرسائل الصوتية اللي تذاع في البرنامج الصباحي؟	-	No role is assigned to make the final voice note selections.
+en	How much time does each caller get once the call goes live?	RAD-03	A live call may last up to 90 seconds.
+ar	متى تذاع نشرة فعاليات نهاية الأسبوع يوم الجمعة؟	-	The text deadline gives no Friday airtime for the bulletin.
+ar	وش نوع الميكروفونات في حقيبة التسجيل الميداني وكم عددها؟	RAD-06	The recorder comes with two clip-on microphones.
+ar	كم كلمة مسموح في نص التنويه الصوتي المسجّل للفعالية؟	-	The recorded promo has a time limit. The word limit belongs to bulletin listings.
+en	What audio file format do you accept for a recorded event promo?	-	No file format is specified for event promos.
+en	Does the jingle count toward the 20 seconds for a recorded event promo?	RAD-02	The closing jingle is included in the duration limit.
+ar	أرسلت نسختين من التنويه الصوتي لنفس الفعالية أي وحدة يستخدم المنتج؟	RAD-02	The producer uses the version received later.
+ar	مين يعتمد طلب استعارة حقيبة التسجيل الميداني قبل ما نستلمها؟	-	The equipment desk issues kits, but no approval role is named.
+ar	حنا مجموعة من الحي كم إعلان تقبل منا نشرة فعاليات نهاية الأسبوع كل أسبوع؟	RAD-01	Each neighborhood group has a weekly limit of two listings.
+en	How long must we wait between the first broadcast and the first repeat of an episode?	-	The monthly repeat limit gives no minimum interval.
+en	How many times will the station read my event listing on air over the weekend?	-	The number of on-air readings per listing is unspecified.
+ar	ضيفنا بيشارك عن بعد وغيّر المايك بعد تجربة الصوت وش يسوي المهندس؟	RAD-05	The engineer repeats the check with the remote guest after a microphone change.
+en	How many times can the same episode be rebroadcast in a calendar month?	RAD-08	An episode may be rebroadcast at most twice per calendar month.
+ar	أي تطبيق يستخدم الضيف عن بعد عشان يدخل تجربة الصوت؟	-	The remote sound check platform is unspecified.
+en	How early before the show can I join the live call queue?	-	The time when the live call queue opens is unspecified.
+ar	مين له الأولوية في طابور المكالمات بآخر عشر دقايق من البرنامج؟	RAD-03	First-time callers have priority in the last ten minutes.
+ar	وصلت رسالتي الصوتية للبرنامج الصباحي الساعة سبع وربع الصبح لأي حلقة يرشحونها؟	RAD-04	A note received after 7 a.m. is considered for the next episode.
+ar	كم متصل يقدر ينتظر في طابور المكالمات المباشرة بنفس الوقت؟	-	Queue capacity is unspecified.
+en	How long can my recorded voice note for the morning show be?	RAD-04	The limit is 30 seconds per note.
+ar	إذا صحح محرر الأرشيف النص المفرغ للحلقة وين يكتب تاريخ التعديل؟	RAD-07	The revision date goes at the top of the corrected transcript.
+en	How early should an in-studio guest meet the sound engineer before a live interview?	RAD-05	The studio guest reports 25 minutes before the interview.
+en	What storage capacity does the recorder in the field kit have?	-	No recorder storage capacity is given.
+en	How many listener voice notes will the morning show play in each episode?	-	The per-listener submission limit does not set a playback quota for the show.
+en	How many minutes does a studio guest’s sound check take?	-	Arrival time is specified but the duration of the check is absent.
+en	Our team recorded on Tuesday. When is the field kit due back?	RAD-06	The kit is due by 11 a.m. the day after recording, which is Wednesday.
+ar	إذا رفعت طلب إعادة البث متى يرد علي منتج الجدول البرامجي؟	-	The request cutoff does not set a response deadline.
+ar	كم يوم عندي أطلب تصحيح النص المفرغ بعد نشر الحلقة؟	-	There is no deadline for requesting a transcript correction.
+en	When does the editor need the text for the weekend events bulletin?	RAD-01	The editor must receive it by 3 p.m. on Wednesday.

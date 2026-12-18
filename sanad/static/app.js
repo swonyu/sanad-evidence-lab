@@ -15,7 +15,12 @@
     if (text !== undefined && text !== null) node.textContent = String(text);
     return node;
   };
-  const announce = message => { $('#live-announcement').textContent = message; };
+  const announce = (message, lang = 'en') => {
+    const live = $('#live-announcement');
+    live.lang = lang;
+    live.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    live.textContent = message;
+  };
   const setError = (selector, message) => {
     const target = $(selector);
     target.replaceChildren();
@@ -246,7 +251,8 @@
       if ($('#connection-badge').classList.contains('offline')) loadStatus();
       renderAnswer(data);
       renderTrace(data.trace, data.algorithm, data.reason, data.support_assessment, data.generation);
-      announce(['answered', 'evidence_found'].includes(data.status) ? `Found ${Array.isArray(data.citations) ? data.citations.length : 0} matching source passages. Relevance is not verified.` : data.status === 'blocked' ? 'The request was blocked by a safety check.' : 'The system abstained because it could not support an answer.');
+      if (data.timing_notice) announce(data.timing_notice, data.trace.query_language);
+      else announce(['answered', 'evidence_found'].includes(data.status) ? `Found ${Array.isArray(data.citations) ? data.citations.length : 0} matching source passages. Relevance is not verified.` : data.status === 'blocked' ? 'The request was blocked by a safety check.' : 'The system abstained because it could not support an answer.');
     } catch (error) {
       setError('#query-error', error.message);
       $('#answer-status').textContent = 'REQUEST FAILED';
@@ -309,6 +315,15 @@
     }
   });
 
+  function appendTimingNotice(target, result) {
+    if (!result.timing_notice) return;
+    const note = el('p', 'answer-reason timing-notice', result.timing_notice);
+    note.setAttribute('role', 'note');
+    note.lang = result.trace.query_language;
+    note.dir = note.lang === 'ar' ? 'rtl' : 'ltr';
+    target.append(note);
+  }
+
   function appendRelated(target, result) {
     if (!result.related_sources?.length) return;
     const ar = result.trace.query_language === 'ar';
@@ -343,6 +358,7 @@
       const summary = el('div', 'comparison-summary');
       summary.append(el('span', '', ({ evidence_found: 'Source match', answered: 'Source match', abstained: 'Abstained', blocked: 'Blocked' }[result.status] || 'Unknown status')), el('span', '', time(result.trace?.latency_ms)));
       method.append(summary);
+      appendTimingNotice(method, result);
       const citations = Array.isArray(result.citations) ? result.citations : [];
       if (result.related_sources?.length) {
         const explanation = el('p', 'answer-note', result.answer);
@@ -481,7 +497,7 @@
         feedback.hidden = false;
         setCitationAction(button, 'Copied', citation, context);
         announce('Copied the source ID, title, version, source hash and corpus fingerprint.');
-      } catch (_) {
+      } catch {
         setCitationAction(button, 'Copy citation', citation, context);
         feedback.textContent = 'Clipboard access was unavailable. Select the citation below to copy it manually.';
         feedback.hidden = false;
@@ -505,9 +521,9 @@
     const content = $('#answer-content');
     content.replaceChildren();
     const answered = ['answered', 'evidence_found'].includes(data.status);
-    const statusText = answered ? 'SOURCE MATCH' : data.status === 'blocked' ? 'REQUEST BLOCKED' : 'ABSTAINED';
+    const statusText = data.timing_notice ? 'TIMING UNCLEAR' : answered ? 'SOURCE MATCH' : data.status === 'blocked' ? 'REQUEST BLOCKED' : 'ABSTAINED';
     $('#answer-status').textContent = statusText;
-    $('#answer-status').className = `small-label ${answered ? 'success' : 'warning'}`;
+    $('#answer-status').className = `small-label ${answered && !data.timing_notice ? 'success' : 'warning'}`;
     const meta = el('div', 'answer-meta');
     meta.append(el('span', '', labelFor(data.algorithm)), el('span', '', data.answer_kind === 'generated' ? 'Model-selected passage' : data.answer_kind === 'extractive' ? 'Source match · relevance not verified' : 'No source selected'));
     if (finite(data.trace?.latency_ms)) meta.append(el('span', '', time(data.trace.latency_ms)));
@@ -519,6 +535,7 @@
       question.setAttribute('aria-label', 'Question submitted');
       content.append(question);
     }
+    appendTimingNotice(content, data);
     if (typeof data.answer === 'string' && data.answer.trim()) {
       const answer = el('p', 'answer-text', data.answer);
       answer.dir = 'auto';

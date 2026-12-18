@@ -1,0 +1,33 @@
+language	question	expected_source	reason
+ar	الساعة كم ينتهي وقت تسليم مجموعة عينات الألوان في آخر يوم من الإعارة؟	-	The swatch loan has a duration but no return time of day.
+ar	عندي حصة الصبح متى آخر وقت أرجع النسخ التعليمية ووين أسلمها؟	ART-07	The study desk must receive replicas by 4 p.m. on the day of the class.
+en	What background color should the photographer use for the front view at intake?	-	The background color for intake shots is unspecified.
+en	What is the maximum number of photography bench sessions one person can book per day?	-	A daily cap is given for the paper examination table only.
+ar	إذا ما فيه أحد حاجز مجموعة عينات الألوان كم يوم عمل يزيدني التجديد؟	ART-08	One renewal adds two working days if the set has no other reservation.
+ar	وش مقاس الخط المعتمد للنص العربي على بطاقة العرض؟	-	No type size is given for the Arabic copy.
+ar	بأي صيغة نحفظ ملفات صور الاستلام في سجل القطعة؟	-	No file format is specified for intake photographs.
+ar	إذا تأخرت عن موعد طاولة التصوير كم دقيقة يبقى حجزي محفوظ؟	-	The late arrival rule is for the paper examination table only.
+en	How many days before the opening do we send gallery label copy to the editor?	-	Approval precedes printing, but there is no submission deadline tied to opening day.
+en	The first display case ends at number 12. What number starts the next case?	ART-04	Numbering restarts at 1 for every case.
+en	What scale should the designer use for a display case diagram?	-	No drawing scale is given.
+ar	إذا غيرنا مكان قطعة في خزانة العرض متى يرسل المصمم المخطط الجديد ولمن؟	ART-04	The designer sends the revised diagram to the gallery coordinator that day.
+en	How many teaching replicas can a workshop leader check out for one class?	ART-07	A workshop leader may borrow up to six replicas per class.
+en	Which form do I fill out to borrow teaching replicas for a class?	-	No checkout form is named for teaching replicas.
+en	How many words can I use for the English text on a bilingual gallery label?	ART-03	The limit is 45 words per language.
+ar	هل أحسب عنوان القطعة ضمن عدد كلمات بطاقة العرض؟	ART-03	The object title is excluded from the count.
+ar	متى يفتح حجز طاولة فحص الأعمال الورقية للأسبوع الجاي؟	-	No advance booking window or opening time is specified for the paper examination table.
+ar	كم دقة صور زوايا الإطار المطلوبة عند الإرجاع؟	-	No resolution is specified for frame photographs.
+en	How long do we keep return photographs after the gallery collects the object?	-	The retention period for return photos is unspecified.
+en	How many people can use the paper examination table during one booking?	-	Session limits do not set an occupancy limit.
+en	Who can extend my photography bench session if the next slot is empty?	ART-06	Only the studio photographer may extend it when the next slot is free.
+ar	استلمنا قطعة عليها علامة الصانع وش نصور غير الوجه والظهر؟	ART-01	A close-up of the maker’s mark is required at intake.
+en	How many individual color samples come in a pigment swatch set?	-	The limit on sets does not specify how many samples each contains.
+ar	كم يوم قبل الحصة أقدر أحجز النسخ التعليمية؟	-	Advance reservation timing for replicas is unspecified.
+en	What extra photos does the conservator take when returning a framed painting to the gallery?	ART-02	Each of the four frame corners needs a separate photograph.
+ar	كم جلسة يقدر المرمم يحجز في اليوم على طاولة فحص الأعمال الورقية؟	ART-05	Each conservator may book up to two sessions per day.
+ar	إذا في خزانة العرض رفّين أي رف نبدأ فيه الترقيم؟	-	Horizontal numbering is defined, but shelf order is unspecified.
+en	How long do we wait for a late conservator before offering the paper examination table to the waiting list?	ART-05	The desk releases the table 15 minutes after the booked start if the conservator has not arrived.
+ar	مين يراجع صور الإرجاع قبل ما يستلم القطعة من المرسم؟	ART-02	The gallery coordinator checks the images before collection.
+en	How long is the initial loan of a pigment swatch set?	ART-08	The initial loan lasts three working days.
+ar	أبي أحجز طاولة التصوير للأسبوع الجاي أي يوم وأي ساعة يفتح الحجز؟	ART-06	Bookings open on Thursday at 10 a.m. for the next week.
+en	When do the intake photos have to be in the object record?	ART-01	The photographs are due in the object record by noon on the next working day.

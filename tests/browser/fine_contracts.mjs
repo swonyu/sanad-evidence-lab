@@ -159,20 +159,34 @@ export async function runFineReviews({ browser, base, root, engine }) {
       );
       await ready(p);
       await ask(p);
-      for (const selector of [".citation-open", ".citation-copy"]) {
-        const names = await p
-          .locator("#answer-content " + selector)
-          .evaluateAll((nodes) =>
-            nodes.map((n) => ({
-              name: n.getAttribute("aria-label"),
-              visible: n.textContent.replace(" ↗", ""),
-            })),
-          );
+      for (const [selector, actions] of [
+        [".citation-open", ["Read source"]],
+        [".citation-copy", ["Copy citation", "Verify source"]],
+      ]) {
+        const cards = await p.locator("#answer-content .citation").evaluateAll(
+          (nodes, query) =>
+            nodes.map((card) =>
+              Array.from(card.querySelectorAll(query), (button) => ({
+                name: button.getAttribute("aria-label"),
+                visible: button.textContent.replace(" ↗", ""),
+              })),
+            ),
+          selector,
+        );
+        const names = cards.flat();
         check(
           `${selector} names include the source ID and distinguish duplicate titles`,
-          names.every((n, i) =>
-            fixture.citations.some((c) => n.name.includes(c.id)),
-          ) && new Set(names.map((n) => n.name)).size === names.length,
+          cards.length === fixture.citations.length &&
+            cards.every((buttons, i) =>
+              buttons.length === actions.length &&
+              actions.every((action) =>
+                buttons.some((button) =>
+                  button.visible === action &&
+                  button.name === `${action}: ${fixture.citations[i].id} · ${fixture.citations[i].title}`,
+                ),
+              ),
+            ) &&
+            new Set(names.map((n) => n.name)).size === names.length,
           names,
         );
         check(
@@ -894,6 +908,37 @@ export async function runFineReviews({ browser, base, root, engine }) {
         "Invalid rerun preserves last valid report",
         (await p.locator(".metric-card").first().textContent()) === before &&
           (await p.locator("#download-evaluation").isEnabled()),
+      );
+      await ready(p);
+      const field = p.locator("#question");
+      for (const [lang, dir, prompt, detail] of [
+        ["ar", "rtl", "متى يجهز حساب الموظف الجديد؟", "لجاهزية الحساب"],
+        ["en", "ltr", "When will the new joiner account be ready?", "account to be ready"],
+      ]) {
+        await field.fill(prompt);
+        await p.locator("#ask-button").click();
+        const notice = p.locator(`#answer-content .timing-notice[lang="${lang}"][dir="${dir}"]`);
+        await notice.waitFor({ state: "visible" });
+        check(
+          `Missing completion time is explicit before the ${lang} excerpt and announced`,
+          (await notice.textContent()).includes(detail) &&
+            (await p.locator("#live-announcement").textContent()) === (await notice.textContent()) &&
+            (await p.locator("#answer-status").textContent()) === "TIMING UNCLEAR" &&
+            (await p.locator("#answer-content .timing-notice + .answer-text").count()) === 1,
+        );
+        await p.locator("#compare-button").click();
+        const warnings = p.locator(`.comparison-method .timing-notice[lang="${lang}"]`);
+        await warnings.nth(1).waitFor({ state: "visible" });
+        check(
+          `Both comparison methods retain the ${lang} timing caveat`,
+          (await warnings.allTextContents()).every((message) => message.includes(detail)),
+        );
+      }
+      await field.fill("When do new joiners sign for their equipment?");
+      await ask(p);
+      check(
+        "A dated handover clears the previous timing notice from the answer",
+        (await p.locator("#answer-content .timing-notice").count()) === 0,
       );
       const noScript = await browser.newContext({ javaScriptEnabled: false });
       try {
