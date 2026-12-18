@@ -1,163 +1,93 @@
-"""Small, inspectable vocabulary for comparing requested and stated policy facts.
-
-The raw rankers use the original tokens. These rules belong to the hybrid
-decision only. A concept is never a document ID or a claim of entailment.
-"""
+"""Match requested subjects, actions, actors and deadlines to the displayed policy."""
 from __future__ import annotations
 
 import re
-from collections.abc import Collection
-from decimal import Decimal
 
-from .retrieval import WORDS, normalize
+from .text import WORDS
+from .vocabulary import DETAILS, SUBJECTS, approval_amounts, concepts, subjects
+from .vocabulary import alternatives as alternatives
 
-# Query expansion uses related forms in the same language. Each entry maps
-# one term to one alternative, never to the text or ID of a specific policy.
-_REWRITES = {
-    'missing': 'lost', 'misplaced': 'lost', 'laptop': 'device', 'phone': 'device',
-    'mobile': 'device', 'tablet': 'device', 'notify': 'report', 'alert': 'report',
-    'tell': 'report', 'theft': 'stolen', 'trip': 'travel', 'trips': 'travel',
-    'hire': 'joiner', 'reactivate': 'restore', 'vendor': 'supplier', 'chat': 'transcript',
-    'جوال': 'جهاز', 'جوالي': 'جهاز', 'هاتف': 'جهاز', 'ضياع': 'فقدان', 'اختفي': 'فقدان', 'انسرق': 'سرقته',
-    'رحله': 'سفر', 'رحلات': 'سفر', 'داخليه': 'محلي', 'يعوضوني': 'تعويض',
-    'اوراق': 'مستندات', 'وثائق': 'مستندات', 'عرض': 'عرضي', 'سعر': 'اسعار',
-    'لتسجيل': 'تسجيل', 'موديل': 'طراز',
-}
+# A completed event before a direct question can provide useful context,
+# but its verb need not be the one whose duration the person is asking for.
+_DIRECT_ASK = re.compile(
+    r'[.!,،:؛;]\s+(?=(?:how|what|which|where|when|who|whose|can|do|does|is|are|'
+    r'كم|وش|ايش|هل|متي|وين|اين|كيف|اي|مين|لمين|من المسؤول|ما (?:هو|هي|ال\w+))\b)')
 
 
-def numeric_form(text: str) -> str:
-    """Compare Arabic and Latin digits, including grouped thousands."""
-    text = re.sub(r'(?<=\d)[,٬](?=\d{3}(?:\D|$|[,٬]))', '', text)
-    return ''.join(str(int(ch)) if ch.isdecimal() else ch for ch in text)
+def question_focus(query: str) -> str:
+    """Keep compound questions whole. Split a statement from a following question."""
+    boundary = _DIRECT_ASK.search(query)
+    if not boundary or re.search(r'[?؟]|^(?:how|what|who|which|when|كم|متي|هل|وش)\b', query[:boundary.start()]):
+        return query
+    return query[boundary.end():]
 
 
-def alternatives(query: str, terms: set[str], vocabulary: Collection[str]) -> set[str]:
-    """Use only rewrites present in this index. Keep literal coverage separate."""
-    choices = {_REWRITES.get(t, t) for t in terms}
-    choices.update(t for t in WORDS.findall(numeric_form(query)) if t.isdecimal())
-    return {t for t in choices - terms if t in vocabulary}
+def _context_subjects(query: str) -> set[str]:
+    """Recognize a setting, affiliation or completed step in the introductory text."""
+    focus = question_focus(query)
+    if focus == query:
+        return set()
+    background = query[:-len(focus)]
+    incidental = set()
+    setting = re.search(r'\b(?:(?:in|at|for|near) (?:(?:my|the|our|a) )?warehouse|'
+                        r'(?:في |عند )المستودع|للمستودع)\b', background)
+    if setting and not (subjects(query) & {'access', 'visitor', 'shoes'}):
+        incidental.add('warehouse')
+    if re.search(r"\b(?:vendor|supplier)(?:['’]s)? (?:representative|employee|agent)\b", background):
+        incidental.add('vendor')
+    if re.search(r'\b(?:اكتمل\w*|اكمل\w*|انته\w*|completed?|finished)\b.{0,30}\b(?:التسجيل|تسجيل|registration)\b', background):
+        incidental.add('registration')
+    return incidental - subjects(focus)
 
 
-# The same concepts are checked in the query and in the displayed language.
-# Subjects can be introduced in a heading. Details need evidence in the body.
-_SUBJECTS = {
-    'access': 'access وصول',
-    'warehouse': 'warehouse مستودع',
-    'purchase': 'purchase purchases شراء مشتريات',
-    'device': 'device devices laptop laptops tablet جوال جوالي جهاز جهازي حاسوبا اجهزة',
-    'agreement': 'agreement agreements contract contracts اتفاقية اتفاقيات',
-    'suspended': 'suspended locked موقوف موقوفة مقفل',
-    'session': 'session sessions جلسة جلسات',
-    'incident': 'incident incidents حادث بلاغ',
-    'compensation': 'compensation تعويض',
-    'identity': 'identity هوية هويتي',
-    'shoes': 'shoe shoes footwear أحذية حذاء',
-    'receipt': 'receipt receipts إيصال إيصالات',
-    'return': 'return returns refund refunds استرجاع',
-    'remote': 'remote remotely',
-    'registration': 'register registration تسجيل',
-    'learning': 'learning training تعلم تعلمك',
-    'meeting': 'meeting meetings اجتماع اجتماعات',
-    'vendor': 'supplier suppliers vendor vendors مورد موردين',
-    'invoice': 'invoice invoices فاتورة فواتير',
-    'course': 'course courses دورة دورات',
-    'equipment': 'equipment معدات',
-    'expense': 'expense expenses مصروف مصروفات',
-    'shipment': 'shipment shipments شحنة شحنات',
-    'visitor': 'visitor visitors زائر زوار',
-    'leave': 'leave vacation إجازة إجازتي',
-    'hotel': 'hotel hotels lodging accommodation فندق فنادق',
-    'complaint': 'complaint complaints شكوى شكاوى',
-    'password': 'password passwords مرور',
-    'quote': 'quote quotes quotation quotations عرض عرضي عروض عرضين',
-    'transcript': 'transcript transcripts chat chats محادثة محادثات',
-    'account': 'account accounts حساب حسابي حسابا',
-    'hold': 'hold holds تعليق',
-    'travel': 'travel trip trips سفر رحلة رحلات',
-    'onboarding': 'onboard onboarding',
-}
-_DETAILS = {
-    'meal': 'meal meals food طعام أكل وجبة وجبات',
-    'breakfast': 'breakfast إفطار فطور',
-    'weekend': 'weekend weekends',
-    'parking': 'parking مواقف موقف',
-    'transport': 'transport transit taxi transportation تنقل مواصلات',
-    'app': 'app apps تطبيق تطبيقات',
-    'elevator': 'lift elevator مصعد مصاعد',
-    'key': 'key keys مفتاح مفاتيح',
-    'passport': 'passport passports جواز',
-    'biometrics': 'biometric biometrics حيوية',
-    'pdf': 'pdf',
-    'discount': 'discount discounts خصومات',
-    'badge': 'badge badges بطاقة بطاقات',
-    'fingerprint': 'fingerprint fingerprints بصمة بصمات',
-    'certificate': 'certificate certificates شهادة شهادات',
-    'model': 'model models موديل طراز',
-    'brand': 'brand brands ماركة',
-    'holiday': 'holiday holidays عطلة عطل',
-    'abroad': 'abroad overseas',
-    'preferred': 'preferred recommended preference مفضلة مفضل',
-    'unused': 'unused unspent',
-    'carry': 'rollover carry carryover ترحيل أرحل ترحل تتراكم',
-    'portal': 'portal portals بوابة',
-    'encrypt': 'encrypt encrypts encrypted encryption تشفير مشفرة تشفر',
-    'photograph': 'photograph photographs photography filming تصوير',
-    'lend': 'lend lends loan loans borrow borrowed loaned استعارة إعارة يعير تعير يستعير استعير',
-    'cancel': 'cancel cancels cancellation withdraw revoke revokes revoked revocation إلغاء ألغي يلغي سحب',
-    'retry': 'redeliver redelivery retry retries again مجددا',
-    'upload': 'upload uploads uploaded',
-}
-_WORDS = {normalize(w): name for group in (_SUBJECTS, _DETAILS)
-          for name, words in group.items() for w in words.split()}
+_PLATFORMS = {'mac', 'windows', 'linux', 'platform', 'pc', 'apple'}
+# A small vocabulary for explicit booking routes only, never a rate table.
+_LOCAL_ENDPOINTS = set(
+    'الرياض جده مكه المدينه الدمام الخبر ابها الطائف تبوك بريده حائل جازان نجران '
+    'riyadh jeddah makkah madinah dammam khobar abha taif tabuk buraydah hail jazan najran'.split())
+_ROUTE = re.compile(r'\b(?:from|من) (\w+) (?:(?:to|الي) |ل)(\w+)\b')
+_BOOKING = re.compile(r'\b(?:book\w*|احجز|الحجز|حجز)\b')
 
 
-def concepts(text: str) -> set[str]:
-    result = set()
-    for word in WORDS.findall(text):
-        # Remove clitics only if the remainder belongs to this vocabulary.
-        for prefix in ('', 'ال', 'لل', 'بال', 'وال', 'ل', 'و', 'ب'):
-            if word.startswith(prefix) and (key := _WORDS.get(word[len(prefix):])):
-                result.add(key)
-                break
-    # A restored account regains access. Keep the account status separate
-    # so a personal email account is not evidence for a suspension.
-    if 'account' in result and re.search(r'\b(?:restore|recover|recovery|reactivate|استعاده|يعيد)\b', text):
-        result.add('access')
-    if re.search(r'\bsign(?:s|ed|ing)? in\b', text):
-        result.add('registration')
-    if re.search(r'\bphone\b', text) and not re.search(r'\b(?:number|telephone|call|extension)\b', text):
-        result.add('device')
-    if re.search(r'\b(?:photo id|photo identification|هويه مصوره)\b', text):
-        result.add('photo_id')
-    if re.search(r'\bعن بعد\b', text):
-        result.update(('remote', 'access'))
-    if re.search(r'\bغير (?:ال)?(?:مستخدمه|مستعمله)\b', text):
-        result.add('unused')
-    if re.search(r'\b(?:اجازه رسميه|العطل الرسميه)\b', text):
-        result.add('holiday')
-    if re.search(r'\b(?:outside (?:the )?(?:country|kingdom)|خارج (?:ال)?(?:بلاد|بلد|مملكه))\b', text):
-        result.add('abroad')
-    if re.search(r'\b(?:مره (?:ثانيه|اخري)|اعاده (?:ال)?(?:محاوله|تسليم))\b', text):
-        result.add('retry')
-    return result
+def domestic_booking(query: str) -> bool:
+    """Recognize both endpoints of one explicit route in a booking question."""
+    route = _ROUTE.search(query)
+    if not route or not _BOOKING.search(query):
+        return False
+    start, end = route.groups()
+    # Attached ل replaces the first letter of the definite article in للدمام.
+    if end.startswith('ل') and 'ا' + end in _LOCAL_ENDPOINTS:
+        end = 'ا' + end
+    return start in _LOCAL_ENDPOINTS and end in _LOCAL_ENDPOINTS
 
 
 def subject_gap(query: str, title: str, text: str, clauses: list[str]) -> str | None:
     """A requested condition must be stated, not implied by the title."""
     asked = concepts(query)
-    if (asked & _SUBJECTS.keys()) - concepts(title + ' ' + text):
+    needed = asked & SUBJECTS.keys()
+    if needed & {'hotel', 'travel'} and re.search(r'\b(?:domestic|المحلي)\b', text):
+        if (_ROUTE.search(query) and not domestic_booking(query)) or re.search(
+                r'\b(?:international|(?:ال)?دولي\w*|خارج المملكه)\b', query):
+            return 'unknown_qualifier'
+    # Never remove the only subject, or a subject explicitly in the question.
+    specific = needed - _context_subjects(query)
+    if (specific or needed) - subjects(title + ' ' + text):
         return 'missing_subject'
     # Some objects appear in general requests for a policy list. Others
     # identify a specific action, e.g. lending shoes or uploading a form.
-    required = asked & (_DETAILS.keys() | {'photo_id'})
+    required = asked & (DETAILS.keys() | {'photo_id', 'electronic_signature'})
     if required:
         present = [concepts(c) for c in clauses]
         for detail in required:
-            scope = asked & _SUBJECTS.keys()
-            if detail in {'lend', 'upload', 'fingerprint', 'badge', 'key', 'photo_id', 'weekend'}:
+            scope = specific or needed
+            if detail == 'electronic_signature' and 'agreement' in scope:
+                scope = {'agreement'}
+            if detail in _PLATFORMS:
+                scope = {'device'}
+            if detail in _PLATFORMS or detail in {'reschedule', 'electronic_signature', 'lend', 'upload', 'fingerprint', 'badge', 'key', 'photo_id', 'weekend'}:
                 if not any(detail in facts and (not scope or scope & facts) for facts in present):
                     return 'missing_qualifier'
-            elif not any(detail in facts and (not scope or not (facts & _SUBJECTS.keys())
+            elif not any(detail in facts and (not scope or not (facts & SUBJECTS.keys())
                                               or scope & facts) for facts in present):
                 return 'missing_qualifier'
     # Leave categories change the entitlement. Require the actual type.
@@ -172,7 +102,7 @@ def subject_gap(query: str, title: str, text: str, clauses: list[str]) -> str | 
 _ROLE_QUESTION = re.compile(
     r'\b(?:who|whose|which (?:team|department|office|role)|مين|من (?:ي\w+|له|المسؤول)|اي (?:قسم|فريق|جهه))\b')
 _APPROVAL = re.compile(
-    r'\b(?:approv(?:e|es|al|er|ing)|authori[sz](?:e|es|ation)|(?:ال)?(?:اعتماد|موافقه)|يوافق|يعتمد)\b')
+    r'\b(?:approv(?:e|es|al|er|ing)|signs? off|authori[sz](?:e|es|ation)|(?:ال)?(?:اعتماد|موافقه)|يوافق|يعتمد)\b')
 _APPROVER = re.compile(
     r"\b(?:approval (?:from|by)|approved by|\w+[’']s approval|"
     r'(?:manager|officer|supervisor|director|security|finance|procurement|hr|it|team|department) approval|'
@@ -184,17 +114,24 @@ _ISSUE = re.compile(
     r'يسلم|يصرف|يوزع|يوفر|صرف|توزيع|توفير)\b')
 _PREPARE = re.compile(r'\b(?:prepar(?:e|es|ed)|provision(?:s|ed)?|يجهز|تجهز|تجهيز)\b')
 _VERIFY = re.compile(
-    r'\b(?:check(?:s|ed)?|verif(?:y|ies|ied|ication)|يتحقق|تتحقق|التحقق|يدقق|تدقق)\b')
+    r'\b(?:check(?:s|ed)?|verif(?:y|ies|ied|ication)|يتحقق|تتحقق|(?:ال|لل|ل)?تحقق|يدقق|تدقق)\b')
 _INDEPENDENT = re.compile(r'\b(?:independent(?:ly)?|مستقل[ها]?)\b')
 _CONTACT_ADDRESS = re.compile(
     r'\b(?:e-?mail address|(?:what|which) (?:is )?(?:the )?e-?mail|(?:ال)?ايميل|عنوان (?:ال)?بريد)\b')
 _LOCATION = re.compile(r'\b(?:where|اين|وين|location|region|موقع|مكان)\b')
 _DESTINATION = re.compile(
-    r'\b(?:at|to|in|on|via|through|using|portal|office|server|'
-    r'في|عبر|الي|علي|مكتب|بوابه|خادم)\b|@|https?://')
+    r'\b(?:(?:at|to|in|on) (?!(?:least|\d|(?:the |their |your )?(?:first|last|next) (?:day|week|month)))|'
+    r'via|through|using|portal|office|server|'
+    r'في (?!(?:ال)?(?:يوم|اسبوع|شهر|غضون|اول|اخر|\d))|عبر|الي|علي(?! الاقل)|(?:ال|ب|بال)?(?:مكتب|منصه|بوابه|خادم|استقبال|مقر|فرع))\b|@|https?://')
+_LOCATION_ACTIONS = (
+    re.compile(r'\b(?:take|bring|send|return|forward|drop off|go|ارسل|اودي|ارجع)\b'),
+    re.compile(r'\b(?:stor(?:e|ed|age)|host(?:ed)?|(?:ال)?(?:تخزين|مخزنه)|تخزن|نخزن)\b'),
+    re.compile(r'\b(?:upload(?:ed)?|submit(?:ted|ting)?|(?:ال)?(?:رفع|تقديم)|[انتيو]?(?:رفع|قدم))\b'),
+    re.compile(r'\b(?:pick(?:ed)? up|collect(?:ion|ed)?|receive[sd]?|[اينت]ستلم|(?:ال)?استلام)\b'),
+)
 _CLOCK = re.compile(
     r'\b(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?|'
-    r'(?:ال)?(?:ثوان|دقيقه|دقائق|ساعه|ساعتين|ساعات|يوما?|ايام|اسبوع|اسابيع|شهرا?|اشهر|سنه|سنوات))\b')
+    r'(?:ال)?(?:ثوان|دقيقه|دقائق|ساعه|ساعتين|ساعات|يوما?|يومين|ايام|اسبوع|اسابيع|شهرا?|اشهر|سنه|سنوات))\b')
 # Timing is meaningful only for the event that owns it. For instance a
 # review mentioned after a reporting instruction may have its own deadline.
 _EVENTS = (
@@ -204,8 +141,18 @@ _EVENTS = (
     r'renew(?:s|al|ed|ing)?|(?:ال|ل)?تجديد\w*',
     r'repl(?:ace|acement)|(?:ال)?استبدال',
     r'restor(?:e|ation)|recover(?:y)?|(?:ال)?استعاده',
-    r'repl(?:y|ies)|respond|response|acknowledg\w+|(?:ال)?رد|اكد|تحديث\w*',
+    r'acknowledg\w+|اكد|تحديث\w*',
     r'expir(?:e|es|y|ation)|تنتهي|انتهاء|صلاحيه',
+)
+# Later stages need their own time and subject. An unrelated deadline
+# elsewhere in the paragraph cannot date the complaint or reimbursement.
+_FOLLOW_UP = (
+    re.compile(r'\b(?:inspect(?:s|ion|ed|ing)?|(?:ال)?فحص|[تين]فحص)\b'),
+    re.compile(r'\b(?:repl(?:y|ies)|respond\w*|response|acknowledg\w+|اكد|(?:ال)?رد|يرد|ترد|يردون|يجيب)\b'),
+    re.compile(r'\b(?:appeal\w*|contest\w*|(?:ال)?اعتراض|يعترض|اعترض|يتظلم|تظلم)\b'),
+    re.compile(r'\b(?:resol(?:ution|ve[sd]?)|clos(?:ure|e[sd]?)|(?:ال)?(?:حل|اغلاق))\b'),
+    re.compile(r'\b(?:settle(?:ment|s|d)?|deposit(?:s|ed)?|(?:reach(?:es)?|hit|credit(?:ed)? to)\b'
+               r"[^.;]{0,35}\b(?:bank|account)|(?:يصل|يودع|يدخل) (?:المبلغ|التعويض)|(?:ال)?ايداع)\b"),
 )
 _TIMED_EVENTS = tuple(re.compile(rf'\b(?:{event})\b') for event in _EVENTS)
 _DURATION_QUERY = re.compile(
@@ -221,28 +168,30 @@ _BEFORE = re.compile(r'\b(?:before|prior|notice|in advance|ahead|قبل|مسبق
 def requested_duration(query: str) -> bool:
     """Separate asking for time from mentioning time as background."""
     return bool(_DURATION_QUERY.search(query) or re.search(
-        r'\b(?:time (?:limit|frame)|response time|how much (?:\w+ )?time|what time|[وب]?كم (?:عندي|عندنا|لدي) وقت|متي (?:\w+ )?(?:ال)?وقت|'
+        r'\b(?:time (?:limit|frame)|response time|how much (?:\w+ )?time|what time|[وب]?كم (?:عندي|عندنا|لدي|معي|معنا) وقت|متي (?:\w+ )?(?:ال)?وقت|'
         r'(?:ال)?وقت (?:ال)?(?:مسموح|متاح|لازم)|(?:و|ب)?كم (?:عدد )?(?:ال)?(?:ساعه|يوما?|دقيقه))\b', query))
 
 
 def _applicable_limit(query: str, clause: str) -> bool:
     """Check that an approver named for a lower tier also covers this amount."""
-    def amount_and_side(text: str) -> tuple[Decimal | None, str | None]:
-        text = numeric_form(text)
-        match = re.search(r'\b\d+(?:[.٫]\d+)?\b', text)
-        if not match:
-            return None, None
-        side = None
+    def comparison(text: str) -> str | None:
         if re.search(r'\b(?:below|under|less than|fewer than|(?:ال)?اقل من|دون)\b', text):
-            side = 'below'
-        elif re.search(r'\b(?:above|over|or more|at least|and up|(?:او )?اكثر|فما فوق)\b', text):
-            side = 'above'
-        return Decimal(match[0].replace('٫', '.')), side
+            return 'below'
+        if re.search(r'\b(?:above|over|or more|at least|and up|(?:او )?اكثر|فما فوق)\b', text):
+            return 'above'
+        return None
 
-    amount, side = amount_and_side(query)
-    limit, tier = amount_and_side(clause)
-    if amount is None or limit is None or not tier:
+    tier = comparison(clause)
+    if not tier:
         return True
+    limits = approval_amounts(clause)
+    amounts = approval_amounts(query)
+    if limits is None or amounts is None or len(limits) > 1 or len(amounts) > 1:
+        return False
+    if not limits or not amounts:
+        return True
+    limit, amount = limits[0], amounts[0]
+    side = comparison(query)
     if side:
         return side == tier and (amount <= limit if tier == 'below' else amount >= limit)
     return amount < limit if tier == 'below' else amount >= limit
@@ -250,6 +199,7 @@ def _applicable_limit(query: str, clause: str) -> bool:
 
 def _time_gap(query: str, clauses: list[str], scope: set[str]) -> str | None:
     """Keep processing times apart from validity and advance notice."""
+    query = question_focus(query)
     elapsed = requested_duration(query) or bool(_CLOCK.search(query) and re.search(
         r'\b(?:how many|[وب]?كم|عدد)\b', query))
     asks_when = re.search(r'(?:^|\band )\s*(?:when|متي)\b', query) and not _ROLE_QUESTION.search(query)
@@ -259,6 +209,10 @@ def _time_gap(query: str, clauses: list[str], scope: set[str]) -> str | None:
         r'\b(?:within|immediately|فورا|مباشره|خلال|بحلول|\d+(?:th|st|nd|rd))\b', c)]
     if elapsed and not timed:
         return 'missing_duration'
+    objects = scope - {'incident'} or scope
+    for stage in _FOLLOW_UP:
+        if stage.search(query) and not any(stage.search(c) and (not objects or objects & subjects(c)) for c in timed):
+            return 'missing_action'
     for event in _TIMED_EVENTS:
         if event.search(query) and not any(event.search(c) for c in timed):
             return 'missing_action'
@@ -285,9 +239,107 @@ def _time_gap(query: str, clauses: list[str], scope: set[str]) -> str | None:
     return None
 
 
+_REPORT_CANCEL = re.compile(
+    r'\b(?:cancel(?:s|led|ling)?|withdraw(?:s|ing)?|clos(?:e|ing)|[ايتن]قفل|ل?اقفال|ل?اغلاق|[ايتن]غلق|ل?الغاء|[يتا]لغي|سحب)\s+'
+    r'(?:(?:a|the|my|your|our|طلب|تقديم|طلب الغاء) )?(?:(?:loss|incident|theft|lost device) )?'
+    r'(?:report|(?:ال)?بلاغ\w*)\b')
+_FREQUENCY = re.compile(r'\b(?:how often|how frequently|frequency|كل كم|كم مره|دوريه)\b')
+_CADENCE = re.compile(
+    r'\b(?:daily|weekly|monthly|quarterly|annually|yearly|يوميا|اسبوعيا|شهريا|سنويا|'
+    r'(?:every|each|per|once|twice|كل|مره|مرتين) (?:\w+ ){0,2}' + _CLOCK.pattern + r')\b')
+_RECURRING_ACTIONS = (
+    re.compile(r'\b(?:audit\w*|(?:ال)?تدقيق|[نتي]دقق)\b'),
+    re.compile(r'\b(?:re-?submi\w*|submit\w* again|اعاده تقديم)\b'),
+    re.compile(r'\b(?:review\w*|(?:ال)?مراجعه|[نتي]راجع)\b'),
+)
+_DOCUMENT = re.compile(r'\b(?:documents?|papers?|forms? of id|(?:ال)?(?:مستندات|وثائق|اوراق))\b')
+_PROOF = re.compile(r'\b(?:id(?:entification)? card|photo id|passport|licen[cs]e|badge|'
+                    r'(?:ال)?بطاقه|جواز|رخصه)\b')
+_AGE = re.compile(r'\b(?:how (?:old|recent|new)|maximum age|age limit|كم عمر|ما عمر|(?:ال)?حد الاقصي لعمر)\b')
+_WEEKDAY = re.compile(r'\b(?:(?:mon|tues|wednes|thurs|fri|satur|sun)days?|'
+                      r'(?:ال)?(?:سبت|احد|اثنين|ثلاثاء|اربعاء|خميس|جمعه))\b')
+_CONTACT_TASK = re.compile(r'\b(?:who (?:contacts?|(?:is )?responsible for contacting)|'
+                           r'(?:مين|من) (?:يتواصل|يتصل|يكلم|(?:يتولي|(?:المسؤول|المكلف) عن) (?:ال)?(?:تواصل|اتصال)))\b')
+_CONTACT_ACTOR = re.compile(r'\b(?:\w+ (?:contacts|(?:must|should|will) contact) \w+|(?:يتواصل|يتصل|يكلم|يتولي) \w+|'
+                            r'\w+ (?:مسؤول|مكلف) عن (?:ال)?(?:تواصل|اتصال))\b')
+
+
+_STORE = re.compile(r'\b(?:(?:document|file) (?:store|repository)|(?:ال)?مستودع (?:ال)?(?:وثائق|ملفات))\b')
+_PERSONAL = re.compile(r'\b(?:personal|own|privately owned|(?:ال)?شخصيه?)\b')
+_FORMAT = re.compile(r'\b(?:formats?|file types?|extensions?|(?:ال)?(?:صيغه|صيغ|امتدادات|تنسيقات))\b')
+_FORMAT_VALUE = re.compile(r'\b(?:pdf|jpe?g|png|gif|tiff?|docx?|xlsx?|csv|any format|اي صيغه)\b')
+_CHANNEL = re.compile(r'\b(?:channels?|(?:ال)?(?:قناه|قنوات))\b')
+_CHANNEL_VALUE = re.compile(
+    r'\b(?:portal|phone|call|e-?mail|website|app|branch|in person|'
+    r'(?:ال|ب|بال)?(?:بوابه|منصه|تطبيق|هاتف|اتصال|بريد|موقع|فرع|مكالمه)|شخصيا)\b|@|https?://')
+_PAYMENT = re.compile(r'\b(?:payments?|bank|banking|(?:ال|ل|لل)?(?:دفع|سداد|دفعه|تحويل|بنكيه))\b')
+_CORRECT = re.compile(r'\b(?:correct(?:s|ion|ing)?|fix(?:es|ing)?|(?:ال)?تصحيح|[ايتن]صحح)\b')
+_CORRECTOR = re.compile(
+    r'\b(?:\w+ (?:corrects|fixes|(?:must|should|will) (?:correct|fix))|'
+    r'(?:responsible for|handles) (?:correct|fix)\w*|(?:corrected|fixed) by|'
+    r'[يت]صحح \w+|(?:مسؤول\w*|مكلف\w*) (?:عن|ب) ?(?:ال)?تصحيح|'
+    r'(?:يتولي|تتولي|علي) \w+(?: \w+)? (?:ال)?تصحيح|تصحيح \w+ (?:من )?مسؤوليه)\b')
+
+
+def _field_gap(query: str, clauses: list[str], scope: set[str]) -> str | None:
+    """Require the requested object beyond general references to its topic."""
+    focus = question_focus(query)
+    # A device requirement says nothing about a particular repository.
+    if _STORE.search(query) and not any(
+            _STORE.search(c) and (not _PERSONAL.search(query) or _PERSONAL.search(c)) for c in clauses):
+        return 'missing_field'
+    # A requirement to use an approved format or channel does not name one.
+    if _FORMAT.search(focus):
+        objects = {'receipt'} if 'receipt' in scope else scope
+        if not any(_FORMAT_VALUE.search(c) and (not objects or objects & subjects(c)) for c in clauses):
+            return 'missing_field'
+    if _CHANNEL.search(focus) and re.search(r'\b(?:which|what|ما|وش|اي|ايش)\b', focus):
+        candidates = [c for c in clauses if _CHANNEL_VALUE.search(c)]
+        if _PAYMENT.search(query):
+            candidates = [c for c in candidates if _PAYMENT.search(c)]
+        elif scope:
+            candidates = [c for c in candidates if scope & subjects(c)]
+        if not candidates or (_VERIFY.search(query) and not any(
+                _VERIFY.search(c) or _CHANNEL.search(c) for c in candidates)):
+            return 'missing_field'
+    if _ROLE_QUESTION.search(focus) and _CORRECT.search(focus):
+        objects = {'invoice'} if 'invoice' in scope else scope
+        if not any(_CORRECTOR.search(c) and (not objects or objects & subjects(c)) for c in clauses):
+            return 'missing_action'
+    if _REPORT_CANCEL.search(focus) and not any(_REPORT_CANCEL.search(c) for c in clauses):
+        return 'missing_action'
+    if 'identity' in scope and _DOCUMENT.search(focus):
+        if not any('identity' in subjects(c) and _PROOF.search(c) for c in clauses):
+            return 'missing_field'
+    if _FREQUENCY.search(focus):
+        actions = [action for action in _RECURRING_ACTIONS if action.search(focus)]
+        objects = scope - {'vendor'} or scope
+        if not any(_CADENCE.search(c) and all(action.search(c) for action in actions)
+                   and (not objects or objects & subjects(c)) for c in clauses):
+            return 'missing_frequency'
+    if _AGE.search(focus):
+        objects = subjects(focus) or scope
+        if not any(_CLOCK.search(c) and re.search(
+                r'\b(?:old|issued|recent|dated|valid|age|عمر\w*|اصدار\w*|صلاحيه)\b', c)
+                and (not objects or objects & subjects(c)) for c in clauses):
+            return 'missing_age'
+    if (day := _WEEKDAY.search(focus)) and re.search(r'\b(?:when|time|hours|متي|الساعه|ساعات|(?:ال)?(?:اوقات|مواعيد))\b', focus):
+        if not any((day[0] in c or re.search(r'\b(?:daily|يوميا)\b', c))
+                   and re.search(r'\d|الساعه|noon|midnight', c) and (not scope or subjects(c) & scope)
+                   for c in clauses):
+            return 'missing_schedule'
+    if _CONTACT_TASK.search(focus):
+        target = subjects(focus)
+        if not any(_CONTACT_ACTOR.search(c) and target <= subjects(c) for c in clauses):
+            return 'missing_action'
+    return None
+
+
 def clause_gap(query: str, clauses: list[str]) -> str | None:
     """Keep requested actors, destinations and time units with their actions."""
-    scope = concepts(query) & _SUBJECTS.keys()
+    scope = subjects(query)
+    if gap := _field_gap(query, clauses, scope):
+        return gap
     if _CONTACT_ADDRESS.search(query):
         # An address for a different recipient in the same policy is insufficient.
         recipient = re.search(r'\b(?:ask|contact|reach|email(?! address)) (?:the )?(\w+)(?: (\w+))?', query)
@@ -299,13 +351,14 @@ def clause_gap(query: str, clauses: list[str]) -> str | None:
         # Check the object of the verb. A common recipient or location cannot
         # establish which item was supplied.
         direct = re.split(r'\b(?:to|for|at|in|الي|في)\b', query[issue.end():], maxsplit=1)[0]
-        objects = (concepts(direct) & _SUBJECTS.keys()) or scope
+        objects = (concepts(direct) & SUBJECTS.keys()) or scope
         issuer = re.compile(r'\b(?:\w+ (?:issues|distributes|provides|supplies)|'
                             r'(?:issued|provided|distributed|supplied) by|(?:يصرف|يوفر|يوزع|يسلم) \w+)\b')
         if not any(issuer.search(c) and (not objects or concepts(c) & objects) for c in clauses):
             return 'missing_issuer'
-    if _ROLE_QUESTION.search(query) and _APPROVAL.search(query):
-        if not any(_APPROVER.search(c) and (not scope or concepts(c) & scope)
+    if _APPROVAL.search(query) and (_ROLE_QUESTION.search(query) or 'purchase' in scope):
+        objects = {'compensation'} if 'compensation' in scope else scope
+        if not any(_APPROVER.search(c) and (not objects or concepts(c) & objects)
                    and _applicable_limit(query, c) for c in clauses):
             return 'missing_approver'
     if _ROLE_QUESTION.search(query) and _PREPARE.search(query) and not any(_PREPARE.search(c) for c in clauses):
@@ -317,14 +370,14 @@ def clause_gap(query: str, clauses: list[str]) -> str | None:
     if _LOCATION.search(query):
         # A recipient can be a location for a report. Storage and submission
         # requests also need the actual operation and a destination.
-        for action in (r'\b(?:stor(?:e|ed|age)|host(?:ed)?|(?:ال)?(?:تخزين|مخزنه)|تخزن|نخزن)\b',
-                       r'\b(?:upload(?:ed)?|submit(?:ted|ting)?|(?:ال)?رفع|[اني]رفع)\b'):
-            if re.search(action, query) and not any(
-                    re.search(action, c) and _DESTINATION.search(c) and (not scope or concepts(c) & scope)
+        objects = scope - {'incident'} or scope
+        for action in _LOCATION_ACTIONS:
+            if action.search(query) and not any(
+                    action.search(c) and _DESTINATION.search(c) and (not objects or subjects(c) & objects)
                     for c in clauses):
                 return 'missing_location'
-    if re.search(r"\b(?:what(?: is|['’]s) (?:the )?(?:\w+ ){0,2}budget|annual budget|ميزانيه (?:ال)?سنويه)\b", query):
-        if not any(re.search(r'\b(?:budget|(?:ال)?ميزانيه)\b', c) and re.search(r'\d', c)
+    if re.search(r"\b(?:what(?: is|['’]s) (?:the )?(?:\w+ ){0,2}budget|annual budget|ميزانيه (?:ال)?سنويه|(?:ال)?سنوي(?:ه)? (?:ل|لل)?ميزانيه)\b", query):
+        if not any(re.search(r'\b(?:budget|(?:ال|ل|لل)?ميزانيه)\b', c) and re.search(r'\d', c)
                    and (not scope or concepts(c) & scope) for c in clauses):
             return 'missing_amount'
     if re.search(r'\b(?:rate|amount|how much|كم|بدل)\b', query):

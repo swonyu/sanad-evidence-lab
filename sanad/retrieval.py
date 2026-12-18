@@ -10,19 +10,14 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from types import MappingProxyType
 
+from .text import WORDS, normalize
 from .validation import strict_json_loads
+from .vocabulary import subjects
 
 ROOT = Path(__file__).resolve().parent.parent
-ARABIC_MARKS = re.compile(r'[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]')
-WORDS = re.compile(r'[^\W_]+', re.UNICODE)
 STOP = set('a an the is are was were i my me we our what how who when can do does did should would of for to in on at and or with from by be as it this that many much am per about company policy please ما ماذا كيف متى من في على عن الي الى هل كم هو هي هذا هذه أن ان لا او أو و انا لي لنا التي الذي عند بعد قبل خلال مدة يوجد عمل شهريا'.split())
 # A small, public, domain-specific rewrite list. It is not a language model.
 ALIASES = {'ضاع':'فقدان', 'ضايع':'فقدان', 'ضاعت':'فقدان', 'لابتوب':'جهاز', 'اللابتوب':'جهاز', 'جهازي':'جهاز', 'اسوي':'ابلغ', 'وش':'', 'نرد':'شكوى'}
-
-
-def normalize(text: str) -> str:
-    text = ARABIC_MARKS.sub('', unicodedata.normalize('NFKC', text)).replace('ـ', '')
-    return text.lower().translate(str.maketrans({'أ':'ا', 'إ':'ا', 'آ':'ا', 'ٱ':'ا', 'ى':'ي', 'ة':'ه'}))
 
 
 def tokenize(text: str, arabic_aware: bool = False) -> list[str]:
@@ -34,6 +29,12 @@ def tokenize(text: str, arabic_aware: bool = False) -> list[str]:
         tokens = [t[2:] if t.startswith('ال') and len(t) > 4 else t for t in tokens]
     stop = {normalize(s) for s in STOP} if arabic_aware else STOP
     return [t for t in tokens if len(t) > 1 and t not in stop]
+
+
+def _heading_words(text: str) -> set[str]:
+    """Keep words normally dropped from titles such as الوصول عن بعد."""
+    return {t[2:] if t.startswith('ال') and len(t) > 4 else t
+            for t in WORDS.findall(normalize(text))}
 
 
 def trigrams(text: str) -> Counter:
@@ -106,6 +107,11 @@ class EvidenceIndex:
         self.fingerprint = hashlib.sha256(raw).hexdigest()
         self._documents = tuple(MappingProxyType({**document, 'source_sha256': source_fingerprint(document)}) for document in documents)
         content = [f"{d['title']} {d['title_ar']} {d['text']}" for d in self._documents]
+        self._headings = [
+            [(_heading_words(d[title]), subjects(normalize(d[title] + ' ' + d[body])))
+             for title, body in (('title', 'text_en'), ('title_ar', 'text_ar'))]
+            for d in self._documents
+        ]
         self.baseline = BM25(content)
         self.aware = BM25(content, arabic_aware=True)
         grams = [trigrams(d) for d in content]
@@ -119,11 +125,15 @@ class EvidenceIndex:
         """Defensive source records; callers cannot mutate indexed evidence or its hashes."""
         return [dict(document) for document in self._documents]
 
-    def retrieve(self, question: str, algorithm: str = 'hybrid', top_k: int = 3) -> list[dict]:
+    def retrieve(self, question: str, algorithm: str = 'hybrid', top_k: int = 3, *,
+                 title_aware: bool = True) -> list[dict]:
+        """Rank before the cutoff. Disable title preference to replay unmodified fusion."""
         if algorithm not in {'bm25', 'hybrid'}:
             raise ValueError('Unknown retrieval algorithm')
-        if not 1 <= top_k <= 5:
-            raise ValueError('top_k must be between 1 and 5')
+        if type(title_aware) is not bool:
+            raise ValueError('title_aware must be boolean')
+        if type(top_k) is not int or not 1 <= top_k <= 5:
+            raise ValueError('top_k must be an integer from 1 to 5')
         lexical = (self.baseline if algorithm == 'bm25' else self.aware).score(question)
         if algorithm == 'bm25':
             scores = lexical
@@ -140,7 +150,22 @@ class EvidenceIndex:
             # Char similarity can rerank lexical matches, but cannot justify answers alone.
             scores = [fused[i] if lexical[i] > 0 else 0 for i in range(len(self._documents))]
         order = sorted(range(len(scores)), key=lambda i: (-scores[i], self._documents[i]['id']))
-        return [{**self._documents[i], 'score': round(scores[i], 6), 'lexical_score': round(lexical[i], 6), 'rank': rank} for rank, i in enumerate((i for i in order if scores[i] > 0), 1)][:top_k]
+        order = [i for i in order if scores[i] > 0]
+        fusion_rank = {i: rank for rank, i in enumerate(order, 1)} if algorithm == 'hybrid' else {}
+        if title_aware and algorithm == 'hybrid':
+            words = _heading_words(question)
+            asked = subjects(normalize(question))
+            # A heading can identify a policy more precisely than a passing
+            # mention. Keep fusion order within each group. An extra subject
+            # (e.g. invoice approval) must occur in the same language.
+            def names_policy(i: int) -> bool:
+                return any(len(title) >= 2 and title <= words and asked <= topics
+                           for title, topics in self._headings[i])
+
+            order.sort(key=names_policy, reverse=True)
+        return [{**self._documents[i], 'score': round(scores[i], 6), 'lexical_score': round(lexical[i], 6),
+                 'rank': rank, **({'fusion_rank': fusion_rank[i]} if fusion_rank else {})}
+                for rank, i in enumerate(order[:top_k], 1)]
 
     def verify_citation(self, source_id: str, version: str, digest: str) -> dict:
         if not isinstance(source_id, str) or not isinstance(version, str) or not isinstance(digest, str) or not re.fullmatch(r'[0-9a-fA-F]{64}', digest) or len(source_id) > 40 or len(version) > 100:

@@ -196,7 +196,7 @@ class EvidenceEngine:
                     matched = query_terms & set(tokenize(selected[0]['text'], True))
                 elif citations and 'insufficient_evidence' not in guards:
                     status, reason = 'abstained', 'unmatched_detail'
-                    related = [{k: d[k] for k in ('id', 'title', 'title_ar', 'version', 'source_sha256', 'rank')}
+                    related = [{k: d[k] for k in ('id', 'title', 'title_ar', 'version', 'source_sha256', 'rank', 'fusion_rank')}
                                for d in citations]
                 else:
                     if not citations:
@@ -242,9 +242,12 @@ class EvidenceEngine:
                     generation['error'] = 'Local generation failed or its quote could not be verified. Showing the source excerpt.'
                     guards.append('generation_fallback')
             generation_ms = (time.perf_counter() - gstart) * 1000
+        citation_fields = ('id', 'title', 'title_ar', 'text', 'score', 'rank', 'version', 'source_sha256')
+        if algorithm == 'hybrid':
+            citation_fields += ('fusion_rank',)
         return {'question': question, 'algorithm': algorithm, 'status': status, 'support_assessment': support_assessment, 'reason': reason, 'answer': answer, 'answer_kind': kind,
                 'related_sources': related,
-                'citations': [{k: d[k] for k in ['id', 'title', 'title_ar', 'text', 'score', 'rank', 'version', 'source_sha256']} for d in citations],
+                'citations': [{k: d[k] for k in citation_fields} for d in citations],
                 'trace': {'ranking_query': ranking_query, 'request_id': uuid.uuid4().hex[:12], 'latency_ms': round((time.perf_counter() - started) * 1000, 3), 'retrieval_ms': round(retrieval_ms, 3), 'generation_ms': round(generation_ms, 3), 'query_language': 'ar' if arabic else 'en', 'normalized_query': normalized if algorithm == 'hybrid' else question.lower(), 'query_terms': sorted(query_terms), 'matched_terms': sorted(matched), 'coverage_ratio': round(len(matched) / max(len(query_terms), 1), 4), 'guardrails': guards, 'corpus_fingerprint': self.index.fingerprint}, 'generation': generation}
 
     def compare(self, question: str, top_k: int = 3) -> dict:

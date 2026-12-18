@@ -354,7 +354,7 @@
       citations.forEach((citation, index) => {
         const source = el('article', 'comparison-source');
         const title = el('h5', '', `${index + 1}. ${citation.title || citation.id || 'Untitled source'}`);
-        const metadata = el('p', 'citation-id', `${citation.id || 'Unknown source'}${citation.version ? ` · version ${citation.version}` : ''}${Number.isInteger(citation.rank) ? ` · raw rank ${citation.rank}` : ''}`);
+        const metadata = el('p', 'citation-id', `${citation.id || 'Unknown source'}${citation.version ? ` · version ${citation.version}` : ''}${Number.isInteger(citation.rank) ? ` · raw rank ${citation.fusion_rank ?? citation.rank}` : ''}`);
         const score = el('p', 'comparison-score', finite(citation.score) ? `Within-method score: ${citation.score.toFixed(3)}` : 'Score not returned');
         const actions = el('div', 'comparison-source-actions');
         const open = el('button', 'citation-open', 'Read source ↗');
@@ -560,7 +560,7 @@
         const passage = el('div', 'citation-text');
         appendBidiText(passage, citation.text || 'No passage text returned.');
         const foot = el('div', 'citation-foot');
-        foot.append(el('span', 'citation-id', `${citation.id || 'Unknown source'}${citation.version ? ` · version ${citation.version}` : ''}${Number.isInteger(citation.rank) ? ` · raw rank ${citation.rank}` : ''}`));
+        foot.append(el('span', 'citation-id', `${citation.id || 'Unknown source'}${citation.version ? ` · version ${citation.version}` : ''}${Number.isInteger(citation.rank) ? ` · raw rank ${citation.fusion_rank ?? citation.rank}` : ''}`));
         const open = el('button', 'citation-open', 'Read source ↗');
         open.type = 'button';
         open.setAttribute('aria-label', citationActionName('Read source', citation));

@@ -38,7 +38,7 @@ PROBE_TOPICS = {
 
 def experiment_implementation_fingerprint() -> str:
     return hashlib.sha256(b''.join((ROOT / 'sanad' / name).read_bytes()
-                                  for name in ['retrieval.py', 'engine.py', 'details.py', 'requirements.py', 'evaluate.py', 'report_validation.py', 'validation.py', 'experiment_validation.py', 'experiment_controls.py', 'experiments.py'])).hexdigest()
+                                  for name in ['retrieval.py', 'text.py', 'engine.py', 'details.py', 'requirements.py', 'vocabulary.py', 'evaluate.py', 'report_validation.py', 'validation.py', 'experiment_validation.py', 'experiment_controls.py', 'experiments.py'])).hexdigest()
 
 
 EXPERIMENT_IMPLEMENTATION_FINGERPRINT = experiment_implementation_fingerprint()
@@ -183,7 +183,8 @@ def scoring_contract(index: EvidenceIndex, cases: list[dict]) -> dict:
             scores = channels[method]
             order = sorted(range(len(scores)), key=lambda i: (-scores[i], index.documents[i]['id']))
             selected = [i for i in order if scores[i] > 0][:3]
-            actual = index.retrieve(case['question'], algorithm, 3)
+            # Compare the scoring channels before the optional heading preference.
+            actual = index.retrieve(case['question'], algorithm, 3, title_aware=False)
             if [row['id'] for row in actual] != [index.documents[i]['id'] for i in selected] or [row['score'] for row in actual] != [round(scores[i], 6) for i in selected]:
                 mismatches.append(f'{method}/{case["id"]}')
     return {'bm25_reference': reference, 'production_channel_parity': not mismatches,

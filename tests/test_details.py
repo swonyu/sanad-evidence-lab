@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from sanad.detail_review import render
 from sanad.engine import EvidenceEngine
@@ -52,12 +53,14 @@ class DetailTests(unittest.TestCase):
 
     def test_list_request_prefers_the_policy_but_keeps_the_retrieval_trace(self):
         question = 'Which documents must a new supplier provide for onboarding?'
-        raw = self.engine.index.retrieve(question)
+        raw = self.engine.index.retrieve(question, title_aware=False)
         self.assertEqual([d['id'] for d in raw[:2]], ['FIN-02', 'BUY-01'])
+        self.assertEqual(raw[1]['rank'], 2)
         result = self.engine.query(question)
         leader = result['citations'][0]
         self.assertEqual(leader['id'], 'BUY-01')
-        self.assertEqual(leader['rank'], 2)
+        self.assertEqual(leader['fusion_rank'], 2)
+        self.assertEqual(leader['rank'], 1)
         self.assertEqual(leader['score'], raw[1]['score'])
         self.assertEqual(set(result['trace']['matched_terms']),
                          set(tokenize(question, True)) & set(tokenize(leader['text'], True)))
@@ -65,7 +68,63 @@ class DetailTests(unittest.TestCase):
         for condition in ('Is supplier onboarding required before invoice approval?',
                           'هل يشترط تسجيل المورد لاعتماد الفاتورة؟'):
             with self.subTest(question=condition):
-                self.assertEqual(self.engine.query(condition)['citations'][0]['id'], 'FIN-02')
+                for k in (1, 3, 5):
+                    self.assertEqual(self.engine.query(condition, top_k=k)['citations'][0]['id'], 'FIN-02')
+
+    def test_title_preference_precedes_a_real_one_candidate_cut(self):
+        index = self.engine.index
+        for question, policy in (
+            ('وش شرووط الوُصُول عَنْ بُعد؟', 'SEC-02'),
+            ('Which documents must a neew SUPPLIER provide for ONBOARDING?', 'BUY-01'),
+            ('Which documents must a new supplier provide for onboarding?', 'BUY-01'),
+        ):
+            with self.subTest(question=question):
+                control = index.retrieve(question, top_k=5, title_aware=False)
+                self.assertEqual(control[1]['id'], policy)
+                one = index.retrieve(question, top_k=1)
+                self.assertEqual(one, index.retrieve(question, top_k=5)[:1])
+                self.assertEqual(len(one), 1)
+                self.assertEqual(one[0], dict(control[1], rank=1))
+                with patch.object(index, 'retrieve', wraps=index.retrieve) as search:
+                    result = self.engine.query(question, top_k=1)
+                    search.assert_called_once_with(question, 'hybrid', 1)
+                self.assertEqual(result['citations'][0]['id'], policy)
+                self.assertEqual(result['trace']['ranking_query'], question)
+                self.assertIn('topic_title_match', result['trace']['guardrails'])
+                self.assertEqual(index.retrieve(question, 'bm25', 1),
+                                 index.retrieve(question, 'bm25', 1, title_aware=False))
+
+    def test_title_cannot_supply_missing_terms_or_facts(self):
+        for question in ('What is the fee for supplier onboarding?', 'كم رسوم تجديد الوصول عن بعد؟'):
+            with self.subTest(question=question):
+                result = self.engine.query(question, top_k=1)
+                self.assertEqual(result['status'], 'abstained')
+                self.assertEqual(result['citations'], [])
+                self.assertEqual(len(result['related_sources']), 1)
+                self.assertIn('missing_charge', result['trace']['guardrails'])
+        self.assertEqual(self.engine.index.retrieve('عن بعد', top_k=1), [])
+        with self.assertRaises(ValueError):
+            self.engine.index.retrieve('travel', title_aware='false')
+
+    def test_renamed_sources_and_a_different_title(self):
+        # The checklist should lead even when another rule mentions it more often.
+        docs = []
+        for identifier, title, text in (
+            ('CUSTOM-A', 'Office policy', 'Travel filing must follow travel filing. New travel filing checklist.'),
+            ('CUSTOM-Z', 'Travel filing', 'Attach the signed report to the travel filing.'),
+        ):
+            doc = dict(self.engine.index.documents[0], id=identifier, title=title, text_en=text)
+            doc.pop('source_sha256')
+            doc['text'] = f"{title}\n{text}\n\n{doc['title_ar']}\n{doc['text_ar']}"
+            docs.append(doc)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'filing.json'
+            path.write_text(json.dumps({'name': 'Test', 'synthetic': True, 'documents': docs}))
+            index = EvidenceIndex(path)
+            query = 'What must I attach for new travel filing?'
+            self.assertEqual(index.retrieve(query, top_k=1, title_aware=False)[0]['id'], 'CUSTOM-A')
+            self.assertEqual(index.retrieve(query, top_k=1)[0]['id'], 'CUSTOM-Z')
+            self.assertEqual(EvidenceEngine(index).query(query, top_k=1)['answer'], docs[1]['text_en'])
 
     def test_weak_overlap_needs_a_second_word(self):
         # Raw ranking and literal coverage remain auditable after inflection matching.

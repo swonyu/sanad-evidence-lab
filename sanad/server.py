@@ -51,7 +51,7 @@ def read_deadline(connection, seconds):
 
 ALGORITHMS = [
     {'id': 'bm25', 'label': 'BM25 baseline', 'description': 'Standard token-based lexical retrieval.'},
-    {'id': 'hybrid', 'label': 'Arabic-aware hybrid', 'description': 'Arabic normalization and explicit dialect rewrites + BM25 / character TF-IDF, fused with reciprocal rank fusion. No semantic embeddings.'},
+    {'id': 'hybrid', 'label': 'Arabic-aware hybrid', 'description': 'Arabic normalization and dialect rewrites, BM25 and character TF-IDF rank fusion, then a preference for complete policy titles. No semantic embeddings.'},
 ]
 
 

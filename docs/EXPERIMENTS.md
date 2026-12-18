@@ -6,7 +6,7 @@ Run `sh scripts/verify.sh` from the project directory to regenerate the [evaluat
 
 For the 36 questions with an expected source in [the main set](../data/evaluation.json), a pass requires the expected document in the top three after the engine decides whether to return evidence. For the 12 remaining questions, the engine must abstain or block the request. Plain BM25 passes 45 of the 48 cases and hybrid search passes 48. Hybrid search finds two more sources for Arabic questions about a missing device and declines the question about the number of branches in Jeddah.
 
-The experiment also runs four ranking methods before applying the engine rules. Raw BM25 places the expected document first for 34 of 36 questions. Arabic-aware BM25, character trigrams and the hybrid method each place it first for all 36. This set therefore shows no additional benefit from combining the two rankings.
+The experiment also runs four ranking methods before title preference or detail checks. The fusion control uses `title_aware=False`, as does the fixed candidate condition in the selector review. Raw BM25 places the expected document first for 34 of 36 questions. Arabic-aware BM25, character trigrams and the hybrid method each place it first for all 36. This set therefore shows no additional benefit from combining the two rankings.
 
 ## Detecting missing information
 
@@ -46,7 +46,47 @@ The first run of [set C](../data/detail_regression.tsv) used `59501cc`. Arabic q
 
 One example was **مين له صلاحية اعتماد تعليق حذف محادثات الدعم بسبب تحقيق؟** The policy says an approved hold can delay deletion. It never says who approves the hold. Hybrid search now withholds the passage. The [paired tests](../tests/test_requirements.py) change the facts in a temporary copy. Adding an approver for a different task leaves the question unanswered. Naming the approver for the hold gives the search evidence to return.
 
-Run `python3 -m sanad.detail_review` for the [current results by language and question](DETAIL_CHECKS.md). To reproduce the earlier comparison, put only [the review script](../sanad/detail_review.py), [sets A and B](../data/detail_checks.tsv) and [set C](../data/detail_regression.tsv) at the same paths in a separate copy of `59501cc`. Run the same command there. Neither method calls a model.
+## One candidate per search
+
+[Set D](../data/detail_depth.tsv) adds 32 development questions, split equally by language and by whether a source should be returned. Across sets A through D, the unmodified fusion ranking places the expected policy first for 105 of 112 source questions. Checking the full title before the cutoff raises this to 110. Six questions use a successful retry. Two need a different leading policy. The other four retrieve the right policy initially but need extra words to clear the evidence checks. With one candidate per search, all 112 missing details result in abstention. These questions helped shape the method.
+
+Run `python3 -m sanad.detail_review` for the [current results by language and question](DETAIL_CHECKS.md). The original ranking comparison uses the question as written. The final selection counts include the evidence checks and a possible retry. No model is used. Earlier versions predate the title preference and require their own review script.
+
+## Questions with background information
+
+[Set E](../data/detail_context.tsv) pairs a source question and a missing detail in each language for every policy. The first run with one candidate per search scored **42/64**. It selected the expected policy alone for 21 of 32 source questions and correctly withheld evidence for 21 of 32 missing details. The questions and their labels were withheld during the preceding ranking change.
+
+Those 22 errors guided changes to how the search handles background, timing and requested facts. The current [regression tests](../tests/test_requirements.py) require the single expected policy and its original paragraph, or an abstention with no citations. The 64 cases now pass at cutoffs of one, three and five. This measures a fix on known questions.
+
+Two extra questions exposed false matches on prices. One asked about an annual limit on paid course fees. The other asked about the cost of a warehouse visitor badge. The revised checks withhold both. Neither question counts toward set E.
+
+## Exact citations at different cutoffs
+
+[Set F](../data/detail_followup.tsv) was first scored after the set E changes. A pass on a question with an expected source requires that source alone. A correct policy alongside an unrelated citation fails this check even when it would count as a source hit in the main evaluation.
+
+| First run on set F | Expected policy alone | Correct abstention | Total |
+| :--- | ---: | ---: | ---: |
+| One candidate | 24/32 | 23/32 | 47/64 |
+| Three candidates | 22/32 | 23/32 | 45/64 |
+| Five candidates | 22/32 | 23/32 | 45/64 |
+
+The two additional failures involved active sign-ins after losing a device and signing for equipment. The search now checks for session and equipment evidence in every candidate. A broad request like **access** can still return both the remote access and vendor access policies. Set F now passes at all three cutoffs. These questions helped shape the changes and are part of the regression suite.
+
+## One question per policy in each language
+
+[Set G](../data/detail_transfer.tsv) was written separately and scored after the changes for set F. Each language has eight questions with a source and eight asking about missing details. Each of the 16 policies has one question in Arabic and one in English.
+
+| First run on set G | Expected policy alone | Correct abstention | Total |
+| :--- | ---: | ---: | ---: |
+| One candidate | 14/16 | 10/16 | 24/32 |
+| Three candidates | 13/16 | 10/16 | 23/32 |
+| Five candidates | 13/16 | 10/16 | 23/32 |
+
+With one candidate, the search missed the compensation approval and domestic hotel questions. It returned evidence for six missing details, including a shipment inspection time and accepted file formats for receipts. With three or five candidates, a question about opening the document store on a personal laptop also returned the new hire policy. That extra citation counted as a failure.
+
+The [regression tests](../tests/test_requirements.py) now pass all 32 cases at each cutoff. They also change the underlying policy. Giving a date for laptop collection should leave a question about the collection point unanswered. Adding a pickup office to the displayed paragraph should allow the citation. These tests cover known wording and policy edits.
+
+The main evaluation, challenge and sets A through G contain 464 rows and 463 distinct questions. The first-run scores above record earlier versions. Running the current code reproduces the [current tables](DETAIL_CHECKS.md). The small synthetic samples and repeated policy topics limit what can be inferred about other handbooks.
 
 ## Separating the languages
 

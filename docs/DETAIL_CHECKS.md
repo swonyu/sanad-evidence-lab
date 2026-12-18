@@ -1,10 +1,37 @@
 # Additional development questions
 
-Each set uses the same 16 fictional policies. Every policy has one question with an expected source and one missing detail in each language. All three sets informed development. One question in set B also appears in the main evaluation. Read the sets separately.
+All seven sets informed development. Sets A, B, C, E and F have 64 questions each. Sets D and G each have eight source questions and eight missing details per language. Set G asks one question per policy in each language. One question in set B also appears in the main evaluation. Read the sets separately.
+
+Run `python3 -m sanad.detail_review` to reproduce these tables from [sets A and B](../data/detail_checks.tsv), [set C](../data/detail_regression.tsv), [set D](../data/detail_depth.tsv), [set E](../data/detail_context.tsv), [set F](../data/detail_followup.tsv) and [set G](../data/detail_transfer.tsv). Sets C, E, F and G include label reasons. No model is used.
+
+Set E first scored 42/64 with one candidate per search. The engine selected the expected source in 21/32 cases and correctly withheld evidence in 21/32. Set F first scored 47/64 at the same cutoff, with 24/32 exact selections and 23/32 correct abstentions. At cutoffs of three and five it scored 45/64 because two answers included a second, unrelated citation.
+
+Set G first scored 24/32 with one candidate. It returned the expected source alone in 14/16 cases and correctly withheld evidence in 10/16. With three or five candidates, an extra citation reduced the score to 23/32. Those errors guided further changes. The tables below show current results on the same questions.
+
+## Hybrid search with one candidate
+
+The first two counts use the original question before filtering. They compare the original fusion order with the order after checking policy titles. The last two counts include the detail checks and any retry, still limited to one candidate per search.
+
+| Set | Language | Fusion first | With titles first | Expected source selected | False matches |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| A | en | 15/16 | 16/16 | 16/16 | 0/16 |
+| A | ar | 15/16 | 16/16 | 16/16 | 0/16 |
+| B | en | 16/16 | 16/16 | 16/16 | 0/16 |
+| B | ar | 14/16 | 15/16 | 16/16 | 0/16 |
+| C | en | 15/16 | 15/16 | 16/16 | 0/16 |
+| C | ar | 16/16 | 16/16 | 16/16 | 0/16 |
+| D | en | 7/8 | 8/8 | 8/8 | 0/8 |
+| D | ar | 7/8 | 8/8 | 8/8 | 0/8 |
+| E | en | 15/16 | 15/16 | 16/16 | 0/16 |
+| E | ar | 16/16 | 16/16 | 16/16 | 0/16 |
+| F | en | 15/16 | 15/16 | 16/16 | 0/16 |
+| F | ar | 13/16 | 13/16 | 16/16 | 0/16 |
+| G | en | 8/8 | 8/8 | 8/8 | 0/8 |
+| G | ar | 7/8 | 7/8 | 8/8 | 0/8 |
+
+## Search with up to three candidates
 
 A source hit means the expected policy appears among the first three selected passages. It can still omit a requested fact. A false match means the search selected a passage where the question required abstention. Inspection links do not count as selections.
-
-Run `python3 -m sanad.detail_review` to reproduce these tables from [sets A and B](../data/detail_checks.tsv) and [set C](../data/detail_regression.tsv). Set C includes a reason for each label. No model is used.
 
 | Set | Method | Language | Expected first | Source hits | False matches |
 | :--- | :--- | :--- | ---: | ---: | ---: |
@@ -20,6 +47,22 @@ Run `python3 -m sanad.detail_review` to reproduce these tables from [sets A and 
 | C | bm25 | ar | 8/16 | 8/16 | 12/16 |
 | C | hybrid | en | 16/16 | 16/16 | 0/16 |
 | C | hybrid | ar | 16/16 | 16/16 | 0/16 |
+| D | bm25 | en | 7/8 | 8/8 | 8/8 |
+| D | bm25 | ar | 6/8 | 6/8 | 6/8 |
+| D | hybrid | en | 8/8 | 8/8 | 0/8 |
+| D | hybrid | ar | 8/8 | 8/8 | 0/8 |
+| E | bm25 | en | 12/16 | 13/16 | 15/16 |
+| E | bm25 | ar | 6/16 | 6/16 | 10/16 |
+| E | hybrid | en | 16/16 | 16/16 | 0/16 |
+| E | hybrid | ar | 16/16 | 16/16 | 0/16 |
+| F | bm25 | en | 13/16 | 13/16 | 11/16 |
+| F | bm25 | ar | 6/16 | 6/16 | 8/16 |
+| F | hybrid | en | 16/16 | 16/16 | 0/16 |
+| F | hybrid | ar | 16/16 | 16/16 | 0/16 |
+| G | bm25 | en | 8/8 | 8/8 | 7/8 |
+| G | bm25 | ar | 3/8 | 3/8 | 6/8 |
+| G | hybrid | en | 8/8 | 8/8 | 0/8 |
+| G | hybrid | ar | 8/8 | 8/8 | 0/8 |
 
 ## Individual selections
 
@@ -219,3 +262,195 @@ Each cell lists selected IDs in display order. A dash means no source. Bold entr
 | C | قيمة الشراء ٢٠٠٠ ريال بالضبط، كم عرض سعر مكتوب أحتاج؟ | BUY-02 | **-** | BUY-02 |
 | C | Do I use the total before or after VAT to check whether a purchase reaches SAR 2,000? | - | - | - |
 | C | عشان أعرف إذا وصلت لحد الشراء البالغ ٢٠٠٠ ريال، أحسب المبلغ قبل الضريبة ولا بعدها؟ | - | - | - |
+| D | When does remote access expire if I don't renew? | SEC-02 | SEC-02, DATA-02, OPS-01 | SEC-02 |
+| D | How many days before remote access expires do I have to renew? | - | **SEC-02, DATA-02, HR-01** | - |
+| D | وش شروط الوصول عن بعد؟ | SEC-02 | SEC-02, DATA-02 | SEC-02 |
+| D | هل أقدر أجدد الوصول عن بعد من تطبيق الجوال؟ | - | - | - |
+| D | What shoes must visitors wear in the loading area? | OPS-03 | OPS-03, FIN-02, SEC-03 | OPS-03 |
+| D | Who issues safety shoes to warehouse visitors? | - | **OPS-03** | - |
+| D | هل مسموح لزوار المستودع دخول غرفة التحكم؟ | OPS-03 | OPS-03 | OPS-03 |
+| D | هل يسمح لزوار المستودع باستخدام المصعد؟ | - | - | - |
+| D | What can I claim for a hotel night on a domestic business trip? | FIN-03 | FIN-03, OPS-02, FIN-01 | FIN-03 |
+| D | How much can I claim for airport parking on domestic business travel? | - | **FIN-03, OPS-02, FIN-01** | - |
+| D | كم الحد الأعلى لتعويض الفندق في السفر المحلي؟ | FIN-03 | FIN-03 | FIN-03 |
+| D | كم بدل التنقل في السفر المحلي؟ | - | **FIN-03** | - |
+| D | When should we delete support transcripts? | DATA-01 | DATA-01 | DATA-01 |
+| D | Which encryption algorithm protects support transcripts? | - | **DATA-01** | - |
+| D | متى يجب حذف نصوص محادثات الدعم؟ | DATA-01 | DATA-01, OPS-03, FIN-02 | DATA-01 |
+| D | من يعتمد تعليق حذف محادثات الدعم؟ | - | **DATA-01** | - |
+| D | What must I provide for supplier onboarding? | BUY-01 | FIN-02, BUY-01, OPS-02 | BUY-01 |
+| D | Where do I upload the signed confidentiality agreement? | - | **BUY-01** | - |
+| D | هل شراء بقيمة ٢٠٠٠ ريال يحتاج عرضي أسعار؟ | BUY-02 | BUY-02 | BUY-02 |
+| D | هل يغطي حد الشراء ٢٠٠٠ ريال ضريبة القيمة المضافة؟ | - | **BUY-02, FIN-02** | - |
+| D | Who do I agree my learning plan with? | HR-02 | HR-02 | HR-02 |
+| D | How much can I spend on paid courses each year? | - | **HR-02** | - |
+| D | كم ساعة تعلم مسموحة كل شهر؟ | HR-02 | **-** | HR-02 |
+| D | هل الدورات المدفوعة تشمل تكاليف السفر؟ | - | **HR-02, FIN-03** | - |
+| D | Who approves financial compensation for a customer complaint? | OPS-02 | OPS-02, OPS-01, DATA-02 | OPS-02 |
+| D | How long does the operations manager have to approve compensation? | - | **OPS-02, OPS-01, HR-01** | - |
+| D | متى لازم نرسل تحديث عن الشكوى؟ | OPS-02 | **-** | OPS-02 |
+| D | وش رقم هاتف استقبال شكاوى العملاء؟ | - | **OPS-02, DATA-02** | - |
+| D | How much notice do I need to give for planned leave? | HR-01 | HR-01, HR-02, FIN-03 | HR-01 |
+| D | How much notice do I have to give before adoption leave? | - | **HR-01, OPS-01, FIN-02** | - |
+| D | من يجهز الحساب للموظف الجديد؟ | HR-03 | HR-03, SEC-03, FIN-02 | HR-03 |
+| D | ما اسم برنامج الحماية على لابتوب الموظف الجديد؟ | - | **HR-03, FIN-02** | - |
+| E | I left my work tablet on a delivery run and only just noticed it's missing. How long do I have from discovery to report the loss? | SEC-01 | **-** | SEC-01 |
+| E | I've reported a stolen company laptop to the IT service desk. How soon can I expect a replacement? | - | **SEC-01, SEC-03, HR-03** | - |
+| E | توني انتبهت إن جهاز الشركة ضاع مني وأنا في المستودع، لمين أبلغ عن فقدانه؟ | SEC-01 | **-** | SEC-01 |
+| E | لقيت جهاز العمل بعد ما رفعت بلاغ فقدان، وش إجراءات إلغاء البلاغ؟ | - | - | - |
+| E | My manager approved remote access and I have multi-factor authentication set up. Can I open the internal document store on my personal laptop? | SEC-02 | SEC-02, DATA-02, DATA-01 | SEC-02 |
+| E | I'll be working remotely for two months. How many days before my access expires should I submit the renewal request? | - | **SEC-02, DATA-02, HR-01** | - |
+| E | أعمل من المنزل على جهاز تديره الشركة. متى تنتهي صلاحية الوصول عن بعد إذا لم أطلب تجديدها؟ | SEC-02 | SEC-02, DATA-02, OPS-01 | SEC-02 |
+| E | وافق مديري على وصولي عن بعد، وش اسم تطبيق المصادقة اللي أعتمده على الجوال؟ | - | - | - |
+| E | My account was suspended while I was away. Which team has the authority to reactivate it? | SEC-03 | **-** | SEC-03 |
+| E | I opened an account recovery ticket with the service desk. Which documents will they accept as proof of identity? | - | **SEC-03, SEC-01, HR-03** | - |
+| E | نسيت كلمة المرور وقدمت طلب استعادة الحساب، وش لازم يتأكدون منه قبل ما يغيرونها لي؟ | SEC-03 | SEC-03, SEC-01, HR-03 | SEC-03 |
+| E | كم محاولة دخول خاطئة تؤدي إلى إيقاف حساب الموظف؟ | - | - | - |
+| E | A carton arrived crushed and the customer wants an answer at the door. Can I promise compensation while the delivery incident is still awaiting review? | OPS-01 | OPS-01, OPS-02, BUY-02 | OPS-01 |
+| E | The driver reported a failed delivery to the operations lead this morning. How many more attempts must we make before returning the shipment? | - | **OPS-01, FIN-02, HR-01** | - |
+| E | وصلت للعنوان وما قدرت أسلّم الشحنة، كم عندي وقت أبلغ مسؤول العمليات بتعثر التسليم؟ | OPS-01 | OPS-01, HR-02, OPS-02 | OPS-01 |
+| E | أرفقت مرجع الشحنة وصورة التلف في البلاغ. كم تستغرق مراجعة حادث التسليم عادةً؟ | - | **OPS-01, SEC-01, BUY-02** | - |
+| E | A customer complained about how a driver spoke to them. How quickly do we need to confirm we've received the complaint? | OPS-02 | **-** | OPS-02 |
+| E | We've acknowledged the customer complaint and assigned a case owner. What's the deadline for a final resolution? | - | **OPS-02, DATA-02** | - |
+| E | أنا المسؤول عن متابعة شكوى العميل وبنقدم له تعويض مالي، موافقة مين نحتاج قبل الصرف؟ | OPS-02 | **-** | OPS-02 |
+| E | اعتمد مدير العمليات تعويضاً مالياً عن شكوى عميل. خلال كم يوم يصل المبلغ إلى حساب العميل؟ | - | **OPS-02, OPS-01, OPS-03** | - |
+| E | Our supplier's representative has signed in and is wearing a badge. Can I take them into the warehouse control room if I stay with them? | OPS-03 | OPS-03, BUY-01, FIN-02 | OPS-03 |
+| E | I'm escorting three visitors around the warehouse tomorrow. Is there a limit on how many visitors one employee can escort at once? | - | **OPS-03, FIN-02** | - |
+| E | عندنا زائر للمستودع وبيمر على منطقة التحميل، وش نوع الحذاء اللي لازم يلبسه هناك؟ | OPS-03 | **-** | OPS-03 |
+| E | متى يبدأ استقبال زوار المستودع يوم الخميس؟ | - | **OPS-03, OPS-02** | - |
+| E | I paid for supplies out of pocket and lost the receipt. What kind of approval do I need to claim the expense without it? | FIN-01 | FIN-01, HR-02, SEC-01 | FIN-01 |
+| E | My approved expense claim went into the payment batch on the 15th. How many business days should I allow for the money to reach my bank? | - | **FIN-01, BUY-01, DATA-01** | - |
+| E | جمعت إيصالات مصاريف العمل لشهر مارس، وش آخر يوم أقدر أرفع فيه مطالبة هالمصاريف؟ | FIN-01 | **-** | FIN-01 |
+| E | أرفع مطالبات المصروفات من الجوال، وش أقصى حجم مسموح لصورة الإيصال؟ | - | - | - |
+| E | The supplier invoiced us for SAR 1,850 but the purchase order says SAR 1,800. What happens to payment while the amounts differ? | FIN-02 | FIN-02, BUY-02, BUY-01 | FIN-02 |
+| E | Our supplier's invoice now matches the purchase order and delivery receipt. How many days after invoice approval is payment due? | - | **FIN-02, BUY-01, FIN-01** | - |
+| E | عندي فاتورة مورد وأمر الشراء، وش المستند الثالث اللي أحتاجه عشان أكمل المطابقة الثلاثية؟ | FIN-02 | **-** | FIN-02 |
+| E | اكتشفنا اختلافاً في المبلغ بين الفاتورة وأمر الشراء. من المسؤول عن التواصل مع المورد لتصحيح الفاتورة؟ | - | **FIN-02, DATA-02, BUY-02** | - |
+| E | The hotel quoted SAR 620 a night for my domestic work trip. What's the most I can claim per night for the room? | FIN-03 | FIN-03, BUY-02, OPS-03 | FIN-03 |
+| E | I'm booking a domestic business trip for next week. What's the daily meal allowance while I'm away? | - | **FIN-03, OPS-02, FIN-01** | - |
+| E | مديري وافق على رحلة العمل داخل المملكة، وباقي أبي أرقي الحجز. وش نوع الموافقة اللي أحتاجها للترقية قبل ما أدفع؟ | FIN-03 | **-** | FIN-03 |
+| E | سأسافر بسيارتي في مهمة عمل داخلية بعد موافقة المدير. كم ريالاً يُعوض الموظف عن كل كيلومتر؟ | - | **FIN-03, HR-03, HR-02** | - |
+| E | A team member has asked for a planned week off next month. What do I need to confirm as their manager before approving it? | HR-01 | HR-02, HR-01, FIN-03 | HR-01 |
+| E | I've already been approved for leave next month and need to move it. How much notice is required to change the approved dates? | - | - | - |
+| E | ناوي آخذ إجازة مخطط لها بعد شهر، قبل بدايتها بكم يوم عمل على الأقل لازم أقدم الطلب؟ | HR-01 | **-** | HR-01 |
+| E | قدمت طلب الإجازة قبل موعدها بأسبوعين، كم يوم عمل عند المدير عشان يرد على الطلب؟ | - | **HR-01, OPS-02, HR-03** | - |
+| E | My manager and I agreed on a learning plan that includes a paid workshop. What extra approval do I need for the course fee? | HR-02 | HR-02, FIN-03, OPS-02 | HR-02 |
+| E | I used four of my six learning hours this month. Can I carry the remaining two into next month? | - | **HR-02, BUY-02, OPS-02** | - |
+| E | خلصت دورة وسجلت موضوعها في سجل التعلم، وش باقي أكتب عن اللي استفدته منها؟ | HR-02 | **-** | HR-02 |
+| E | بعد الاتفاق على خطة التعلم مع المدير، ما الحد السنوي لميزانية الدورات المدفوعة لكل موظف؟ | - | **HR-02, HR-01, OPS-03** | - |
+| E | We're getting ready for a new hire to start in our warehouse. How far ahead of their first day does People Operations open the equipment request? | HR-03 | HR-03, HR-01, OPS-03 | HR-03 |
+| E | I'm starting work remotely next month. Who covers the cost of shipping my new joiner laptop to my home? | - | **HR-03, HR-02, FIN-01** | - |
+| E | بأباشر الأسبوع الجاي وفريق التقنية يجهز لي اللابتوب، متى أوقع على إيصال استلام المعدات؟ | HR-03 | HR-03, OPS-02, FIN-01 | HR-03 |
+| E | فتحت شؤون الموظفين طلب معدات الموظف الجديد، من أي مكتب يستلم الحاسوب في أول يوم؟ | - | **HR-03, HR-01, OPS-02** | - |
+| E | Our monthly support report contains only anonymous, aggregated service metrics. How long can we keep those figures? | DATA-01 | DATA-01, SEC-01, SEC-03 | DATA-01 |
+| E | An investigation is still open as the deletion date for a support transcript approaches. Who is authorized to approve a hold? | - | **DATA-01, HR-01, DATA-02** | - |
+| E | عندنا محادثات دعم ما عليها أي تعليق للحذف بسبب تحقيق، بعد كم يوم لازم نحذفها؟ | DATA-01 | DATA-01, OPS-02 | DATA-01 |
+| E | صدر قرار معتمد بتعليق حذف محادثات الدعم بسبب تحقيق. كم مرة يجب مراجعة قرار التعليق خلال السنة؟ | - | **DATA-01, OPS-01, BUY-02** | - |
+| E | I've listed the vendor's purpose, the request owner and the minimum data fields. What date do I still need to put on the access request? | DATA-02 | DATA-02, SEC-02, OPS-02 | DATA-02 |
+| E | Our vendor needs read access to shipment data for six months. What's the maximum access period we can request for a vendor? | - | **DATA-02, SEC-02, OPS-01** | - |
+| E | اكتملت إجراءات تسجيل المورد ونحتاج نعطيه صلاحية الوصول لبيانات العملاء، أي جهة لازم توافق قبل ما نفتح له الصلاحية؟ | DATA-02 | **-** | DATA-02 |
+| E | أرسلنا طلب وصول المورد للبيانات إلى فريق الأمن وحددنا الحقول المطلوبة، كم يوم عمل تستغرق الموافقة؟ | - | **DATA-02, HR-01, HR-03** | - |
+| E | Procurement has checked that our new supplier's paperwork is complete. Which team independently verifies the payment details during onboarding? | BUY-01 | BUY-01, FIN-02, HR-03 | BUY-01 |
+| E | We're registering a supplier and have its business registration copy. How recent does that copy have to be? | - | **BUY-01, FIN-02, OPS-02** | - |
+| E | المورد الجديد أرسل السجل التجاري ووسيلة اتصال الشركة ووصف الخدمة، وش الاتفاقية اللي باقي يوقعها عشان نكمل ملف التسجيل؟ | BUY-01 | BUY-01, FIN-02, HR-03 | BUY-01 |
+| E | عند تسجيل مورد جديد، هل يُقبل التوقيع الإلكتروني على اتفاقية السرية؟ | - | - | - |
+| E | One order for warehouse shelving comes to exactly SAR 2,000. How many written quotes should I send to Procurement for review? | BUY-02 | BUY-02, OPS-03, FIN-03 | BUY-02 |
+| E | I'm sending Procurement two written quotes for a SAR 3,200 purchase. How old can a quote be on the day I submit it? | - | **BUY-02, FIN-01, FIN-03** | - |
+| E | بنشتري طابعة للمستودع بـ١٩٥٠ ريال في طلب واحد، مين لازم يوافق على الشراء؟ | BUY-02 | **-** | BUY-02 |
+| E | سعر الطلب ١٩٠٠ ريال قبل الضريبة و٢١٨٥ ريال بعدها. هل نحسب حد مراجعة المشتريات على السعر شامل الضريبة؟ | - | - | - |
+| F | توني انتبهت إن جوال الشركة انسرق، مين أبلغ وكم معي وقت؟ | SEC-01 | **-** | SEC-01 |
+| F | إذا لقيت جهاز العمل بعد ما بلّغت عن فقدانه، كيف أقفل البلاغ؟ | - | - | - |
+| F | What happens to my active sign-ins when I report a missing work laptop? | SEC-01 | SEC-01, OPS-03, FIN-01 | SEC-01 |
+| F | Does the company charge me for a replacement if my work phone is stolen? | - | - | - |
+| F | أقدر أفتح مستودع وثائق الشركة الداخلي من لابتوبي الشخصي؟ | SEC-02 | SEC-02, BUY-01 | SEC-02 |
+| F | وين ألقى نموذج تجديد صلاحية الدخول عن بعد؟ | - | - | - |
+| F | I have approval to work remotely and a managed company laptop. What kind of authentication do I need for remote access? | SEC-02 | SEC-02, HR-03, DATA-02 | SEC-02 |
+| F | Which VPN client should I install for remote access on my company laptop? | - | **SEC-02, DATA-02, HR-03** | - |
+| F | حسابي موقوف، يقدر مديري يرجعه ولا لازم أحد من التقنية؟ | SEC-03 | **-** | SEC-03 |
+| F | كم محاولة دخول خاطئة مسموحة قبل ما يتوقف حسابي؟ | - | - | - |
+| F | Can I give the support chatbot the verification code I just received to get my account back? | SEC-03 | SEC-03, DATA-01, HR-03 | SEC-03 |
+| F | Which forms of ID will the service desk accept for a password reset? | - | **SEC-03, SEC-01, BUY-01** | - |
+| F | ما قدرت أسلّم الشحنة للعميل، لمين أرفع البلاغ وخلال كم دقيقة؟ | OPS-01 | **-** | OPS-01 |
+| F | بعد تعثر التسليم كم مرة نحاول نوصل الشحنة قبل ما نرجعها للمرسل؟ | - | **OPS-01** | - |
+| F | A box arrived crushed. Can I promise the customer a payout while the delivery incident is still under review? | OPS-01 | OPS-01, OPS-02, BUY-02 | OPS-01 |
+| F | Where should the driver take a damaged parcel after filing the incident report? | - | **OPS-01, SEC-01, HR-02** | - |
+| F | استلمنا شكوى من عميل وأكدنا له الاستلام، متى لازم نحدّثه عن وضع الشكوى؟ | OPS-02 | **-** | OPS-02 |
+| F | كم يوم عند العميل عشان يعترض على نتيجة الشكوى؟ | - | **OPS-02, OPS-01** | - |
+| F | Who needs to sign off on a cash payment to settle a customer complaint? | OPS-02 | OPS-02, BUY-01, OPS-03 | OPS-02 |
+| F | How long do we have to resolve a customer complaint in full? | - | **OPS-02, DATA-02** | - |
+| F | ضيفنا خلص التسجيل في المستودع ولبس بطاقة الزائر، عادي يكمل الجولة لحاله؟ | OPS-03 | OPS-03, FIN-02 | OPS-03 |
+| F | وش أوقات استقبال الزوار في المستودع يوم الخميس؟ | - | **OPS-03, OPS-02** | - |
+| F | I'm taking a visitor to the warehouse loading area. What footwear do they need? | OPS-03 | OPS-03, HR-02, FIN-03 | OPS-03 |
+| F | How old does a visitor have to be to tour the warehouse? | - | **OPS-03** | - |
+| F | ضاعت فاتورة مصروف دفعته للشغل، وش الموافقة اللي أحتاجها عشان أرفع المطالبة بدون إيصال؟ | FIN-01 | **-** | FIN-01 |
+| F | إذا وافق آخر يوم لرفع المصروفات عطلة رسمية هل تمتد المهلة لأول يوم عمل بعدها؟ | - | - | - |
+| F | I paid for office supplies in April. What's the last day to submit that expense claim? | FIN-01 | **-** | FIN-01 |
+| F | Which currency conversion rate should I use on an expense claim for a receipt in euros? | - | - | - |
+| F | المبلغ في فاتورة المورد أعلى من اللي في أمر الشراء، وش يصير للسداد؟ | FIN-02 | FIN-02, BUY-02, DATA-02 | FIN-02 |
+| F | بعد اعتماد فاتورة المورد بكم يوم يستلم المورد مستحقاته؟ | - | **FIN-02, OPS-02, DATA-02** | - |
+| F | I have a supplier invoice and its purchase order. What's the third document I need for the match? | FIN-02 | FIN-02, BUY-01, BUY-02 | FIN-02 |
+| F | What email address should vendors use to submit invoices? | - | - | - |
+| F | عندي مهمة عمل من الرياض لجدة، آخذ موافقة مين قبل ما أحجز؟ | FIN-03 | **-** | FIN-03 |
+| F | كم بدل الوجبات في اليوم للموظف المنتدب داخل المملكة؟ | - | - | - |
+| F | I'm comparing hotels for a domestic work trip. What's the most I can claim for one night? | FIN-03 | **-** | FIN-03 |
+| F | For a domestic work trip, how much can I claim per kilometre if I drive my own car? | - | - | - |
+| F | وش يتأكد منه المدير قبل يوافق على إجازتي المخطط لها؟ | HR-01 | **-** | HR-01 |
+| F | كيف أعدّل تاريخ بداية إجازة سبق واعتمدها مديري؟ | - | - | - |
+| F | How much notice do I need to give for a planned vacation, in working days? | HR-01 | HR-01, HR-02, FIN-03 | HR-01 |
+| F | How many unused vacation days can I carry into next year? | - | - | - |
+| F | اتفقت مع مديري على خطة التعلم، كم ساعة أقدر أخصص لها كل شهر؟ | HR-02 | **-** | HR-02 |
+| F | هل أقدر أرحّل ساعات التعلم اللي ما استخدمتها للشهر الجاي؟ | - | **HR-02, OPS-02** | - |
+| F | I finished a workshop and I'm filling in my learning log. What do I need to record? | HR-02 | HR-02, FIN-03 | HR-02 |
+| F | What's the annual training budget per employee for paid courses? | - | **HR-02, HR-01** | - |
+| F | متى يوقّع الموظف الجديد على استلام العهدة؟ | HR-03 | HR-03, OPS-02, FIN-02 | HR-03 |
+| F | لو الموظف الجديد بيباشر من مدينة ثانية مين يتكفل بتوصيل اللابتوب له؟ | - | - | - |
+| F | We've got a new hire starting soon. Who opens the equipment request and how far ahead of their start date? | HR-03 | HR-03, HR-01, DATA-02 | HR-03 |
+| F | Can a new hire choose between a Mac and a Windows laptop? | - | **HR-03, FIN-02** | - |
+| F | متى نحذف محادثات الدعم إذا ما فيه قرار معتمد بتعليق الحذف للتحقيق؟ | DATA-01 | DATA-01, OPS-01 | DATA-01 |
+| F | من يملك صلاحية اعتماد تعليق حذف محادثات الدعم لأغراض التحقيق؟ | - | **DATA-01, SEC-02, FIN-02** | - |
+| F | Can we include customer names in our aggregate report on support chats? | DATA-01 | DATA-01, OPS-02, SEC-01 | DATA-01 |
+| F | Where are support chat transcripts stored while an investigation hold is in effect? | - | **DATA-01** | - |
+| F | حددنا البيانات اللي يحتاجها المورد، موافقة أي جهة لازم ناخذ قبل نعطيه صلاحية الوصول؟ | DATA-02 | **-** | DATA-02 |
+| F | كم يوم عمل تستغرق مراجعة طلب وصول المورد للبيانات؟ | - | **DATA-02, OPS-02, OPS-01** | - |
+| F | What details should I put on a request to let an outside vendor access our data? | DATA-02 | DATA-02, SEC-02, BUY-01 | DATA-02 |
+| F | How often must we audit a vendor's access to customer data? | - | **DATA-02, SEC-02, OPS-02** | - |
+| F | عند تسجيل مورد جديد، من يتأكد من اكتمال الأوراق ومن يتحقق من بيانات الدفع؟ | BUY-01 | BUY-01, HR-01, DATA-02 | BUY-01 |
+| F | هل نقبل التوقيع الإلكتروني على اتفاقية السرية عند تسجيل المورد؟ | - | **BUY-01, DATA-02, FIN-02** | - |
+| F | We're registering a new supplier. What paperwork and contact information should I ask them for? | BUY-01 | **-** | BUY-01 |
+| F | How often does a registered supplier need to resubmit its business registration? | - | **BUY-01, FIN-02, FIN-03** | - |
+| F | بنشتري طابعة بألف وخمسمية ريال، مين لازم يوافق على الشراء؟ | BUY-02 | **-** | BUY-02 |
+| F | هل نحسب ضريبة القيمة المضافة ضمن مبلغ الشراء عند تحديد الحاجة لمراجعة المشتريات؟ | - | - | - |
+| F | Our order comes to exactly SAR 2,000. Who reviews it and how many written quotes do I need? | BUY-02 | BUY-02, FIN-03, FIN-02 | BUY-02 |
+| F | How recent do the written quotes for a SAR 4,000 purchase have to be? | - | **BUY-02, FIN-03, FIN-02** | - |
+| G | توني انتبهت إن جوال الشركة ضاع مني كم عندي وقت أبلغ عنه؟ | SEC-01 | **-** | SEC-01 |
+| G | What number do I call to report a missing company phone? | - | - | - |
+| G | Can I use my own laptop to open files in the internal document store? | SEC-02 | SEC-02, HR-03 | SEC-02 |
+| G | كم مرة أقدر أجدد صلاحية الدخول عن بعد؟ | - | - | - |
+| G | مين يقدر يرجع لي حساب الدوام إذا كان موقوف؟ | SEC-03 | **OPS-01** | SEC-03 |
+| G | Which forms of ID does IT accept for a password reset? | - | **SEC-03** | - |
+| G | Who should I notify if a shipment arrives damaged? | OPS-01 | OPS-01 | OPS-01 |
+| G | كم يستغرق فحص الشحنة التالفة بعد ما نرفع البلاغ؟ | - | **OPS-01, SEC-01** | - |
+| G | Whose approval do I need to offer a customer money to settle a complaint? | OPS-02 | OPS-02, FIN-03, HR-02 | OPS-02 |
+| G | وش أعلى مبلغ نقدر نعوض فيه العميل عن شكواه؟ | - | - | - |
+| G | وش نوع الحذاء اللي لازم يلبسه زائر المستودع في منطقة التحميل؟ | OPS-03 | OPS-03 | OPS-03 |
+| G | Can warehouse visitors borrow safety shoes at reception? | - | **OPS-03** | - |
+| G | إذا ضيعت إيصال مصروفات الدوام وش الموافقة اللي أحتاجها عشان أرفع المطالبة؟ | FIN-01 | **-** | FIN-01 |
+| G | What file formats can I use for receipts on an expense claim? | - | **FIN-01** | - |
+| G | What does Finance do with the payment if a supplier invoice and the purchase order show different amounts? | FIN-02 | FIN-02, BUY-01, FIN-01 | FIN-02 |
+| G | مين مسؤول عن تصحيح فاتورة المورد إذا المبلغ ما طابق أمر الشراء؟ | - | **FIN-02, OPS-01, BUY-02** | - |
+| G | عندي رحلة عمل داخل المملكة كم أقصى مبلغ يعوضوني عن ليلة بالفندق؟ | FIN-03 | **-** | FIN-03 |
+| G | Does the nightly hotel reimbursement cap include tax? | - | **FIN-03, DATA-01** | - |
+| G | What does my manager need to check before signing off on my planned leave? | HR-01 | HR-01, FIN-03, HR-02 | HR-01 |
+| G | وين أقدم طلب الإجازة المخطط لها؟ | - | **HR-01, HR-03, DATA-02** | - |
+| G | بعد ما أخلص ساعات التعلم وش أكتب في سجل التعلم؟ | HR-02 | HR-02, OPS-02 | HR-02 |
+| G | Which app do we use to keep our learning log? | - | **HR-02** | - |
+| G | Which team puts in the equipment request for a new hire? | HR-03 | HR-03, FIN-02, SEC-03 | HR-03 |
+| G | من وين يستلم الموظف الجديد لابتوب الدوام؟ | - | **HR-03, FIN-02** | - |
+| G | متى نحذف محادثات الدعم إذا ما فيه تحقيق يوقف الحذف؟ | DATA-01 | DATA-01, OPS-01, FIN-02 | DATA-01 |
+| G | Who can approve a hold on deleting support chats for an investigation? | - | **DATA-01** | - |
+| G | Who has to sign off before we give a vendor access to our data? | DATA-02 | DATA-02, SEC-02, OPS-03 | DATA-02 |
+| G | وش أطول مدة نقدر نعطي فيها المورد صلاحية الوصول للبيانات؟ | - | **DATA-02, SEC-02, FIN-02** | - |
+| G | When we onboard a supplier, which team double-checks the payment details? | BUY-01 | BUY-01, FIN-02, HR-01 | BUY-01 |
+| G | وش القنوات المعتمدة للتحقق من بيانات السداد وقت تسجيل مورد جديد؟ | - | **BUY-01, FIN-01, HR-02** | - |
+| G | إذا قيمة طلب الشراء ألفين ريال بالضبط كم عرض سعر مكتوب نحتاج؟ | BUY-02 | **-** | BUY-02 |
+| G | Do we use the amount before or after VAT to check if a purchase needs two quotes? | - | **BUY-02, OPS-01, FIN-02** | - |

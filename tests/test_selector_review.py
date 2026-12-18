@@ -246,6 +246,18 @@ class RunnerTests(unittest.TestCase):
                    if r['case_id'] == cid and r['condition'] == condition)
         return run_row(row, self.cases[cid], self.control, self.index, self.meter, self.identity)
 
+    def test_prepare_rejects_inconsistent_retrieval_provenance(self):
+        query = engine.EvidenceEngine.query
+        for field, value in (('rank', 0), ('rank', True), ('fusion_rank', True), ('score', 0.0)):
+            def altered(app, *args, key=field, wrong=value, **kwargs):
+                result = query(app, *args, **kwargs)
+                if result['citations']:
+                    result['citations'][0][key] = wrong
+                return result
+            with self.subTest(field=field, value=value), patch.object(engine.EvidenceEngine, 'query', altered):
+                with self.assertRaisesRegex(ValueError, 'retrieval'):
+                    prepare(MODEL, BUDGET)
+
     def test_unmatched_detail_stops_before_selector(self):
         for cid in ('U01', 'U02', 'U16'):
             result = self.run_one(cid)

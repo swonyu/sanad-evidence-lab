@@ -4,17 +4,18 @@ from __future__ import annotations
 import re
 from collections.abc import Collection
 
-from .requirements import alternatives, clause_gap, numeric_form, requested_duration, subject_gap
-from .retrieval import normalize, tokenize
+from .requirements import clause_gap, domestic_booking, question_focus, requested_duration, subject_gap
+from .retrieval import tokenize
+from .text import normalize
+from .vocabulary import RIYAL, alternatives, concepts, numeric_form, subjects
 
 _UNIT = re.compile(
     r'\b(?:minutes?|hours?|days?|weeks?|months?|years?|'
-    r'(?:ال)?(?:دقيقه|دقائق|ساعه|ساعتين|ساعات|يوما?|ايام|اسبوع|اسابيع|شهرا?|اشهر))\b')
+    r'(?:ال)?(?:دقيقه|دقائق|ساعه|ساعتين|ساعات|يوما?|يومين|ايام|اسبوع|اسابيع|شهرا?|اشهر))\b')
 _DURATION = re.compile(
     r'\b(?:how long|how soon|how quickly|how early|duration|length of|time|notice|'
     r'(?:ال)?(?:مده|وقت)|يستغرق|تستغرق)\b')
-_RIYAL = re.compile(r'\b(?:(?:saudi )?riyals?|sar|(?:بال)?ريالا?|ريالات)\b')
-_MONEY = re.compile(_RIYAL.pattern + r'|[%$٪]')
+_MONEY = re.compile(RIYAL.pattern + r'|[%$٪]')
 _CHARGES = tuple(set(tokenize(words, True)) for words in (
     'tax taxes VAT ضريبة ضرائب', 'fee fees رسوم', 'fine fines غرامة غرامات', 'insurance تأمين'))
 _PAYROLL = re.compile(
@@ -59,7 +60,7 @@ _WORKER_TYPES = tuple(
 
 def _base(word: str) -> str:
     """Compare a few plural, verb and Arabic possessive endings."""
-    if _RIYAL.fullmatch(word):
+    if RIYAL.fullmatch(word):
         return 'sar'
     for suffix in ('ing', 'ed', 's', 'ات', 'تها', 'ته', 'ه'):
         if word.endswith(suffix) and len(word) - len(suffix) >= 3:
@@ -101,7 +102,8 @@ def _missing_field(query: str, source: set[str], body: str) -> bool:
     focus = re.search(
         r'\bwhich (?!of\b)'
         r'(\w+)(?: (\w+) (?=(?:can|do|does|should|must|is|are|will)\b))?', query)
-    if focus:
+    # Accepted formats and channels need concrete values, checked in clause_gap.
+    if focus and not re.match(r'which (?:(?:file|approved) )?(?:formats?|channels?|file types?)\b', query[focus.start():]):
         for word in focus.groups():
             if not word or word in _GENERIC_FIELDS or word.removesuffix('s') in _GENERIC_FIELDS:
                 continue
@@ -138,7 +140,7 @@ def _notice_only(query: str, body: str) -> bool:
 
 def _unknown_place(query: str, source: set[str], vocabulary: Collection[str]) -> bool:
     """Do not apply a local amount to a destination absent from the handbook."""
-    locations = _RIYAL.sub('sar', query)
+    locations = RIYAL.sub('sar', query)
     for match in re.finditer(r'\b(in|to|from|for|during|في|الي)\s+(\w+)\b', locations):
         prep, word = match.groups()
         if word in {'sar', 'one', 'each', 'every', 'per', 'exactly'} or word.isdecimal() or all(t in vocabulary for t in tokenize(word, True)):
@@ -151,6 +153,12 @@ def _unknown_place(query: str, source: set[str], vocabulary: Collection[str]) ->
                 continue
         return True
     return False
+
+
+def _cost_terms(words: set[str]) -> set[str]:
+    """Match prepositions attached to named charges without changing retrieval tokens."""
+    return words | {w[len(prefix):] for w in words for prefix in ('ل', 'لل', 'ب', 'بال')
+                    if w.startswith(prefix) and w[len(prefix):] in _COST}
 
 
 def detail_gap(query: str, terms: set[str], doc: dict, arabic: bool, vocabulary: Collection[str]) -> str | None:
@@ -170,7 +178,7 @@ def detail_gap(query: str, terms: set[str], doc: dict, arabic: bool, vocabulary:
             # A pronoun can refer to the preceding topic. The duration and
             # action checks below still apply to the whole question.
             if index and (requested_duration(clause) or _DURATION.search(clause)) and re.search(
-                    r'\b(?:it|they|this|that|i|we|their|عندي|لدي|عندنا)\b', clause):
+                    r'\b(?:it|they|this|that|i|we|their|عندي|لدي|عندنا|معي|معنا)\b', clause):
                 continue
             clause_terms = set(tokenize(clause, True))
             clause_terms.update(alternatives(clause, clause_terms, vocabulary))
@@ -185,8 +193,13 @@ def detail_gap(query: str, terms: set[str], doc: dict, arabic: bool, vocabulary:
     if any(kind.search(query) and not kind.search(body) for kind in _WORKER_STATUS + _WORKER_TYPES):
         return 'unknown_qualifier'
     # In an employment status, "time" does not ask for a duration.
-    timing = requested_duration(query)
-    duration = timing or _UNIT.search(query)
+    focus = question_focus(query)
+    timing = requested_duration(focus)
+    duration = timing or _UNIT.search(focus)
+    # In a role question, the unit can describe leave already requested.
+    if (not timing and _REFERRAL.search(focus) and re.search(r'\b(?:days?|weeks?|months?) off\b', focus)
+            and re.search(r'\b(?:confirm\w*|coverage|review\w*|approv\w*)\b', focus)):
+        duration = False
     # Both halves identify the topic in a mixed-language question. Units
     # and requested facts must still occur in the displayed paragraph.
     topic = set(tokenize(doc['text'], True)) if arabic and re.search('[a-z]', query) else source
@@ -209,7 +222,30 @@ def detail_gap(query: str, terms: set[str], doc: dict, arabic: bool, vocabulary:
         return 'missing_charge'
     if _DEDUCTION.search(query) and not _DEDUCTION.search(body):
         return 'missing_charge'
-    if any(terms & group and not source & group for group in _CHARGES):
+    # A request for approval to pay a fee differs from a request for the fee.
+    cost_terms = _cost_terms(terms)
+    cost_source = _cost_terms(source)
+    if (re.search(r'\b(?:what|which|whose) (?:\w+ ){0,2}approval\b|(?:اي|وش|ما) (?:نوع )?(?:ال)?موافقه\b', focus)
+            and re.search(r'\b(?:course fees?|fees? for (?:the |a )?course|رسوم (?:ال)?دور(?:ه|ات))\b', focus)
+            and not re.search(r'\b(?:amount|how much|price|cost|كم|مبلغ)\b', query)
+            and any(re.search(r'\bpaid courses?\b.{0,40}\bapproval\b|(?:ال)?دور(?:ه|ات) المدفوعه.{0,40}موافقه', c)
+                    for c in facts)):
+        cost_terms -= {'fee', 'fees', 'رسوم'}
+    if cost_terms & {'fee', 'fees', 'رسوم'} and 'course' in subjects(focus):
+        if not any('course' in subjects(c) and _cost_terms(set(tokenize(c, True))) & {'fee', 'fees', 'رسوم'}
+                   and (not _LIMIT.search(focus) or _MONEY.search(c)) for c in facts):
+            return 'missing_charge'
+    # A requirement to use an item is silent on who pays for it.
+    if re.search(r'\b(?:charge(?:s|d)? (?:me|us|the|for|to)|pay for (?:a|an|the|my)|'
+                 r'(?:ادفع|ندفع) (?:مقابل|ثمن|سعر))\b', focus) and not pay_referral:
+        objects = subjects(focus)
+        item = re.search(r'\b(?:badges?|replace(?:ments?)?)\b', focus)
+        if item:
+            objects = {'badge' if item[0].startswith('badge') else 'replacement'}
+        if not any(re.search(r'\b(?:fees?|charges?|free|pays?|costs?|رسوم|مجانا|يدفع|تكلفه)\b', c)
+                   and (not objects or objects & concepts(c)) for c in facts):
+            return 'missing_charge'
+    if any(cost_terms & group and not cost_source & group for group in _CHARGES):
         return 'missing_charge'
     # Amounts mentioned in a condition (e.g. inconsistent invoice amounts)
     # are distinct from questions asking for a specific sum.
@@ -218,8 +254,8 @@ def detail_gap(query: str, terms: set[str], doc: dict, arabic: bool, vocabulary:
     if _LIMIT.search(query) and not (_NUMBER.search(body) or _LIMIT.search(body) or _UNIT.search(body)):
         return 'missing_limit'
     if not _MONEY.search(body):
-        if (('how much' in query and not timing) or (_COST & (terms - source))
-                or (_LIMIT.search(query) and terms & _FINANCIAL)):
+        if (('how much' in query and not timing) or (_COST & (cost_terms - cost_source))
+                or (_LIMIT.search(query) and cost_terms & _FINANCIAL)):
             return 'missing_amount'
     if gap := clause_gap(query, facts):
         return gap
@@ -229,13 +265,18 @@ def detail_gap(query: str, terms: set[str], doc: dict, arabic: bool, vocabulary:
             return 'missing_field'
     if gap := subject_gap(query, normalize(doc['title_ar' if arabic else 'title']), text, facts):
         return gap
-    if duration and _notice_only(query, body):
+    if duration and _notice_only(focus, body):
         return 'notice_period_only'
     if re.search(r'\b(?:how many|[وب]?كم|ل?عدد)\b', query):
         values = re.sub(r'\d+ (?:business )?' + _UNIT.pattern, '', body)
         if not (duration and _UNIT.search(body)) and not _NUMBER.search(values):
             return 'missing_quantity'
-    if _MONEY.search(body) and _unknown_place(numeric_form(query), source, vocabulary):
+    # A booking approval question can retrieve a paragraph that also lists
+    # a hotel cap. Keep the destination check for every rate or cost request.
+    booking = (domestic_booking(query) and re.search(r'\b(?:approval|approve\w*|موافقه|الموافقه|يوافق)\b', query)
+               and not (_MONEY.search(query) or _AMOUNT.search(query) or _LIMIT.search(query)
+                        or terms & _FINANCIAL or re.search(r'\b(?:كم|how much|rate|تعويض|بدل)\b', query)))
+    if _MONEY.search(body) and not booking and _unknown_place(numeric_form(query), source, vocabulary):
         return 'unknown_qualifier'
     # Do not transfer a familiar operation to a different subject.
     action = re.search(r'\b(?:can|may) (?:i|we) (\w{4,})\b', query)
@@ -295,8 +336,9 @@ def select_hybrid(candidates: list[dict], query: str, terms: set[str], arabic: b
     if selected:
         if any(named for _, _, named in selected):
             selected.sort(key=lambda row: not row[2])
-            if selected[0][0]['rank'] > 1:
-                guards.append('topic_title_match')
+        first = selected[0][0]
+        if (selected[0][2] and first['rank'] > 1) or first['fusion_rank'] > first['rank']:
+            guards.append('topic_title_match')
         if selected[0][1]:
             guards.append('inflection_match')
     return [doc for doc, _, _ in selected]

@@ -1,0 +1,33 @@
+language	expected_source	question
+en	SEC-02	When does remote access expire if I don't renew?
+en	-	How many days before remote access expires do I have to renew?
+ar	SEC-02	وش شروط الوصول عن بعد؟
+ar	-	هل أقدر أجدد الوصول عن بعد من تطبيق الجوال؟
+en	OPS-03	What shoes must visitors wear in the loading area?
+en	-	Who issues safety shoes to warehouse visitors?
+ar	OPS-03	هل مسموح لزوار المستودع دخول غرفة التحكم؟
+ar	-	هل يسمح لزوار المستودع باستخدام المصعد؟
+en	FIN-03	What can I claim for a hotel night on a domestic business trip?
+en	-	How much can I claim for airport parking on domestic business travel?
+ar	FIN-03	كم الحد الأعلى لتعويض الفندق في السفر المحلي؟
+ar	-	كم بدل التنقل في السفر المحلي؟
+en	DATA-01	When should we delete support transcripts?
+en	-	Which encryption algorithm protects support transcripts?
+ar	DATA-01	متى يجب حذف نصوص محادثات الدعم؟
+ar	-	من يعتمد تعليق حذف محادثات الدعم؟
+en	BUY-01	What must I provide for supplier onboarding?
+en	-	Where do I upload the signed confidentiality agreement?
+ar	BUY-02	هل شراء بقيمة ٢٠٠٠ ريال يحتاج عرضي أسعار؟
+ar	-	هل يغطي حد الشراء ٢٠٠٠ ريال ضريبة القيمة المضافة؟
+en	HR-02	Who do I agree my learning plan with?
+en	-	How much can I spend on paid courses each year?
+ar	HR-02	كم ساعة تعلم مسموحة كل شهر؟
+ar	-	هل الدورات المدفوعة تشمل تكاليف السفر؟
+en	OPS-02	Who approves financial compensation for a customer complaint?
+en	-	How long does the operations manager have to approve compensation?
+ar	OPS-02	متى لازم نرسل تحديث عن الشكوى؟
+ar	-	وش رقم هاتف استقبال شكاوى العملاء؟
+en	HR-01	How much notice do I need to give for planned leave?
+en	-	How much notice do I have to give before adoption leave?
+ar	HR-03	من يجهز الحساب للموظف الجديد؟
+ar	-	ما اسم برنامج الحماية على لابتوب الموظف الجديد؟

@@ -279,14 +279,20 @@ def prepare(model: str, budget: dict, algorithm: str = 'hybrid',
     documents = {d['id']: d for d in index.documents}
     rows = []
     for case in judgments['cases']:
-        raw = index.retrieve(case['question'], algorithm, 3)
+        raw = index.retrieve(case['question'], algorithm, 3, title_aware=False)
         visible = app.query(case['question'], algorithm, 3, generate=False)
         ranking_query = visible['trace']['ranking_query']
-        ranked = raw if ranking_query == case['question'] else index.retrieve(ranking_query, algorithm, 3)
-        by_id = {doc['id']: doc for doc in ranked}
+        ranked = index.retrieve(ranking_query, algorithm, 3)
+        selected_docs = []
+        for citation in visible['citations']:
+            rank = citation['rank']
+            require(type(rank) is int and 1 <= rank <= len(ranked), 'Invalid retrieval rank')
+            doc = ranked[rank - 1]
+            require(all(type(doc[key]) is type(value) and doc[key] == value for key, value in citation.items()),
+                    'Citation differs from retrieval')
+            selected_docs.append(doc)
         for condition in CONDITIONS:
-            candidates = raw if condition == 'fixed_candidates' else [
-                by_id[c['id']] for c in visible['citations']]
+            candidates = raw if condition == 'fixed_candidates' else selected_docs
             if condition == 'whole_pipeline':
                 baseline = freeze_result(visible)
                 skip = None if candidates else ('guard_skip' if visible['reason'] in

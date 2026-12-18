@@ -35,7 +35,15 @@ The [main evaluation](artifacts/evaluation.json) checks whether an expected poli
 
 A harder [set of 64 questions](data/detail_regression.tsv) exposed a problem the first 20 checks missed. Hybrid search found the right policy for 20 of 32 source questions and cited a policy for 18 of 32 questions the handbook could not answer. For example, remote access expires after 30 days. That tells you how long access lasts. It leaves out how early you need to apply for renewal.
 
-After the fix, the expected policy comes first for all 32 source questions and hybrid search withholds all 32 missing details in that set. The same counts hold separately for [two earlier sets](docs/DETAIL_CHECKS.md). All three sets helped shape the rules. The [experiment notes](docs/EXPERIMENTS.md) give the earlier scores and explain why passing these checks tells us little about accuracy on new questions.
+After the fix, the expected policy comes first for all 32 source questions and hybrid search withholds all 32 missing details in that set. The same counts hold separately for [two earlier sets](docs/DETAIL_CHECKS.md). These sets helped shape the rules. The [experiment notes](docs/EXPERIMENTS.md) give the earlier scores and explain why passing these checks tells us little about accuracy on new questions.
+
+A [fourth development set](data/detail_depth.tsv) helped expose a cutoff problem. With only one candidate, **وش شروط الوصول عن بعد؟** used to retrieve the vendor data policy. Both policies mention access. The full Arabic heading includes **عن بعد**, two words omitted from keyword scoring. Matching the heading before the cutoff now puts the remote access policy first. [The results](docs/DETAIL_CHECKS.md) separate this ranking change from the later evidence checks.
+
+The next [64 questions](data/detail_context.tsv) put the request in context. With one candidate per search, the first run passed 42 of 64. For example, the search treated a warehouse mentioned in a new hire’s background as a required subject of the equipment policy. It also mistook a complaint acknowledgment deadline for a deadline to resolve the complaint. The revised checks pass the 64 questions that guided those changes.
+
+The [following set](data/detail_followup.tsv) first scored 47/64 with one candidate and 45/64 with three or five. Two answers included an unrelated citation alongside the right one. For example, a question about signing for equipment also returned the supplier invoice policy. [The experiment notes](docs/EXPERIMENTS.md#questions-with-background-information) separate those first attempts from the results after tuning.
+
+The [last 32 questions](data/detail_transfer.tsv) scored 24/32 on the first run with one candidate and 23/32 with three or five. A reporting deadline was enough for the search to cite a policy when asked how long a shipment inspection takes. It now checks for a time tied to the inspection. [Set G](docs/EXPERIMENTS.md#one-question-per-policy-in-each-language) is part of the regression suite.
 
 ## Reproduce the checks
 
@@ -56,7 +64,7 @@ python3 -m sanad.detail_review
 
 The [Verify workflow](.github/workflows/verify.yml) runs the same checks on pushes and pull requests to `main`. It compares the generated tables with [the published results](docs/DETAIL_CHECKS.md). The tests use local mock services and need no model or credentials.
 
-The [detail tests](tests/test_details.py) distinguish a role from a person’s name and a price from a phone number. The [regression tests](tests/test_requirements.py) check each of the 192 additional questions. They also change one policy at a time. A deadline for paying a bill should leave a shipment review question unanswered. Add a review deadline to the displayed paragraph and the same question should return the passage.
+The [detail tests](tests/test_details.py) distinguish a role from a person’s name and a price from a phone number. The [regression tests](tests/test_requirements.py) check each of the 384 additional questions with one, three and five candidates per search. They also change one policy at a time. A deadline for paying a bill should leave a shipment review question unanswered. Add a review deadline to the displayed paragraph and the same question should return the passage.
 
 ```sh
 python3 -m unittest discover -s tests -p 'test_requirements.py'

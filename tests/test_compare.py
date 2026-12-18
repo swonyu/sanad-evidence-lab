@@ -58,7 +58,7 @@ class CompareTests(unittest.TestCase):
                 self.assertEqual(response['reason'], 'unmatched_detail')
                 self.assertEqual(response['answer_kind'], 'none')
                 self.assertEqual(response['citations'], [])
-                keys = {'id', 'rank', 'title', 'title_ar', 'version', 'source_sha256'}
+                keys = {'id', 'rank', 'fusion_rank', 'title', 'title_ar', 'version', 'source_sha256'}
                 self.assertEqual(response['related_sources'], [{k: d[k] for k in keys} for d in raw])
                 self.assertNotIn(raw[0]['text_en'], response['answer'])
                 self.assertNotIn(raw[0]['text_ar'], response['answer'])

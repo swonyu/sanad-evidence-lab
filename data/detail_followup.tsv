@@ -1,0 +1,65 @@
+language	expected_source	question	reason
+ar	SEC-01	توني انتبهت إن جوال الشركة انسرق، مين أبلغ وكم معي وقت؟	يُبلّغ مكتب خدمات التقنية خلال 60 دقيقة من اكتشاف السرقة.
+ar	-	إذا لقيت جهاز العمل بعد ما بلّغت عن فقدانه، كيف أقفل البلاغ؟	لم ترد خطوات إغلاق البلاغ عند العثور على الجهاز.
+en	SEC-01	What happens to my active sign-ins when I report a missing work laptop?	IT revokes active sessions after a device is reported missing.
+en	-	Does the company charge me for a replacement if my work phone is stolen?	The reporting rules give no information about replacement charges.
+ar	SEC-02	أقدر أفتح مستودع وثائق الشركة الداخلي من لابتوبي الشخصي؟	الأجهزة الشخصية ممنوعة من دخول مستودع الوثائق الداخلي.
+ar	-	وين ألقى نموذج تجديد صلاحية الدخول عن بعد؟	ذُكر التجديد دون تحديد مكان النموذج.
+en	SEC-02	I have approval to work remotely and a managed company laptop. What kind of authentication do I need for remote access?	Remote access requires multi-factor authentication.
+en	-	Which VPN client should I install for remote access on my company laptop?	The remote access requirements name no VPN software.
+ar	SEC-03	حسابي موقوف، يقدر مديري يرجعه ولا لازم أحد من التقنية؟	إعادة الحساب الموقوف من صلاحيات فريق التقنية وحده.
+ar	-	كم محاولة دخول خاطئة مسموحة قبل ما يتوقف حسابي؟	توضح السياسة استعادة الحساب دون تحديد عدد المحاولات.
+en	SEC-03	Can I give the support chatbot the verification code I just received to get my account back?	The recovery rules prohibit sending verification codes to a chatbot.
+en	-	Which forms of ID will the service desk accept for a password reset?	Identity verification is required but acceptable documents are unspecified.
+ar	OPS-01	ما قدرت أسلّم الشحنة للعميل، لمين أرفع البلاغ وخلال كم دقيقة؟	يجب إبلاغ مسؤول العمليات بتعثر التسليم خلال 30 دقيقة.
+ar	-	بعد تعثر التسليم كم مرة نحاول نوصل الشحنة قبل ما نرجعها للمرسل؟	لا تحدد تعليمات البلاغ عدد محاولات إعادة التسليم.
+en	OPS-01	A box arrived crushed. Can I promise the customer a payout while the delivery incident is still under review?	Compensation cannot be promised before the incident review is complete.
+en	-	Where should the driver take a damaged parcel after filing the incident report?	The reporting steps give no destination for damaged goods.
+ar	OPS-02	استلمنا شكوى من عميل وأكدنا له الاستلام، متى لازم نحدّثه عن وضع الشكوى؟	يجب تقديم تحديث عن الحالة خلال يوم عمل واحد.
+ar	-	كم يوم عند العميل عشان يعترض على نتيجة الشكوى؟	لا تحدد السياسة مهلة للاعتراض على نتيجة الشكوى.
+en	OPS-02	Who needs to sign off on a cash payment to settle a customer complaint?	Financial compensation requires the operations manager’s approval.
+en	-	How long do we have to resolve a customer complaint in full?	Only acknowledgement and status update deadlines are given.
+ar	OPS-03	ضيفنا خلص التسجيل في المستودع ولبس بطاقة الزائر، عادي يكمل الجولة لحاله؟	يلزم بقاء الزائر مع مرافق من الموظفين طوال الزيارة.
+ar	-	وش أوقات استقبال الزوار في المستودع يوم الخميس؟	شروط الزيارة لا تتضمن ساعات استقبال الزوار.
+en	OPS-03	I'm taking a visitor to the warehouse loading area. What footwear do they need?	Safety shoes are required in the loading area.
+en	-	How old does a visitor have to be to tour the warehouse?	The visitor rules set no minimum age.
+ar	FIN-01	ضاعت فاتورة مصروف دفعته للشغل، وش الموافقة اللي أحتاجها عشان أرفع المطالبة بدون إيصال؟	عند فقدان الإيصال تُشترط موافقة مكتوبة من المالية.
+ar	-	إذا وافق آخر يوم لرفع المصروفات عطلة رسمية هل تمتد المهلة لأول يوم عمل بعدها؟	لا توجد قاعدة لتعديل موعد التقديم في العطل.
+en	FIN-01	I paid for office supplies in April. What's the last day to submit that expense claim?	The fifth of the following month falls on May 5 for April expenses.
+en	-	Which currency conversion rate should I use on an expense claim for a receipt in euros?	The expense rules do not specify an exchange rate.
+ar	FIN-02	المبلغ في فاتورة المورد أعلى من اللي في أمر الشراء، وش يصير للسداد؟	يوقف الفريق المالي السداد عند اختلاف المبالغ.
+ar	-	بعد اعتماد فاتورة المورد بكم يوم يستلم المورد مستحقاته؟	لا تحدد سياسة فواتير الموردين مدة السداد بعد الاعتماد.
+en	FIN-02	I have a supplier invoice and its purchase order. What's the third document I need for the match?	The third item in the three-way match is the delivery receipt.
+en	-	What email address should vendors use to submit invoices?	The invoice policy gives no submission address.
+ar	FIN-03	عندي مهمة عمل من الرياض لجدة، آخذ موافقة مين قبل ما أحجز؟	السفر المحلي للعمل يتطلب موافقة المدير قبل الحجز.
+ar	-	كم بدل الوجبات في اليوم للموظف المنتدب داخل المملكة؟	ورد سقف لتعويض الفندق ولم يرد بدل للوجبات.
+en	FIN-03	I'm comparing hotels for a domestic work trip. What's the most I can claim for one night?	The hotel reimbursement limit is SAR 550 per night.
+en	-	For a domestic work trip, how much can I claim per kilometre if I drive my own car?	The travel policy provides no mileage rate.
+ar	HR-01	وش يتأكد منه المدير قبل يوافق على إجازتي المخطط لها؟	يتحقق المدير من تغطية العمل قبل الموافقة.
+ar	-	كيف أعدّل تاريخ بداية إجازة سبق واعتمدها مديري؟	لا تشرح السياسة آلية تعديل إجازة معتمدة.
+en	HR-01	How much notice do I need to give for a planned vacation, in working days?	Planned leave must be requested at least 10 business days in advance.
+en	-	How many unused vacation days can I carry into next year?	The leave policy gives no carryover limit.
+ar	HR-02	اتفقت مع مديري على خطة التعلم، كم ساعة أقدر أخصص لها كل شهر؟	بعد الاتفاق مع المدير يمكن تخصيص ست ساعات شهرياً.
+ar	-	هل أقدر أرحّل ساعات التعلم اللي ما استخدمتها للشهر الجاي؟	ورد المخصص الشهري دون حكم لترحيل الساعات.
+en	HR-02	I finished a workshop and I'm filling in my learning log. What do I need to record?	The log needs the topic and the practical outcome.
+en	-	What's the annual training budget per employee for paid courses?	Separate budget approval is required but no annual amount is given.
+ar	HR-03	متى يوقّع الموظف الجديد على استلام العهدة؟	يوقع الموظف إيصال المعدات في يومه الأول.
+ar	-	لو الموظف الجديد بيباشر من مدينة ثانية مين يتكفل بتوصيل اللابتوب له؟	توضح السياسة تجهيز الجهاز ولا تحدد مسؤولية توصيله.
+en	HR-03	We've got a new hire starting soon. Who opens the equipment request and how far ahead of their start date?	People Operations opens it five business days before the start date.
+en	-	Can a new hire choose between a Mac and a Windows laptop?	The equipment policy specifies a managed laptop without offering platform choices.
+ar	DATA-01	متى نحذف محادثات الدعم إذا ما فيه قرار معتمد بتعليق الحذف للتحقيق؟	تُحذف المحادثات بعد 90 يوماً في غياب التعليق المعتمد.
+ar	-	من يملك صلاحية اعتماد تعليق حذف محادثات الدعم لأغراض التحقيق؟	تشترط السياسة اعتماد التعليق دون تسمية الجهة المخولة.
+en	DATA-01	Can we include customer names in our aggregate report on support chats?	Aggregate reports must exclude personal identifiers.
+en	-	Where are support chat transcripts stored while an investigation hold is in effect?	The hold affects deletion but no storage location is specified.
+ar	DATA-02	حددنا البيانات اللي يحتاجها المورد، موافقة أي جهة لازم ناخذ قبل نعطيه صلاحية الوصول؟	لا يُمنح المورد صلاحية الوصول للبيانات قبل موافقة الأمن.
+ar	-	كم يوم عمل تستغرق مراجعة طلب وصول المورد للبيانات؟	لا توجد مدة محددة لمراجعة طلب الوصول.
+en	DATA-02	What details should I put on a request to let an outside vendor access our data?	The request needs an owner, purpose, minimum required fields and expiry date.
+en	-	How often must we audit a vendor's access to customer data?	No audit schedule is given for vendor access.
+ar	BUY-01	عند تسجيل مورد جديد، من يتأكد من اكتمال الأوراق ومن يتحقق من بيانات الدفع؟	المشتريات تراجع اكتمال المستندات والمالية تتحقق من بيانات السداد بشكل مستقل.
+ar	-	هل نقبل التوقيع الإلكتروني على اتفاقية السرية عند تسجيل المورد؟	تشترط السياسة اتفاقية موقعة دون تحديد صيغ التوقيع المقبولة.
+en	BUY-01	We're registering a new supplier. What paperwork and contact information should I ask them for?	Registration requires a business registration copy, company contact, service description and signed confidentiality agreement.
+en	-	How often does a registered supplier need to resubmit its business registration?	The initial registration requirements give no resubmission interval.
+ar	BUY-02	بنشتري طابعة بألف وخمسمية ريال، مين لازم يوافق على الشراء؟	المبلغ أقل من 2000 ريال فتُطلب موافقة المدير المباشر.
+ar	-	هل نحسب ضريبة القيمة المضافة ضمن مبلغ الشراء عند تحديد الحاجة لمراجعة المشتريات؟	لم توضّح السياسة طريقة احتساب الضريبة عند تطبيق الحد.
+en	BUY-02	Our order comes to exactly SAR 2,000. Who reviews it and how many written quotes do I need?	At the threshold, Procurement reviews the purchase and two written quotes are required.
+en	-	How recent do the written quotes for a SAR 4,000 purchase have to be?	The rules specify the number and format of quotes but no age limit.

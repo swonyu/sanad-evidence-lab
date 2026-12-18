@@ -36,7 +36,7 @@ class RetrievalTests(unittest.TestCase):
         self.assertEqual(self.index.retrieve('approval', 'hybrid'), self.index.retrieve('approval', 'hybrid'))
 
     def test_top_k_bounds(self):
-        for k in [0, 6]:
+        for k in [0, 6, True, 3.0, '3']:
             with self.assertRaises(ValueError):
                 self.index.retrieve('device', top_k=k)
 

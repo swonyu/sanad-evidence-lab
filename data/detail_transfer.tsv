@@ -1,0 +1,33 @@
+language	expected_source	question	reason
+ar	SEC-01	توني انتبهت إن جوال الشركة ضاع مني كم عندي وقت أبلغ عنه؟	The deadline is 60 minutes from discovery.
+en	-	What number do I call to report a missing company phone?	The handbook names the IT service desk but gives no phone number.
+en	SEC-02	Can I use my own laptop to open files in the internal document store?	Personal devices are barred from the internal document store.
+ar	-	كم مرة أقدر أجدد صلاحية الدخول عن بعد؟	The expiry period gives no limit on the number of renewals.
+ar	SEC-03	مين يقدر يرجع لي حساب الدوام إذا كان موقوف؟	Only IT can restore suspended accounts.
+en	-	Which forms of ID does IT accept for a password reset?	Identity verification is required but accepted documents are unspecified.
+en	OPS-01	Who should I notify if a shipment arrives damaged?	Damaged shipments go to the operations lead.
+ar	-	كم يستغرق فحص الشحنة التالفة بعد ما نرفع البلاغ؟	The reporting deadline does not say how long inspection takes.
+en	OPS-02	Whose approval do I need to offer a customer money to settle a complaint?	Financial compensation needs the operations manager’s approval.
+ar	-	وش أعلى مبلغ نقدر نعوض فيه العميل عن شكواه؟	The approval requirement sets no maximum payout.
+ar	OPS-03	وش نوع الحذاء اللي لازم يلبسه زائر المستودع في منطقة التحميل؟	Safety shoes are required in the loading area.
+en	-	Can warehouse visitors borrow safety shoes at reception?	The rule requires safety shoes without specifying a loan service.
+ar	FIN-01	إذا ضيعت إيصال مصروفات الدوام وش الموافقة اللي أحتاجها عشان أرفع المطالبة؟	A missing receipt requires written Finance approval.
+en	-	What file formats can I use for receipts on an expense claim?	Readability is required but no file formats are listed.
+en	FIN-02	What does Finance do with the payment if a supplier invoice and the purchase order show different amounts?	Finance pauses payment when amounts differ.
+ar	-	مين مسؤول عن تصحيح فاتورة المورد إذا المبلغ ما طابق أمر الشراء؟	The policy specifies who pauses payment but assigns no one to correct the invoice.
+ar	FIN-03	عندي رحلة عمل داخل المملكة كم أقصى مبلغ يعوضوني عن ليلة بالفندق؟	Hotel reimbursement is capped at SAR 550 per night.
+en	-	Does the nightly hotel reimbursement cap include tax?	The nightly limit does not specify tax treatment.
+en	HR-01	What does my manager need to check before signing off on my planned leave?	The manager must confirm work coverage.
+ar	-	وين أقدم طلب الإجازة المخطط لها؟	The policy gives advance notice requirements but no submission channel.
+ar	HR-02	بعد ما أخلص ساعات التعلم وش أكتب في سجل التعلم؟	The log needs the topic and practical outcome.
+en	-	Which app do we use to keep our learning log?	No application is named for recording learning.
+en	HR-03	Which team puts in the equipment request for a new hire?	People Operations opens the request.
+ar	-	من وين يستلم الموظف الجديد لابتوب الدوام؟	No laptop collection location is given.
+ar	DATA-01	متى نحذف محادثات الدعم إذا ما فيه تحقيق يوقف الحذف؟	Transcripts are deleted after 90 days absent an approved investigation hold.
+en	-	Who can approve a hold on deleting support chats for an investigation?	The handbook requires approval but does not name the approver.
+en	DATA-02	Who has to sign off before we give a vendor access to our data?	Security approval is required before access.
+ar	-	وش أطول مدة نقدر نعطي فيها المورد صلاحية الوصول للبيانات؟	The request needs an expiry date but no maximum duration is stated.
+en	BUY-01	When we onboard a supplier, which team double-checks the payment details?	Finance independently verifies the payment details.
+ar	-	وش القنوات المعتمدة للتحقق من بيانات السداد وقت تسجيل مورد جديد؟	An approved channel is required without a list of eligible channels.
+ar	BUY-02	إذا قيمة طلب الشراء ألفين ريال بالضبط كم عرض سعر مكتوب نحتاج؟	The threshold includes exactly SAR 2000 and requires two written quotes.
+en	-	Do we use the amount before or after VAT to check if a purchase needs two quotes?	The threshold does not specify how to account for VAT.
