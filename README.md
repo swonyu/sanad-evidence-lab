@@ -47,6 +47,8 @@ The [32 questions in set G](data/detail_transfer.tsv) scored 24/32 on the first 
 
 The [museum and radio questions](docs/EXPERIMENTS.md#two-new-policy-collections) test what happens when the handbook changes. With three candidates, hybrid search first passed 36 of 64 questions. In one case it cited a 40-minute session length as evidence for a daily booking limit. After reviewing the misses, the same 64 questions pass at all three cutoffs. They now serve as regression tests.
 
+**هل أقدر أجدد استعارة خريطة النجوم؟** The [observatory](docs/EXPERIMENTS.md#can-i-renew-the-loan) lets each visitor borrow two charts. It says nothing about renewals. The first run cited that policy anyway. Hybrid search passed 10 of 16 new questions on that run. After the fixes all 16 passed. [Change the policy facts](tests/test_observatory.py) to see which answers should change.
+
 ## Reproduce the checks
 
 Run the [comparison tests](tests/test_compare.py) from the project directory with Python alone.
@@ -94,7 +96,9 @@ All three engines run [FU07](tests/browser/fine_contracts.mjs#L696-L845). Playwr
 
 Chromium also runs [FU02](tests/browser/fine_contracts.mjs#L328-L416), which reads its accessibility tree through the [DevTools Protocol](tests/browser/fine_contracts.mjs#L56-L69). WebKit and Firefox report FU02 as [unsupported](tests/browser/fine_contracts.mjs#L72-L78). On those engines, `all_passed` stays false even when every applicable check passes. The [exit status](scripts/browser_review.mjs#L228-L237) follows `all_applicable_passed`.
 
-The [print test](tests/browser/fine_contracts.mjs#L488-L574) checks CSS in all three engines. Chromium also generates a PDF and checks the extracted text when `pdftotext` is installed.
+In **Ask**, enter **وش اسوي لو اللابتوب ضاع؟** and choose **Find evidence**. Print the result. Look for the submitted question, the 60-minute deadline, the password warning and `SEC-01`. An unsent edit stays in the browser.
+
+The [print test](tests/browser/fine_contracts.mjs#L488-L574) checks Ask, Evaluation and Sources in all three engines. Chromium also saves A4 and Letter PDFs in memory. With `pdftotext` installed, the test checks that this example fits on one page and that **خلال**, **البلاغ**, **لا تشارك** and **اللابتوب** survive extraction. Font availability and the PDF reader can affect search.
 
 ## Optional local model
 

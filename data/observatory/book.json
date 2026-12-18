@@ -1,0 +1,55 @@
+{
+  "name": "Saffron Ridge Observatory | مرصد تل الزعفران",
+  "version": "qa-2",
+  "synthetic": true,
+  "documents": [
+    {
+      "id": "OBS-01",
+      "title": "Moon tours",
+      "title_ar": "جولات رصد القمر",
+      "section": "Observatory",
+      "version": "qa-2",
+      "language": "ar + en",
+      "synthetic": true,
+      "text_en": "The observatory runs a Moon tour every Thursday. Visitors meet their guide beside the sundial in the courtyard.",
+      "text_ar": "ينظّم المرصد جولة لرصد القمر كل خميس. يلتقي الزوار بالمرشد عند الساعة الشمسية في الفناء.",
+      "text": "Moon tours\nThe observatory runs a Moon tour every Thursday. Visitors meet their guide beside the sundial in the courtyard.\n\nجولات رصد القمر\nينظّم المرصد جولة لرصد القمر كل خميس. يلتقي الزوار بالمرشد عند الساعة الشمسية في الفناء."
+    },
+    {
+      "id": "OBS-02",
+      "title": "Borrowing star charts",
+      "title_ar": "إعارة خرائط النجوم",
+      "section": "Observatory",
+      "version": "qa-2",
+      "language": "ar + en",
+      "synthetic": true,
+      "text_en": "Each visitor may borrow up to two rotating star charts. Return the charts to the blue tray at the map desk.",
+      "text_ar": "يحق لكل زائر استعارة خريطتين دوّارتين للنجوم كحد أقصى. أعد الخرائط إلى الصينية الزرقاء على طاولة الخرائط.",
+      "text": "Borrowing star charts\nEach visitor may borrow up to two rotating star charts. Return the charts to the blue tray at the map desk.\n\nإعارة خرائط النجوم\nيحق لكل زائر استعارة خريطتين دوّارتين للنجوم كحد أقصى. أعد الخرائط إلى الصينية الزرقاء على طاولة الخرائط."
+    },
+    {
+      "id": "OBS-03",
+      "title": "Visitor photo wall",
+      "title_ar": "لوحة صور الزوار",
+      "section": "Observatory",
+      "version": "qa-2",
+      "language": "ar + en",
+      "synthetic": true,
+      "text_en": "For the visitor photo wall, submit a landscape print measuring 15 by 10 centimetres. Write the name of the object you photographed on the back of the print.",
+      "text_ar": "للمشاركة في لوحة صور الزوار، قدّم صورة مطبوعة بالعرض بمقاس ١٥ × ١٠ سم. اكتب اسم الجرم الذي صوّرته على ظهر الصورة.",
+      "text": "Visitor photo wall\nFor the visitor photo wall, submit a landscape print measuring 15 by 10 centimetres. Write the name of the object you photographed on the back of the print.\n\nلوحة صور الزوار\nللمشاركة في لوحة صور الزوار، قدّم صورة مطبوعة بالعرض بمقاس ١٥ × ١٠ سم. اكتب اسم الجرم الذي صوّرته على ظهر الصورة."
+    },
+    {
+      "id": "OBS-04",
+      "title": "Meteor counts",
+      "title_ar": "عدّ الشهب",
+      "section": "Observatory",
+      "version": "qa-2",
+      "language": "ar + en",
+      "synthetic": true,
+      "text_en": "During a meteor watch, record the number of meteors seen in each ten-minute interval. Enter a zero in the log for any interval with no sightings.",
+      "text_ar": "أثناء رصد الشهب، سجّل عدد الشهب التي تراها في كل فترة من عشر دقائق. إذا لم ترَ أي شهاب خلال الفترة، فاكتب صفرًا في السجل.",
+      "text": "Meteor counts\nDuring a meteor watch, record the number of meteors seen in each ten-minute interval. Enter a zero in the log for any interval with no sightings.\n\nعدّ الشهب\nأثناء رصد الشهب، سجّل عدد الشهب التي تراها في كل فترة من عشر دقائق. إذا لم ترَ أي شهاب خلال الفترة، فاكتب صفرًا في السجل."
+    }
+  ]
+}

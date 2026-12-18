@@ -10,6 +10,7 @@ from .requirements import (
     CONTACT_ADDRESS,
     clause_gap,
     domestic_booking,
+    object_head,
     question_focus,
     requested_duration,
     subject_gap,
@@ -108,16 +109,31 @@ _ATTRIBUTE = re.compile(
     r'(لون|مقاس|حجم|وزن|سعه|دقه|مقياس|عرض(?! سعر)|ارتفاع|عمق|قطر|حراره)\b')
 _AR_CHOICE = re.compile(r'\b[لب]?اي (\w+)\b')
 _GENERAL_CHOICES = set('قسم فريق جهه شخص يوم ساعه وقت وحده نوع مكتب طريقه مرحله تاريخ'.split())
+_DIMENSION_PAIR = re.compile(
+    r'\b\d+(?:\.\d+)?\s*(?:by|x|×)\s*\d+(?:\.\d+)?\s*'
+    r'(?:mm|cm|m|inches|feet|pixels?|(?:milli|centi)?met(?:er|re)s?)\b')
 
 
-def _missing_field(query: str, source: set[str], body: str) -> bool:
+def _required_dimensions(item: str, facts: list[str]) -> bool:
+    """An example or a second product can have dimensions of its own."""
+    noun = re.escape(item)
+    instruction = re.compile(
+        rf'\b(?:(?:submit|provide|bring|supply|use|prepare|send|include|require[sd]?) (?:\w+ ){{0,3}}'
+        rf'{noun} (?:measuring |of )?|{noun} (?:must measure|should measure|measures) ){_DIMENSION_PAIR.pattern}')
+    return any(instruction.search(c) for c in facts)
+
+
+def _missing_field(query: str, source: set[str], facts: list[str]) -> bool:
+    body = ' '.join(facts)
     # A specific object requested by name needs more than surrounding topic words.
     # Broad requests for lists or instructions can be answered without repeating
     # the generic noun (e.g. "which documents" can be a list of documents).
     if attribute := _ATTRIBUTE.search(query):
         field = attribute[1] or attribute[2]
         if not requested_unit(query) and not re.search(rf'\b(?:ال)?{field}\b', body):
-            return True
+            item = object_head(query[attribute.end():])
+            if field != 'size' or not item or not _required_dimensions(item, facts):
+                return True
     if (choice := _AR_CHOICE.search(query)) and not CONTACT_ADDRESS.search(query):
         noun = choice[1]
         if (noun not in _GENERAL_CHOICES and noun not in source
@@ -218,7 +234,7 @@ def detail_gap(query: str, terms: set[str], doc: dict, arabic: bool, vocabulary:
     referral = (asks_for_contact(query) or re.search(r'\b(?:email address|(?:ال)?ايميل|عنوان البريد)\b', query)) and _CONTACT.search(body)
     if terms & (text_terms - source) - {'rate'} and not referral:
         return 'only_in_disclaimer'
-    if _asks_for_officeholder(query) or _missing_field(query, source, body):
+    if _asks_for_officeholder(query) or _missing_field(query, source, facts):
         return 'missing_field'
     if any(kind.search(query) and not kind.search(body) for kind in _WORKER_STATUS + _WORKER_TYPES):
         return 'unknown_qualifier'

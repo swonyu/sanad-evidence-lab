@@ -135,3 +135,22 @@ The tests check the original files by hash, run each cutoff separately and compa
 Additional development checks cover instructions without a named actor, measurements along different axes and collection times that differ from notification times. For example, a direction to delete records after 30 days leaves open who deletes them. Those paired tests are separate from the 64 questions in the table.
 
 These are development results. The same questions guided the changes. Matching a source does not prove that every detail is supported, and the counts do not estimate performance on unseen policies. The original handbook evaluation and ranking controls remain separate.
+
+## Can I renew the loan?
+
+The [observatory handbook](../data/observatory/book.json) says a visitor can borrow two star charts and return them to a blue tray. Ask **كم خريطة نجوم أقدر أستعير في المرة الواحدة؟** and the Arabic word **خريطتين** gives the limit. Ask **هل أقدر أجدد استعارة خريطة النجوم؟** and the same paragraph leaves the question open. Citing it for a renewal would be misleading.
+
+The next test used [16 new questions](../data/observatory/cases.json) after the museum and radio changes. The questions and answers were fixed before the first run. Each score requires the expected source alone or no citation when a detail is missing. The same cases run separately with one, three and five candidates per search.
+
+| Hybrid version | Expected source only | Correctly withheld | Total at each cutoff |
+| - | - | - | - |
+| First run on `3044d4b` | 4/8 | 6/8 | 10/16 |
+| After the fixes | 8/8 | 8/8 | 16/16 |
+
+The other missed details were a return location, a print size and the interval for recording meteor counts. Instructions to log the counts also produced a citation for a question about who collects the log. The handbook never names a collector.
+
+Run the [policy tests](../tests/test_observatory.py) from the project root. They also change facts in temporary copies and check how the result changes. The 16 cases now guide development. Testing another handbook would give a new first-run result.
+
+```sh
+python3 -m unittest discover -s tests -p 'test_observatory.py'
+```

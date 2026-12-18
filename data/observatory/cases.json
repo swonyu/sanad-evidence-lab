@@ -1,0 +1,130 @@
+[
+  {
+    "topic": "OBS-01",
+    "lang": "en",
+    "q": "Which day of the week can I join a Moon tour?",
+    "expected": [
+      "OBS-01"
+    ],
+    "reason": "The tour runs every Thursday."
+  },
+  {
+    "topic": "OBS-01",
+    "lang": "ar",
+    "q": "الساعة كم تبدأ جولة رصد القمر يوم الخميس؟",
+    "expected": [],
+    "reason": "ورد يوم الجولة دون تحديد ساعة البداية."
+  },
+  {
+    "topic": "OBS-01",
+    "lang": "ar",
+    "q": "وين ألقى المرشد قبل جولة رصد القمر؟",
+    "expected": [
+      "OBS-01"
+    ],
+    "reason": "يلتقي الزوار بالمرشد عند الساعة الشمسية في الفناء."
+  },
+  {
+    "topic": "OBS-01",
+    "lang": "en",
+    "q": "How long does the Moon tour usually last?",
+    "expected": [],
+    "reason": "The weekly schedule gives no tour duration."
+  },
+  {
+    "topic": "OBS-02",
+    "lang": "ar",
+    "q": "كم خريطة نجوم أقدر أستعير في المرة الواحدة؟",
+    "expected": [
+      "OBS-02"
+    ],
+    "reason": "الحد الأقصى خريطتان لكل زائر."
+  },
+  {
+    "topic": "OBS-02",
+    "lang": "en",
+    "q": "How many days can I keep a borrowed star chart?",
+    "expected": [],
+    "reason": "The policy limits the number of charts but gives no loan period."
+  },
+  {
+    "topic": "OBS-02",
+    "lang": "en",
+    "q": "Where should I leave the star charts when I return them?",
+    "expected": [
+      "OBS-02"
+    ],
+    "reason": "Returns go in the blue tray at the map desk."
+  },
+  {
+    "topic": "OBS-02",
+    "lang": "ar",
+    "q": "هل أقدر أجدد استعارة خريطة النجوم؟",
+    "expected": [],
+    "reason": "لم تذكر سياسة الإعارة إمكانية التجديد."
+  },
+  {
+    "topic": "OBS-03",
+    "lang": "en",
+    "q": "What is the submission deadline for the visitor photo wall?",
+    "expected": [],
+    "reason": "There is no closing date for submissions."
+  },
+  {
+    "topic": "OBS-03",
+    "lang": "ar",
+    "q": "وش أكتب خلف الصورة اللي بقدمها للوحة صور الزوار؟",
+    "expected": [
+      "OBS-03"
+    ],
+    "reason": "المطلوب كتابة اسم الجرم المصوّر على ظهر الصورة."
+  },
+  {
+    "topic": "OBS-03",
+    "lang": "ar",
+    "q": "كم صورة يقدر كل زائر يشارك فيها على لوحة صور الزوار؟",
+    "expected": [],
+    "reason": "تحددت مواصفات الصورة دون تحديد عدد المشاركات لكل زائر."
+  },
+  {
+    "topic": "OBS-03",
+    "lang": "en",
+    "q": "What size print do I need for the visitor photo wall?",
+    "expected": [
+      "OBS-03"
+    ],
+    "reason": "The required landscape print measures 15 by 10 centimetres."
+  },
+  {
+    "topic": "OBS-04",
+    "lang": "ar",
+    "q": "كم ساعة تستمر جلسة رصد الشهب كاملة؟",
+    "expected": [],
+    "reason": "ذُكرت مدة فترة العد الواحدة دون تحديد مدة الجلسة كاملة."
+  },
+  {
+    "topic": "OBS-04",
+    "lang": "en",
+    "q": "How often should I log my meteor count during a watch?",
+    "expected": [
+      "OBS-04"
+    ],
+    "reason": "The log requires a count for each ten-minute interval."
+  },
+  {
+    "topic": "OBS-04",
+    "lang": "en",
+    "q": "Who collects the meteor count log after the watch?",
+    "expected": [],
+    "reason": "The instructions do not identify anyone who collects the log."
+  },
+  {
+    "topic": "OBS-04",
+    "lang": "ar",
+    "q": "إذا مرت عشر دقايق وما شفت ولا شهاب وش أكتب في سجل رصد الشهب؟",
+    "expected": [
+      "OBS-04"
+    ],
+    "reason": "يُكتب صفر عند عدم رؤية أي شهاب خلال الفترة."
+  }
+]

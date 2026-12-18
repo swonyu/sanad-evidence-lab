@@ -9,6 +9,7 @@ import re
 from collections.abc import Collection
 from decimal import Decimal
 
+from .quantities import arabic_duals, count_target
 from .text import WORDS, normalize
 
 # Query expansion uses related forms in the same language. Each entry maps
@@ -31,6 +32,7 @@ _REWRITES = {
 }
 
 _TIME_OFF = re.compile(r'\b(?:time|days?|weeks?|months?) off\b')
+LEAVE_AT = re.compile(r'\bwhere (?:can|do|should|must|may|will) (?:i|we|you|they) leave\b')
 
 
 # Only complete, supported riyal amounts are interpreted. Do not read a
@@ -115,6 +117,9 @@ def alternatives(query: str, terms: set[str], vocabulary: Collection[str]) -> se
     choices.update(t[len(prefix):] for t in terms for prefix in ('بال', 'وال', 'لل')
                    if t.startswith(prefix) and t[len(prefix):] in _WORDS)
     choices.update(period_forms(terms))
+    noun = count_target(query)
+    if noun and not noun.isascii():
+        choices.update(arabic_duals(noun))
     if re.search(r'\bمهمه عمل\b', query):
         choices.add('سفر')
     if _TIME_OFF.search(query):
@@ -206,6 +211,8 @@ _WORDS = {normalize(w): name for group in (SUBJECTS, DETAILS)
 
 def concepts(text: str) -> set[str]:
     result = set()
+    # In a destination question "leave" is a verb, not a type of absence.
+    text = LEAVE_AT.sub('drop off', text)
     # An expense bill can mean a receipt. Keep other invoices distinct.
     if re.search(r'\b(?:ال)?ايصال\b', text) and not re.search(r'\b(?:ال)?مورد\w*\b', text):
         text = re.sub(r'\bفاتوره (?:ال)?مصروف\b', 'ايصال مصروف', text)

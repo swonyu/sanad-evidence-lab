@@ -106,11 +106,19 @@ def _counted_english(noun: str, clause: str) -> bool:
     return False
 
 
+def arabic_duals(noun: str) -> set[str]:
+    """A dual can express both the requested item and its count."""
+    if noun.endswith('ه'):
+        return {noun[:-1] + ending for ending in ('تان', 'تين')}
+    stem = noun.removesuffix('ات')
+    return {stem + ending for ending in ('ان', 'ين', 'تان', 'تين')}
+
+
 def _counted_arabic(noun: str, clause: str, needs_kind: bool) -> bool:
     # Keep the noun attached to its number. A dual ending on a different
     # word, or a definite plural ending in ين, cannot supply the count.
     stem = noun.removesuffix('ات').removesuffix('ه')
-    dual = {stem + ending for ending in ('ان', 'ين', 'تان', 'تين')}
+    dual = arabic_duals(noun)
     forms = {noun, stem, stem + 'ه', stem + 'ات', stem + 'ا'}
     # A few productive broken-plural patterns, e.g. بيت / أبيات.
     if len(stem) == 3 and stem[1] in 'يو':
@@ -155,6 +163,13 @@ def count_gap(query: str, clauses: list[str], noun: str) -> str | None:
                 matched = [c for c in matched if any(w.startswith(stem) for w in WORDS.findall(c))]
     else:
         matched = [c for c in clauses if _counted_arabic(noun, c, bool(_PRONOUN.search(query)))]
+        if re.search(r'\b[اينت]ستعير\b', query):
+            matched = [c for c in matched if re.search(r'\b(?:[اينت]ستعير|(?:ال)?(?:استعاره|اعاره))\b', c)]
+            # Keep the noun's qualifier with the quantity. A loan limit on
+            # one kind of item cannot supply the limit on another kind.
+            kind = re.search(rf'\b{noun} (?:ال)?(\w+) (?:(?:اقدر|استطيع|يمكنني) )?[اينت]ستعير\b', query)
+            if kind and kind[1] not in {'اقدر', 'استطيع', 'يمكنني'}:
+                matched = [c for c in matched if re.search(rf'\b(?:ال|لل|ل)?{kind[1]}\b', c)]
     measure = _MEASURE.search(query) or _AR_MEASURE.search(query)
     if measure and (axis := _DIMENSIONS.get(measure[1])):
         matched = [c for c in matched if re.search(rf'\b(?:{axis})\b', c)]

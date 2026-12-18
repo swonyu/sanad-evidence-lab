@@ -6,7 +6,7 @@ import re
 from .quantities import UNIT as _CLOCK
 from .quantities import asks_width, count_target
 from .text import WORDS, normalize
-from .vocabulary import DETAILS, RIYAL, SUBJECTS, approval_amounts, concepts, subjects
+from .vocabulary import DETAILS, LEAVE_AT, RIYAL, SUBJECTS, approval_amounts, concepts, subjects
 from .vocabulary import alternatives as alternatives
 
 # A completed event before a direct question can provide useful context,
@@ -73,6 +73,15 @@ def subject_gap(query: str, title: str, text: str, clauses: list[str]) -> str | 
             return 'unknown_qualifier'
     # Never remove the only subject, or a subject explicitly in the question.
     specific = needed - _context_subjects(query)
+    if drop := LEAVE_AT.search(query):
+        # A heading can name the type of object. Its head noun must also
+        # occur in the instruction that supplies the place to leave it.
+        item = _object_words(query[drop.end():])
+        words = set(WORDS.findall(title + ' ' + ' '.join(clauses)))
+        if not set(item) <= words or not any(_drop_destination(item, c) for c in clauses):
+            return 'missing_location'
+        specific.discard('return')
+        needed.discard('return')
     if (specific or needed) - subjects(title + ' ' + text):
         return 'missing_subject'
     # Some objects appear in general requests for a policy list. Others
@@ -143,6 +152,16 @@ _ASSIGNMENTS = tuple(
 )
 _COLLECT = re.compile(r'\b(?:collects?|pick(?:s)? up|[اينت]ستلم(?:ون)?)\b')
 _COLLECTION = re.compile(r'\b(?:collect(?:s|ed|ion)?|pick(?:ed|s)?[ -]?up|(?:ال)?استلام|[اينت]ستلم(?:ون)?)\b')
+_COLLECT_TASK = re.compile(r'\b(?:who|which (?:team|person|department)) (?:(?:should|will|must|can) )?(?:collects?|picks? up)\b')
+_COLLECTOR = re.compile(
+    r'\b(?:\w+ (?:collects|picks up)|\w+ (?:must|will|should|can) (?:collect|pick up)|'
+    r'(?:collected|picked up) by \w+|^(?!(?:after|before|during|when|please|to|do|never|not)\b)'
+    r'(?:(?:the|our|your) )?(?:\w+ )?\w+ (?:collect|pick up))\b')
+_RENEW_REQUEST = re.compile(r'\b(?:(?:can|may|do|should) (?:i|we) renew|[ان]جدد)\b')
+_RENEWAL = re.compile(r'\b(?:renew(?:al|s|ed|ing)?|(?:ال|ل)?تجديد\w*|[اينت]جدد\w*)\b')
+_RENEW_LOAN = re.compile(
+    rf'{_RENEWAL.pattern} (?:(?:the|a|my|your|of|مده) ){{0,2}}(?:loans?|(?:ال)?(?:استعاره|اعاره))\b|'
+    rf'\b(?:loans?|(?:ال)?(?:استعاره|اعاره)) (?:can be |may be |قابله ){_RENEWAL.pattern}')
 _INDEPENDENT = re.compile(r'\b(?:independent(?:ly)?|مستقل[ها]?)\b')
 CONTACT_ADDRESS = re.compile(
     r'\b(?:e-?mail address|(?:what|which) (?:is )?(?:the )?(?:approved )?e-?mail|(?:ال)?ايميل|'
@@ -159,6 +178,14 @@ _LOCATION_ACTIONS = (
     re.compile(r'\b(?:upload(?:ed)?|submit(?:ted|ting)?|(?:ال)?(?:رفع|تقديم)|[انتيو]?(?:رفع|قدم))\b'),
     re.compile(r'\b(?:pick(?:ed)? up|collect(?:ion|ed)?|receive[sd]?|[اينت]ستلم|(?:ال)?استلام)\b'),
 )
+# In and on can introduce a deadline, condition or manner. Require a
+# recognizable destination for those prepositions, even after an article.
+_DROP_OFF = re.compile(
+    r'\b(?:return|leave|drop off) ((?:(?!(?:and|then|to|in|at|on|by)\b)\w+ ){1,7})(?:'
+    r'(?:to|at|inside|beside|near|into) (?:(?:the|a|an|our|your|their|this|that) '
+    r'(?!(?:first|last|next|same|morning|afternoon|evening)\b)\w+|reception|storage|security|home)|'
+    r'(?:in|on) (?:\w+ ){0,4}(?:desk|tray|shelf|counter|box|bin|slot|table|rack|cabinet|'
+    r'drawer|locker|office|room|hall|building|floor|station|reception|storage))\b')
 # Timing is meaningful only for the event that owns it. For instance a
 # review mentioned after a reporting instruction may have its own deadline.
 _EVENTS = (
@@ -375,12 +402,14 @@ _REPORT_CANCEL = re.compile(
 _FREQUENCY = re.compile(r'\b(?:how often|how frequently|frequency|كل كم|كم مره|دوريه)\b')
 _CADENCE = re.compile(
     r'\b(?:daily|weekly|monthly|quarterly|annually|yearly|يوميا|اسبوعيا|شهريا|سنويا|'
-    r'(?:every|each|per|once|twice|كل|مره|مرتين) (?:\w+ ){0,2}' + _CLOCK.pattern + r')\b')
+    r'(?:every|each|per|once|twice|كل|مره|مرتين) (?:\w+[ -]){0,2}' + _CLOCK.pattern + r')\b')
 _RECURRING_ACTIONS = (
     re.compile(r'\b(?:audit\w*|(?:ال)?تدقيق|[نتي]دقق)\b'),
     re.compile(r'\b(?:re-?submi\w*|submit\w* again|اعاده تقديم)\b'),
     re.compile(r'\b(?:review\w*|(?:ال)?مراجعه|[نتي]راجع)\b'),
 )
+_LOG_TASK = re.compile(r'\b(?:i|we|you|they|must|should) (?:log|record)\b')
+_LOG_ACTION = re.compile(r'\b(?:log(?:s|ged|ging)?|record(?:s|ed|ing)?)\b')
 _DOCUMENT = re.compile(r'\b(?:documents?|papers?|forms? of id|(?:ال)?(?:مستندات|وثائق|اوراق))\b')
 _PROOF = re.compile(r'\b(?:id(?:entification)? card|photo id|passport|licen[cs]e|badge|'
                     r'(?:ال)?بطاقه|جواز|رخصه)\b')
@@ -410,9 +439,51 @@ _CORRECTOR = re.compile(
     r'(?:يتولي|تتولي|علي) \w+(?: \w+)? (?:ال)?تصحيح|تصحيح \w+ (?:من )?مسؤوليه)\b')
 
 
+def _object_words(phrase: str) -> list[str]:
+    """Keep the direct object up to a qualifier or auxiliary."""
+    words = WORDS.findall(re.split(
+        r'\b(?:for|of|after|before|during|when|from|at|in|on|to|do|does|is|are|can|should|must|will)\b',
+        phrase, maxsplit=1)[0])
+    return [w for w in words if w not in {'the', 'a', 'an', 'my', 'our', 'your', 'it', 'them', 'this', 'these'}]
+
+
+def object_head(phrase: str) -> str | None:
+    words = _object_words(phrase)
+    return words[-1] if words else None
+
+
+def _drop_destination(item: list[str], clause: str) -> bool:
+    for action in _DROP_OFF.finditer(clause):
+        stated = _object_words(action[1])
+        if not item or stated == item[-1:] or (stated and stated[-1] == item[-1] and set(item) <= set(stated)):
+            return True
+    return False
+
+
+def _recorded_item(phrase: str, clause: str) -> bool:
+    requested = _object_words(phrase)
+    for action in _LOG_ACTION.finditer(clause):
+        recorded = clause[action.end():action.end() + 180]
+        if requested and requested[-1] == 'count':
+            recorded = re.sub(r'\b(?:number|count) of (\w+)\b', r'\1 count', recorded)
+        words = {w.removesuffix('s') for w in _object_words(recorded)}
+        if requested and all(w.removesuffix('s') in words for w in requested):
+            return True
+    return False
+
+
 def _field_gap(query: str, clauses: list[str], scope: set[str]) -> str | None:
     """Require the requested object beyond general references to its topic."""
     focus = question_focus(query)
+    if _RENEW_REQUEST.search(focus):
+        objects = subjects(focus) | (concepts(focus) & {'lend'})
+        renewal = _RENEW_LOAN if 'lend' in objects else _RENEWAL
+        if not any(renewal.search(c) and (not objects or objects & concepts(c)) for c in clauses):
+            return 'missing_action'
+    if task := _COLLECT_TASK.search(focus):
+        item = object_head(focus[task.end():])
+        if not any(_COLLECTOR.search(c) and (not item or item in WORDS.findall(c)) for c in clauses):
+            return 'missing_action'
     # A device requirement says nothing about a particular repository.
     if _STORE.search(query) and not any(
             _STORE.search(c) and (not _PERSONAL.search(query) or _PERSONAL.search(c)) for c in clauses):
@@ -442,9 +513,13 @@ def _field_gap(query: str, clauses: list[str], scope: set[str]) -> str | None:
             return 'missing_field'
     if _FREQUENCY.search(focus):
         actions = [action for action in _RECURRING_ACTIONS if action.search(focus)]
+        log_task = _LOG_TASK.search(focus)
         objects = scope - {'vendor'} or scope
+        # A cadence on a second instruction cannot date the first one.
+        segments = (part for c in clauses for part in re.split(r'\b(?:and|then|but)\b', c)) if log_task else clauses
         if not any(_CADENCE.search(c) and all(action.search(c) for action in actions)
-                   and (not objects or objects & subjects(c)) for c in clauses):
+                   and (not log_task or _recorded_item(focus[log_task.end():], c))
+                   and (not objects or objects & subjects(c)) for c in segments):
             return 'missing_frequency'
     if _AGE.search(focus):
         objects = subjects(focus) or scope
@@ -508,7 +583,10 @@ def clause_gap(query: str, clauses: list[str]) -> str | None:
         # A recipient can be a location for a report. Storage and submission
         # requests also need the actual operation and a destination.
         objects = scope - {'incident'} or scope
+        drop = LEAVE_AT.search(query)
         for action in _LOCATION_ACTIONS:
+            if drop and action is _LOCATION_ACTIONS[0]:
+                continue
             if action.search(query) and not any(
                     action.search(c) and _DESTINATION.search(c) and (not objects or subjects(c) & objects)
                     for c in clauses):

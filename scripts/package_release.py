@@ -14,6 +14,11 @@ ROOT = Path(__file__).resolve().parent.parent
 INCLUDE_ROOT = {'README.md','LICENSE','pyproject.toml','run.command','.gitignore','AGENTS.md'}
 DOCS = {'sanad.png','workbench.png','ARCHITECTURE.md','EXPERIMENTS.md','DETAIL_CHECKS.md','MARKET_FIT.md','RECRUITER_DEMO.md','RESEARCH_BRIEF.md','REVIEW_ROUNDS.md','CORE_REVIEW_V03.md','EVALUATION_REVIEW_V03.md','SECURITY_REVIEW_V03.md','UI_REVIEW_V03.md','FINE_UI_REVIEW_V04.md','SELECTOR_REVIEW.md','SELECTOR_RUN_V04.md'}
 DATA = {'build_fixture.py','README.md','corpus.json','evaluation.json','challenge.json','detail_checks.tsv','detail_regression.tsv','detail_depth.tsv','detail_context.tsv','detail_followup.tsv','detail_transfer.tsv','detail_scenarios.tsv','quality-gates.json','selector_judgments.json'}
+POLICY_FILES = {
+    'museum': {'corpus.json', 'questions.tsv'},
+    'radio': {'corpus.json', 'questions.tsv'},
+    'observatory': {'book.json', 'cases.json'},
+}
 STATIC = {'index.html','app.js','style.css'}
 ARTIFACTS = {'experiments.json','ui-v03-qa.json','ui-v04-qa.json','ui-provenance-qa.json','evaluation.json','local-model-diagnostics.json','local-model-smoke.json','ui-smoke.json','ui-critique-rounds.json','ui-extension-qa.json','release-verification.json'}
 SECRET = re.compile(r'(?:sk-[A-Za-z0-9]{24,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[A-Z0-9]{16}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)')
@@ -31,8 +36,8 @@ def selected_files():
         code = direct and ((parts[0] in {'sanad','tests'} and path.suffix == '.py') or (parts[0] == 'scripts' and path.name in {'verify.sh','package_release.py','browser_review.mjs'}))
         listed = direct and ((parts[0] == 'docs' and path.name in DOCS) or (parts[0] == 'data' and path.name in DATA) or (parts[0] == 'artifacts' and path.name in ARTIFACTS))
         static = len(parts) == 3 and parts[:2] == ('sanad','static') and path.name in STATIC
-        policy_fixture = (len(parts) == 3 and parts[0] == 'data' and parts[1] in {'museum', 'radio'}
-                          and path.name in {'corpus.json', 'questions.tsv'})
+        policy_fixture = (len(parts) == 3 and parts[0] == 'data'
+                          and path.name in POLICY_FILES.get(parts[1], ()))
         browser_test = len(parts) == 3 and parts[:2] == ('tests', 'browser') and path.name in {'fine_contracts.mjs', 'regression_v03.mjs'}
         selector_artifact = len(parts) == 3 and parts[:2] == ('artifacts', 'selector-v04-public') and path.name in {'plan.json', 'report.json'}
         if code or listed or static or policy_fixture or browser_test or selector_artifact or str(relative) in INCLUDE_ROOT or str(relative) in {'.github/workflows/checks.yml', '.github/workflows/verify.yml'}:

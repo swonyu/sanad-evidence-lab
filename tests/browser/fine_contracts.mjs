@@ -552,8 +552,7 @@ export async function runFineReviews({ browser, base, root, engine }) {
           );
         }
       } else
-        item.pdf_generation =
-          "Not available for this engine; CSS assertions only.";
+        item.pdf_generation = "Not available for this engine; CSS assertions only.";
       await p.emulateMedia({ media: "screen" });
       await p.getByRole("tab", { name: "Sources 03" }).click();
       const first = p.locator(".source-document").first();
@@ -570,6 +569,7 @@ export async function runFineReviews({ browser, base, root, engine }) {
         "Print media does not alter source disclosure state",
         (await first.getAttribute("open")) !== null,
       );
+      await printArabicEvidence(p, check, item, engine, docs, ask);
     },
   );
 
@@ -956,4 +956,80 @@ export async function runFineReviews({ browser, base, root, engine }) {
     "regression",
   );
   return results;
+}
+
+async function printArabicEvidence(p, check, item, engine, docs, ask) {
+  const question = "وش اسوي لو اللابتوب ضاع؟";
+  const source = docs.documents.find((doc) => doc.id === "SEC-01");
+  const field = p.locator("#question");
+  await p.getByRole("tab", { name: "Ask 01" }).click();
+  await p.emulateMedia({ media: "print" });
+  check("An empty workspace still prints the question form", await field.isVisible());
+  await p.emulateMedia({ media: "screen" });
+  await field.fill(question);
+  await ask(p);
+  await field.fill("Unsubmitted draft");
+  await p.emulateMedia({ media: "print" });
+  await p.evaluate(() => document.fonts.ready);
+  const result = p.locator("#answer-content");
+  check(
+    "Print the submitted question and complete original passage without the next draft",
+    !(await field.isVisible()) &&
+      (await result.locator(".answer-question").innerText()) === question &&
+      (await result.locator(".answer-text").innerText()) === source.text_ar &&
+      (await result.locator(".citation-id").innerText()).includes(source.id),
+  );
+  check(
+    "The Arabic answer and citation fit their print containers",
+    await result.locator(".answer-text, .citation, .citation-id").evaluateAll(
+      (nodes) => nodes.length === 3 && nodes.every((node) =>
+        node.clientWidth > 0 && node.scrollWidth <= node.clientWidth + 1 &&
+        node.clientHeight > 0 && node.scrollHeight <= node.clientHeight + 1),
+    ),
+  );
+  await p.emulateMedia({ media: "screen" });
+  await field.fill("   ");
+  await p.locator("#ask-button").click();
+  const error = p.locator("#query-error");
+  await error.waitFor({ state: "visible" });
+  await field.fill("Unsubmitted draft after validation");
+  check("The replacement draft leaves the validation error visible", await error.isVisible());
+  await p.emulateMedia({ media: "print" });
+  check(
+    "A validation error cannot print the draft or controls beside the earlier answer",
+    !(await p.locator("#query-form").isVisible()) &&
+      (await result.locator(".answer-question").innerText()) === question &&
+      (await result.locator(".answer-text").innerText()) === source.text_ar,
+  );
+  if (engine === "chromium") {
+    for (const format of ["A4", "Letter"]) {
+      const pdf = await p.pdf({ format, printBackground: false });
+      check(`${format} answer PDF generated`, pdf.subarray(0, 5).toString() === "%PDF-");
+      const extracted = spawnSync(
+        process.env.SANAD_PDFTOTEXT || "pdftotext", ["-", "-"],
+        { input: pdf, maxBuffer: 10 * 1024 * 1024, timeout: 15000 },
+      );
+      if (extracted.error?.code === "ENOENT" && !process.env.SANAD_PDFTOTEXT) {
+        item.answer_pdf_text = "Not run: optional pdftotext is not installed.";
+        continue;
+      }
+      // Drop only the final page terminator. A blank last page is still a failure.
+      const pages = (extracted.stdout?.toString("utf8") || "").replace(/\f$/, "").split("\f");
+      const text = pages[0].replace(/\p{Bidi_Control}/gu, "").replace(/\s+/g, " ");
+      check(
+        `${format} keeps the Arabic answer searchable on one page`,
+        extracted.status === 0 && pages.length === 1 &&
+          ["اللابتوب", "خلال", "البلاغ", "لا تشارك", "60", "SEC-01", source.version]
+            .every((term) => text.includes(term)) &&
+          text.includes("not a verified answer") && !text.includes("Unsubmitted draft"),
+        { pages: pages.length, exit_code: extracted.status },
+      );
+    }
+  }
+  await p.emulateMedia({ media: "screen" });
+  check(
+    "Leaving print restores the editor and unsent text",
+    (await field.isVisible()) && (await error.isVisible()) &&
+      (await field.inputValue()) === "Unsubmitted draft after validation",
+  );
 }
