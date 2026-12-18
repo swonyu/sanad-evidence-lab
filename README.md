@@ -49,6 +49,8 @@ The [museum and radio questions](docs/EXPERIMENTS.md#two-new-policy-collections)
 
 **هل أقدر أجدد استعارة خريطة النجوم؟** The [observatory](docs/EXPERIMENTS.md#can-i-renew-the-loan) lets each visitor borrow two charts. It says nothing about renewals. The first run cited that policy anyway. Hybrid search passed 10 of 16 new questions on that run. After the fixes all 16 passed. [Change the policy facts](tests/test_observatory.py) to see which answers should change.
 
+A theatre policy gives the ribbon color but leaves out its width. Sanad initially got both questions wrong. The [theatre test](docs/EXPERIMENTS.md#what-color-is-the-ribbon) shows the first 18/24 result and the 24/24 replay after the fix.
+
 ## Reproduce the checks
 
 Run the [comparison tests](tests/test_compare.py) from the project directory with Python alone.

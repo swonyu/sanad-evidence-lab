@@ -4,12 +4,21 @@ from __future__ import annotations
 import re
 from collections.abc import Collection
 
+from .quantities import (
+    DIMENSION_QUESTION,
+    count_gap,
+    count_pronoun,
+    count_target,
+    dimension_stated,
+    requested_unit,
+)
 from .quantities import UNIT as _UNIT
-from .quantities import count_gap, count_pronoun, count_target, requested_unit
 from .requirements import (
     CONTACT_ADDRESS,
+    affirmative_parts,
     clause_gap,
     domestic_booking,
+    item_pattern,
     object_head,
     question_focus,
     requested_duration,
@@ -108,6 +117,16 @@ _ATTRIBUTE = re.compile(
     r'\b(?:وش|ايش|ما|اي|كم) (?:(?:هو|هي) )?(?:ال)?'
     r'(لون|مقاس|حجم|وزن|سعه|دقه|مقياس|عرض(?! سعر)|ارتفاع|عمق|قطر|حراره)\b')
 _AR_CHOICE = re.compile(r'\b[لب]?اي (\w+)\b')
+_NUMBERING_START = re.compile(
+    r'\b(?:من اي رقم|باي رقم|ما اول رقم في) (?:[نيت]بدا )?(?:ال)?ترقيم (.+)')
+_COLOUR = (
+    r'(?:red|green|blue|yellow|orange|purple|pink|violet|brown|black|white|gr[ae]y|'
+    r'gold|silver|beige|teal|turquoise|indigo|amber|navy|maroon|cyan|magenta|'
+    r'mauve|lavender|lilac|crimson|scarlet|coral|ivory|olive|lime|tan)')
+_AR_COLOUR = (
+    r'(?:احمر|حمراء|اخضر|خضراء|ازرق|زرقاء|اصفر|صفراء|ابيض|بيضاء|اسود|سوداء|'
+    r'(?:برتقالي|بنفسجي|وردي|بني|رمادي|ذهبي|فضي|فيروزي|كحلي|ارجواني)ه?)')
+_LIGHT_ACTION = re.compile(r'\b(flash|blink|glow|shine|turn)\b')
 _GENERAL_CHOICES = set('قسم فريق جهه شخص يوم ساعه وقت وحده نوع مكتب طريقه مرحله تاريخ'.split())
 _DIMENSION_PAIR = re.compile(
     r'\b\d+(?:\.\d+)?\s*(?:by|x|×)\s*\d+(?:\.\d+)?\s*'
@@ -123,20 +142,61 @@ def _required_dimensions(item: str, facts: list[str]) -> bool:
     return any(instruction.search(c) for c in facts)
 
 
+def _named_colour(phrase: str, arabic: bool, facts: list[str]) -> bool:
+    """A named colour can qualify an object directly or describe its light output."""
+    if arabic:
+        item = re.split(r'\b(?:في|عند|قبل|بعد|اذا)\b|[؟?.،]', phrase, maxsplit=1)[0].strip()
+        if not item:
+            return False
+        named = rf'{re.escape(item)} (?:هو |هي |باللون )?(?:ال)?{_AR_COLOUR}'
+    else:
+        action = _LIGHT_ACTION.search(phrase)
+        item = item_pattern(phrase[:action.start()] if action else phrase)
+        if not item:
+            return False
+        if action:
+            named = rf'{item} (?:(?:must|should|will) )?{action[1]}(?:es|s)? {_COLOUR}'
+        else:
+            named = rf'{_COLOUR} {item}|{item} (?:is|are|must be|should be) {_COLOUR}'
+    pattern = re.compile(rf'\b(?:{named})\b')
+    return any(pattern.search(c) for c in affirmative_parts(facts))
+
+
+def _numbering_start(phrase: str, facts: list[str]) -> bool:
+    """A sequence can start at a single digit. Keep its object with the starting value."""
+    item = re.split(r'\b(?:في|عند|قبل|بعد|اذا)\b|[؟?.،]', phrase, maxsplit=1)[0].strip()
+    if not item:
+        return False
+    start = re.compile(
+        rf'\b(?:[يتن]?رقم|(?:ال)?ترقيم) {re.escape(item)} (?:ابتداء )?(?:من (?:الرقم )?|بالرقم )\d+\b'
+        rf'(?! (?:{_UNIT.pattern}|{_MONEY.pattern}))')
+    return any(start.search(c) for c in affirmative_parts(facts))
+
+
 def _missing_field(query: str, source: set[str], facts: list[str]) -> bool:
     body = ' '.join(facts)
     # A specific object requested by name needs more than surrounding topic words.
     # Broad requests for lists or instructions can be answered without repeating
     # the generic noun (e.g. "which documents" can be a list of documents).
+    if axis := DIMENSION_QUESTION.search(query):
+        if not dimension_stated(axis[1], item_pattern(query[axis.end():]), affirmative_parts(facts)):
+            return True
     if attribute := _ATTRIBUTE.search(query):
         field = attribute[1] or attribute[2]
-        if not requested_unit(query) and not re.search(rf'\b(?:ال)?{field}\b', body):
+        if field in {'color', 'colour', 'لون'}:
+            if not _named_colour(query[attribute.end():], field == 'لون', facts):
+                return True
+        elif not requested_unit(query) and not re.search(rf'\b(?:ال)?{field}\b', body):
             item = object_head(query[attribute.end():])
             if field != 'size' or not item or not _required_dimensions(item, facts):
                 return True
-    if (choice := _AR_CHOICE.search(query)) and not CONTACT_ADDRESS.search(query):
+    numbering = _NUMBERING_START.search(query)
+    if numbering:
+        if not _numbering_start(numbering[1], facts):
+            return True
+    elif (choice := _AR_CHOICE.search(query)) and not CONTACT_ADDRESS.search(query):
         noun = choice[1]
-        if (noun not in _GENERAL_CHOICES and noun not in source
+        if (noun != 'لون' and noun not in _GENERAL_CHOICES and noun not in source
                 and not re.search(rf'\b(?:[بل]ال|لل|ال|[لب])?{noun}\b', body)):
             return True
     focus = re.search(
@@ -144,7 +204,7 @@ def _missing_field(query: str, source: set[str], facts: list[str]) -> bool:
         r'(\w+)(?: (\w+) (?=(?:can|do|does|should|must|is|are|will)\b))?', query)
     # Formats, channels and email addresses need concrete values, checked in clause_gap.
     if (focus and not CONTACT_ADDRESS.match(query, focus.start())
-            and not re.match(r'which (?:(?:file|approved) )?(?:formats?|channels?|file types?)\b', query[focus.start():])):
+            and not re.match(r'which (?:(?:file|approved) )?(?:formats?|channels?|file types?|colou?r)\b', query[focus.start():])):
         for word in focus.groups():
             if not word or word in _GENERIC_FIELDS or word.removesuffix('s') in _GENERIC_FIELDS:
                 continue
@@ -154,10 +214,11 @@ def _missing_field(query: str, source: set[str], facts: list[str]) -> bool:
         return '@' not in body
     call_number = re.search(r'\bnumber\b', query)
     call_number = call_number and re.search(r'\b(?:call|dial|phone|telephone|extension)\b', query)
-    if call_number or re.search(r'\b(?:رقم|number of the|which number|account number)\b', query):
+    if call_number or (not numbering and re.search(r'\b(?:رقم|number of the|which number|account number)\b', query)):
         # A long number alone could be a price, an employee count or a date.
         # Require an identifier label and exclude amounts and time quantities.
         stripped = re.sub(_MONEY.pattern + r'\s*\d+|\d+\s*(?:' + _MONEY.pattern + '|' + _UNIT.pattern + ')', '', body)
+        stripped = re.sub(r'\bمن \d+ الي \d+\b', '', stripped)
         return not re.search(r'\b(?:رقم|هاتف|اتصل|phone|call|extension|number)\b[^.;؛\d]{0,50}\d{3,}', stripped)
     named = re.search(r'\b(?:اسم|name of the|location of the|where is the) (\w+)', query)
     return bool(named and set(tokenize(named[1], True)) - source)

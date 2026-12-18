@@ -26,10 +26,15 @@ _AR_MEASURE = re.compile(
 # The unit alone cannot distinguish two axes, e.g. height and width.
 _DIMENSIONS = {
     'width': r'width|wide', 'height': r'height|high|tall', 'length': r'length|long',
-    'depth': r'depth|deep', 'diameter': 'diameter',
+    'depth': r'depth|deep', 'diameter': 'diameter', 'thickness': r'thickness|thick',
     'عرض': r'(?:ب|يبلغ )?عرض(?:ه|ها)?', 'ارتفاع': r'(?:ب)?ارتفاع(?:ه|ها)?',
     'طول': r'(?:ب)?طول(?:ه|ها)?', 'عمق': r'(?:ب)?عمق(?:ه|ها)?', 'قطر': r'(?:ب)?قطر(?:ه|ها)?',
 }
+# "How high" and "how long" can ask for a price or a time.
+DIMENSION_QUESTION = re.compile(r'\bhow (wide|tall|deep|thick)\b')
+_LENGTH = (
+    rf'(?:\d+(?:\.\d+)?|{_NUMBER.pattern})[ -]*'
+    r'(?:mm|cm|m|km|ft|inches|inch|feet|foot|pixels?|(?:milli|centi|kilo)?met(?:er|re)s?)\b')
 _AR_COUNT = re.compile(r'\b[وب]?كم (?:عدد )?(\w+)')
 # These introduce an amount, a duration, or a clause rather than a count noun.
 _AR_OTHER = set(
@@ -47,6 +52,22 @@ _PERIODS = tuple(
     for en, adverb, ar in (('day', 'daily|يوميا', 'يوم'), ('week', 'weekly|اسبوعيا', 'اسبوع'),
                            ('month', 'monthly|شهريا', 'شهر'), ('year', 'yearly|annually|سنويا', 'سنه'))
 )
+
+
+def dimension_stated(adjective: str, item: str, clauses: list[str]) -> bool:
+    """Require a physical unit on the requested item and axis, even if the question omits it."""
+    if not item:
+        return False
+    axis, forms = next((axis, forms) for axis, forms in _DIMENSIONS.items()
+                       if re.fullmatch(forms, adjective))
+    value = rf'(?:(?:at least|at most|exactly|up to|(?:no|not) (?:more|less) than) )?{_LENGTH}'
+    predicate = r'(?:is|are|measures?|must be|should be) '
+    stated = re.compile(
+        rf'\b(?:{item} {predicate}{value}[ -](?:{forms})|'
+        rf'{value}[ -](?:{forms}) {item}|'
+        rf'{axis} of (?:the )?{item} {predicate}{value}|'
+        rf'{item} (?:has |have )?(?:a )?{axis} (?:of |is )?{value})\b')
+    return any(stated.search(c) for c in clauses)
 
 
 def asks_width(query: str, start: int) -> bool:

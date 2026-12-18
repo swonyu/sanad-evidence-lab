@@ -157,6 +157,9 @@ _COLLECTOR = re.compile(
     r'\b(?:\w+ (?:collects|picks up)|\w+ (?:must|will|should|can) (?:collect|pick up)|'
     r'(?:collected|picked up) by \w+|^(?!(?:after|before|during|when|please|to|do|never|not)\b)'
     r'(?:(?:the|our|your) )?(?:\w+ )?\w+ (?:collect|pick up))\b')
+_DUTY = re.compile(r'\bwhose (?:job|duty|responsibility|task) is it to (\w+) ')
+_DIRECT_DUTY = re.compile(r'\bwho (?:(?:should|must|will|can|may) )?(seal|change|replace|wrap|stamp|pack|label)s? ')
+_REPLACE_TASK = re.compile(r'\b(?:مين|من) [يت](?:بدل|ستبدل|غير) ')
 _RENEW_REQUEST = re.compile(r'\b(?:(?:can|may|do|should) (?:i|we) renew|[ان]جدد)\b')
 _RENEWAL = re.compile(r'\b(?:renew(?:al|s|ed|ing)?|(?:ال|ل)?تجديد\w*|[اينت]جدد\w*)\b')
 _RENEW_LOAN = re.compile(
@@ -452,6 +455,30 @@ def object_head(phrase: str) -> str | None:
     return words[-1] if words else None
 
 
+def item_pattern(phrase: str) -> str:
+    """Keep noun modifiers. A location may be implicit, but a conflicting location is a mismatch."""
+    phrase = re.sub(r'^(?:(?:should|must|can|is|are|be|of|the|a|an|my|our|your) )+', '', phrase.strip())
+    phrase = re.split(r'\b(?:do|does|should|must|can|be|is|are|during|when|for|if|before|after)\b|[?.!,]',
+                      phrase, maxsplit=1)[0].strip()
+    item, *place = re.split(r'\b(on|in|of|at)\b', phrase, maxsplit=1)
+    target = re.escape(item.strip())
+    if place and target:
+        location = re.sub(r'^(?:a|an|the) ', '', place[1].strip())
+        target += rf'(?: {place[0]} (?:(?:a|an|the) )?{re.escape(location)}|(?! (?:on|in|of|at)\b))'
+    return target
+
+
+_NEGATIVE = re.compile(
+    r"\b(?:(?:no|not)(?! (?:more|less) than\b)|never|avoid|without|cannot|\w+n['’]t|"
+    r"لا|لم|لن|ليس|ليست|بدون|تجنب|يمنع)\b")
+
+
+def affirmative_parts(clauses: list[str]) -> list[str]:
+    """Keep an assignment before a restriction, e.g. 'Clerks pack the files without tape'."""
+    return [_NEGATIVE.split(part, maxsplit=1)[0].strip() for clause in clauses
+            for part in re.split(r'[,،]|\b(?:but|instead|بل|لكن)\b', clause)]
+
+
 def _drop_destination(item: list[str], clause: str) -> bool:
     for action in _DROP_OFF.finditer(clause):
         stated = _object_words(action[1])
@@ -472,9 +499,51 @@ def _recorded_item(phrase: str, clause: str) -> bool:
     return False
 
 
+def _duty_assigned(verb: str, phrase: str, clauses: list[str]) -> bool:
+    """Match a transitive action with an explicit actor and the requested object."""
+    item = item_pattern(phrase)
+    if not item:
+        return False
+    item = rf'(?:(?:the|a|an|our|your) )?{item}'
+    stem = verb.removesuffix('e')
+    if re.fullmatch(r'[^aeiou]+[aeiou][bdgmnprt]', verb):
+        stem += verb[-1]
+    past = stem + 'ed'
+    gerund = stem + 'ing'
+    actor = r'(?!(?:can|may|must|will|should|to|for|and|then|please|do|always|sometimes)\b)\w+'
+    plural = r'(?!(?:always|sometimes|afterwards|otherwise|this|is|has|does)\b)(?:\w+s|staff|personnel)'
+    # "By" also introduces deadlines and methods, e.g. "by hand".
+    passive_actor = (
+        rf'(?!(?:(?:the|a|an|early|late) ){{0,2}}(?:\d|{_WEEKDAY.pattern}|(?:hand|machine|mail|post|'
+        rf'noon|midnight|morning|evening|tomorrow|tonight|end|start|close|closing|next|each|every)\b)){actor}')
+    assigned = re.compile(
+        rf'\b(?:{actor} (?:{verb}(?:s|es)|(?:must|should|will|can|may) {verb}|'
+        rf'(?:is|are) responsible for {gerund}) {item}|'
+        rf'{plural} {verb} {item}|'
+        rf'{item} (?:(?:is|are|must be|should be) )?{past} by {passive_actor})\b')
+    return any(assigned.search(c) for c in affirmative_parts(clauses))
+
+
+def _replacement_assigned(phrase: str, clauses: list[str]) -> bool:
+    """Arabic allows the actor before or after the verb. An imperative supplies no actor."""
+    item = re.split(r'\b(?:في|علي|عند|اذا|بعد|قبل|كل|حين|لما)\b|[؟?.،]', phrase, maxsplit=1)[0].strip()
+    if not item:
+        return False
+    verb = r'[يت](?:بدل|ستبدل|غير)'
+    actor = r'(?!(?:ثم|عند|اذا|بعد|قبل|ان|عندما|كل|يجب)\b)\w+'
+    assigned = re.compile(rf'\b(?:{verb} {actor}(?: ال\w+){{0,2}}|{actor} {verb}) {re.escape(item)}\b')
+    return any(assigned.search(c) for c in affirmative_parts(clauses))
+
+
 def _field_gap(query: str, clauses: list[str], scope: set[str]) -> str | None:
     """Require the requested object beyond general references to its topic."""
     focus = question_focus(query)
+    if duty := _DUTY.search(focus) or _DIRECT_DUTY.search(focus):
+        if not _duty_assigned(duty[1], focus[duty.end():], clauses):
+            return 'missing_action'
+    if replacement := _REPLACE_TASK.search(focus):
+        if not _replacement_assigned(focus[replacement.end():], clauses):
+            return 'missing_action'
     if _RENEW_REQUEST.search(focus):
         objects = subjects(focus) | (concepts(focus) & {'lend'})
         renewal = _RENEW_LOAN if 'lend' in objects else _RENEWAL

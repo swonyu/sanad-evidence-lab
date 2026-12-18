@@ -1,0 +1,79 @@
+{
+  "name": "Copper Finch Community Theatre | مسرح العصفور النحاسي المجتمعي",
+  "version": "stage-1",
+  "synthetic": true,
+  "documents": [
+    {
+      "id": "STG-01",
+      "title": "Costume hat boxes",
+      "title_ar": "صناديق قبعات الأزياء",
+      "section": "Theatre",
+      "version": "stage-1",
+      "language": "ar + en",
+      "synthetic": true,
+      "text_en": "Pack no more than two hats in a round box. Tie a purple ribbon around the handle if the hats belong to different characters. Write the character names inside the lid.",
+      "text_ar": "ضع قبعتين على الأكثر في كل صندوق دائري. إذا كانت القبعتان لشخصيتين مختلفتين، فاربط شريطًا بنفسجيًا حول المقبض. اكتب أسماء الشخصيات على الجهة الداخلية للغطاء.",
+      "text": "Costume hat boxes\nPack no more than two hats in a round box. Tie a purple ribbon around the handle if the hats belong to different characters. Write the character names inside the lid.\n\nصناديق قبعات الأزياء\nضع قبعتين على الأكثر في كل صندوق دائري. إذا كانت القبعتان لشخصيتين مختلفتين، فاربط شريطًا بنفسجيًا حول المقبض. اكتب أسماء الشخصيات على الجهة الداخلية للغطاء."
+    },
+    {
+      "id": "STG-02",
+      "title": "Backstage cue light checks",
+      "title_ar": "فحص مصابيح الإشارة خلف الكواليس",
+      "section": "Theatre",
+      "version": "stage-1",
+      "language": "ar + en",
+      "synthetic": true,
+      "text_en": "Before each rehearsal, the stage manager tests each cue light with three short flashes. A crew member in the wings confirms the test by raising a white card. Record the result in the rehearsal log.",
+      "text_ar": "قبل كل بروفة، يختبر مدير المسرح كل مصباح إشارة بثلاث ومضات قصيرة. يؤكد أحد أفراد الطاقم في جانب الخشبة إجراء الاختبار برفع بطاقة بيضاء. سجّل النتيجة في سجل البروفات.",
+      "text": "Backstage cue light checks\nBefore each rehearsal, the stage manager tests each cue light with three short flashes. A crew member in the wings confirms the test by raising a white card. Record the result in the rehearsal log.\n\nفحص مصابيح الإشارة خلف الكواليس\nقبل كل بروفة، يختبر مدير المسرح كل مصباح إشارة بثلاث ومضات قصيرة. يؤكد أحد أفراد الطاقم في جانب الخشبة إجراء الاختبار برفع بطاقة بيضاء. سجّل النتيجة في سجل البروفات."
+    },
+    {
+      "id": "STG-03",
+      "title": "Capes on the costume rack",
+      "title_ar": "تعليق العباءات على حامل الأزياء",
+      "section": "Theatre",
+      "version": "stage-1",
+      "language": "ar + en",
+      "synthetic": true,
+      "text_en": "Arrange the capes in order of first appearance on stage. Hang up to six capes on each rack. Clip a portrait of the character to the hanger of each reversible cape.",
+      "text_ar": "رتّب العباءات حسب أول ظهور لكل منها على الخشبة. علّق ست عباءات على الأكثر على كل حامل. ثبّت صورة الشخصية بمشبك على شمّاعة كل عباءة يمكن ارتداؤها على الوجهين.",
+      "text": "Capes on the costume rack\nArrange the capes in order of first appearance on stage. Hang up to six capes on each rack. Clip a portrait of the character to the hanger of each reversible cape.\n\nتعليق العباءات على حامل الأزياء\nرتّب العباءات حسب أول ظهور لكل منها على الخشبة. علّق ست عباءات على الأكثر على كل حامل. ثبّت صورة الشخصية بمشبك على شمّاعة كل عباءة يمكن ارتداؤها على الوجهين."
+    },
+    {
+      "id": "STG-04",
+      "title": "Prop letters and envelopes",
+      "title_ar": "رسائل العرض ومظاريفها",
+      "section": "Theatre",
+      "version": "stage-1",
+      "language": "ar + en",
+      "synthetic": true,
+      "text_en": "For each letter read on stage, prepare four identical copies. Place each copy in its own envelope and pencil the scene number on the back. Keep the sealed envelopes in the green tray on the prop table.",
+      "text_ar": "جهّز أربع نسخ متطابقة من كل رسالة تُقرأ على الخشبة. ضع كل نسخة في مظروف مستقل واكتب رقم المشهد بقلم رصاص على ظهر المظروف. احفظ المظاريف المغلقة في الصينية الخضراء على طاولة الإكسسوارات المسرحية.",
+      "text": "Prop letters and envelopes\nFor each letter read on stage, prepare four identical copies. Place each copy in its own envelope and pencil the scene number on the back. Keep the sealed envelopes in the green tray on the prop table.\n\nرسائل العرض ومظاريفها\nجهّز أربع نسخ متطابقة من كل رسالة تُقرأ على الخشبة. ضع كل نسخة في مظروف مستقل واكتب رقم المشهد بقلم رصاص على ظهر المظروف. احفظ المظاريف المغلقة في الصينية الخضراء على طاولة الإكسسوارات المسرحية."
+    },
+    {
+      "id": "STG-05",
+      "title": "Wig stand labels",
+      "title_ar": "بطاقات حوامل الشعر المستعار",
+      "section": "Theatre",
+      "version": "stage-1",
+      "language": "ar + en",
+      "synthetic": true,
+      "text_en": "Number the wig stands from 11 through 18. Slip the role name into the front pocket of each stand. When two actors share a role, add a separate card with the performer’s initials for that night.",
+      "text_ar": "رقّم حوامل الشعر المستعار من 11 إلى 18. ضع اسم الدور في الجيب الأمامي لكل حامل. إذا تناوب ممثلان على الدور نفسه، فأضف بطاقة مستقلة تحمل الأحرف الأولى من اسم الممثل الذي يؤدي الدور تلك الليلة.",
+      "text": "Wig stand labels\nNumber the wig stands from 11 through 18. Slip the role name into the front pocket of each stand. When two actors share a role, add a separate card with the performer’s initials for that night.\n\nبطاقات حوامل الشعر المستعار\nرقّم حوامل الشعر المستعار من 11 إلى 18. ضع اسم الدور في الجيب الأمامي لكل حامل. إذا تناوب ممثلان على الدور نفسه، فأضف بطاقة مستقلة تحمل الأحرف الأولى من اسم الممثل الذي يؤدي الدور تلك الليلة."
+    },
+    {
+      "id": "STG-06",
+      "title": "Wind machine rehearsal slots",
+      "title_ar": "حجز آلة مؤثرات الرياح للبروفات",
+      "section": "Theatre",
+      "version": "stage-1",
+      "language": "ar + en",
+      "synthetic": true,
+      "text_en": "Reserve the wind machine in eight-minute slots. Enter the scene title in the blue booking notebook beside the sound desk. Mark a cancelled slot with a star so another scene can use it.",
+      "text_ar": "احجز آلة مؤثرات الرياح على فترات مدة كل منها ثماني دقائق. دوّن عنوان المشهد في دفتر الحجز الأزرق بجوار طاولة الصوت. ضع نجمة على الفترة الملغاة ليتاح استخدامها لمشهد آخر.",
+      "text": "Wind machine rehearsal slots\nReserve the wind machine in eight-minute slots. Enter the scene title in the blue booking notebook beside the sound desk. Mark a cancelled slot with a star so another scene can use it.\n\nحجز آلة مؤثرات الرياح للبروفات\nاحجز آلة مؤثرات الرياح على فترات مدة كل منها ثماني دقائق. دوّن عنوان المشهد في دفتر الحجز الأزرق بجوار طاولة الصوت. ضع نجمة على الفترة الملغاة ليتاح استخدامها لمشهد آخر."
+    }
+  ]
+}

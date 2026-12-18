@@ -34,7 +34,7 @@ False version_or_hash_mismatch
 
 For **وش اسوي لو اللابتوب ضاع؟**, plain BM25 finds no matching terms. The [Arabic rules](../sanad/retrieval.py#L18-L37) turn `اللابتوب` into `جهاز` and `ضاع` into `فقدان`. Look at `lost["results"][1]["trace"]["matched_terms"]` to see all three matches.
 
-For **كم قيمة غرامة فقدان الجهاز؟**, BM25 finds the device policy. Hybrid search finds it too, then the [charge check](../sanad/details.py#L265-L296) flags `missing_charge`. The [engine](../sanad/engine.py#L196-L207) puts `SEC-01` in `related_sources` and leaves `citations` empty. A client can still link to that policy for inspection. The [comparison tests](../tests/test_compare.py#L48-L65) check that the excerpt stays out of the answer.
+For **كم قيمة غرامة فقدان الجهاز؟**, BM25 finds the device policy. Hybrid search finds it too, then the [charge check](../sanad/details.py#L326-L357) flags `missing_charge`. The [engine](../sanad/engine.py#L196-L207) puts `SEC-01` in `related_sources` and leaves `citations` empty. A client can still link to that policy for inspection. The [comparison tests](../tests/test_compare.py#L48-L65) check that the excerpt stays out of the answer.
 
 The last two lines check the same citation with its original hash and then 64 zeroes. Only the first matches. If a real check fails after the handbook changes, run the question again and review the new passage before citing it.
 
@@ -73,7 +73,7 @@ A direct question can follow an introductory statement. In **بأباشر الأ
 
 For a question about an account recovery document, a general instruction to verify identity does not name an acceptable document. For a question about final resolution of a complaint, the acknowledgment deadline is insufficient. [Changed policy tests](../tests/test_requirements.py) give the search a distractor and add the requested fact to the opposite language. Only after adding it to the displayed paragraph should the answer change. These checks depend on specific vocabulary and common grammatical forms.
 
-The handbook lists roles and has no staff directory. Ask **من يوافق على التعويض المالي للعميل؟** and the hybrid search returns the policy that requires approval from the operations manager. Ask **ما اسم مدير العمليات؟** and it withholds the passage. The [identity check](../sanad/details.py#L88-L101) declines recognized requests for a person's name even if you load a different handbook containing names. It can miss other ways of asking.
+The handbook lists roles and has no staff directory. Ask **من يوافق على التعويض المالي للعميل؟** and the hybrid search returns the policy that requires approval from the operations manager. Ask **ما اسم مدير العمليات؟** and it withholds the passage. The [identity check](../sanad/details.py#L97-L110) declines recognized requests for a person's name even if you load a different handbook containing names. It can miss other ways of asking.
 
 The [detail tests](../tests/test_details.py) also cover employment terms and payroll. A temporary permit says nothing about temporary employees. A salary certificate says nothing about deductions. The checks look for worker categories, payroll terms and deduction wording in the displayed text. Words in the same paragraph can refer to separate events, so a match alone cannot establish that one event triggered a deduction.
 

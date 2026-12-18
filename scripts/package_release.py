@@ -18,6 +18,7 @@ POLICY_FILES = {
     'museum': {'corpus.json', 'questions.tsv'},
     'radio': {'corpus.json', 'questions.tsv'},
     'observatory': {'book.json', 'cases.json'},
+    'theatre': {'book.json', 'cases.json'},
 }
 STATIC = {'index.html','app.js','style.css'}
 ARTIFACTS = {'experiments.json','ui-v03-qa.json','ui-v04-qa.json','ui-provenance-qa.json','evaluation.json','local-model-diagnostics.json','local-model-smoke.json','ui-smoke.json','ui-critique-rounds.json','ui-extension-qa.json','release-verification.json'}

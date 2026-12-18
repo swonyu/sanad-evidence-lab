@@ -154,3 +154,24 @@ Run the [policy tests](../tests/test_observatory.py) from the project root. They
 ```sh
 python3 -m unittest discover -s tests -p 'test_observatory.py'
 ```
+
+## What color is the ribbon?
+
+The [theatre handbook](../data/theatre/book.json) tells the crew to tie a purple ribbon to a hat box when two characters share it. Ask **What color ribbon do I use?** in that situation and the answer is in the text. Ask **How wide should the ribbon on a hat box be?** and the same paragraph gives no width. On the first run, Sanad cited it for the width and missed the color.
+
+Another pair starts with **من أي رقم نبدأ ترقيم حوامل الشعر المستعار؟** The policy gives the range 11 to 18. It says nothing about how tall to make the numbers. Sanad initially missed the starting number and supplied a citation for the height.
+
+The six policies and [24 expected results](../data/theatre/cases.json) were fixed before the first run. Twelve questions have one answer and twelve call for no citation. A match requires the exact source list. The tests also check the language of the excerpt and verify the source against the text. Generation stays off.
+
+| Hybrid search | Correct source | Correctly withheld | Arabic | English | Total |
+| - | - | - | - | - | - |
+| First run at [eceefb3](https://github.com/swonyu/sanad-evidence-lab/commit/eceefb31942322b5e994d8899fba53bd5662a058) | 10/12 | 8/12 | 10/12 | 8/12 | 18/24 |
+| After the fixes | 12/12 | 12/12 | 12/12 | 12/12 | 24/24 |
+
+Each row held at one, three and five candidates per search. The same 24 questions ran three times. The second row measures regression coverage because the failures guided the changes. A new handbook can still use wording the rules miss.
+
+Run this from the project root. The [tests](../tests/test_theatre.py) also change facts in a workshop policy to check whether the answer changes with the evidence.
+
+```sh
+python3 -m unittest discover -s tests -p 'test_theatre.py'
+```

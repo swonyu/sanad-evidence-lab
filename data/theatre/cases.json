@@ -1,0 +1,194 @@
+[
+  {
+    "topic": "STG-06",
+    "lang": "ar",
+    "q": "وش أحط على حجز آلة الرياح إذا ألغيته؟",
+    "expected": [
+      "STG-06"
+    ],
+    "reason": "تُميّز الفترة الملغاة بنجمة ليتمكن مشهد آخر من استخدامها."
+  },
+  {
+    "topic": "STG-02",
+    "lang": "en",
+    "q": "How many flashes does each cue light get in the rehearsal check?",
+    "expected": [
+      "STG-02"
+    ],
+    "reason": "The stage manager tests each light with three short flashes."
+  },
+  {
+    "topic": "STG-03",
+    "lang": "ar",
+    "q": "عبايتي تنلبس على الوجهين وش اللون اللي أخليه برا وقت التعليق؟",
+    "expected": [],
+    "reason": "تتطلب العباءة ذات الوجهين صورة للشخصية على الشمّاعة دون تحديد اللون الظاهر عند التعليق."
+  },
+  {
+    "topic": "STG-04",
+    "lang": "ar",
+    "q": "كم مقاس مظروف الرسالة اللي تنقرا على المسرح بالسنتيمتر؟",
+    "expected": [],
+    "reason": "خُصّص مظروف لكل نسخة ولم تُذكر أبعاد المظروف."
+  },
+  {
+    "topic": "STG-03",
+    "lang": "ar",
+    "q": "كم عباءة يشيل الحامل الواحد حسب التعليمات؟",
+    "expected": [
+      "STG-03"
+    ],
+    "reason": "يُسمح بتعليق ست عباءات كحد أقصى على الحامل الواحد."
+  },
+  {
+    "topic": "STG-04",
+    "lang": "en",
+    "q": "How many copies of each letter read on stage do we need?",
+    "expected": [
+      "STG-04"
+    ],
+    "reason": "Each letter read on stage requires four identical copies."
+  },
+  {
+    "topic": "STG-05",
+    "lang": "en",
+    "q": "Two actors alternate in one role. What goes on the extra wig stand card?",
+    "expected": [
+      "STG-05"
+    ],
+    "reason": "The separate card carries the initials of the actor performing that night."
+  },
+  {
+    "topic": "STG-01",
+    "lang": "ar",
+    "q": "كم قبعة أقدر أحط في الصندوق الدائري كحد أقصى؟",
+    "expected": [
+      "STG-01"
+    ],
+    "reason": "الحد الأقصى قبعتان لكل صندوق دائري."
+  },
+  {
+    "topic": "STG-01",
+    "lang": "ar",
+    "q": "وين نخزن صناديق القبعات بعد العرض؟",
+    "expected": [],
+    "reason": "توضح التعليمات طريقة تعبئة الصناديق وتمييزها دون تحديد مكان تخزينها بعد العرض."
+  },
+  {
+    "topic": "STG-01",
+    "lang": "en",
+    "q": "How wide should the ribbon on a hat box be?",
+    "expected": [],
+    "reason": "The policy specifies the ribbon color and placement but gives no width."
+  },
+  {
+    "topic": "STG-02",
+    "lang": "ar",
+    "q": "كم ثانية بين كل ومضتين عند فحص مصباح الإشارة؟",
+    "expected": [],
+    "reason": "ورد عدد الومضات ووُصفت بأنها قصيرة، ولم يُحدّد الفاصل الزمني بينها."
+  },
+  {
+    "topic": "STG-01",
+    "lang": "en",
+    "q": "Two characters share a hat box. What color ribbon do I use?",
+    "expected": [
+      "STG-01"
+    ],
+    "reason": "A purple ribbon marks a box holding hats for different characters."
+  },
+  {
+    "topic": "STG-03",
+    "lang": "en",
+    "q": "What order do the capes go in on the rack?",
+    "expected": [
+      "STG-03"
+    ],
+    "reason": "Order the capes by when each first appears on stage."
+  },
+  {
+    "topic": "STG-06",
+    "lang": "ar",
+    "q": "كم فترة أقدر أحجز ورا بعض لآلة الرياح؟",
+    "expected": [],
+    "reason": "مدة الفترة الواحدة ثماني دقائق ولم يُذكر حد للفترات المتتالية."
+  },
+  {
+    "topic": "STG-03",
+    "lang": "en",
+    "q": "What size should the portrait on a reversible cape hanger be?",
+    "expected": [],
+    "reason": "The instructions say where to clip the portrait and give no dimensions."
+  },
+  {
+    "topic": "STG-05",
+    "lang": "ar",
+    "q": "مين يبدّل بطاقة الممثل على حامل الباروكة إذا تناوبوا على الدور؟",
+    "expected": [],
+    "reason": "توضح التعليمات ما يُكتب على البطاقة الإضافية دون تحديد المسؤول عن تبديلها."
+  },
+  {
+    "topic": "STG-02",
+    "lang": "en",
+    "q": "What color should the cue light flash during the test?",
+    "expected": [],
+    "reason": "White describes the confirmation card. The light color is unspecified."
+  },
+  {
+    "topic": "STG-06",
+    "lang": "en",
+    "q": "How long is one wind machine rehearsal slot?",
+    "expected": [
+      "STG-06"
+    ],
+    "reason": "Each reservation slot lasts eight minutes."
+  },
+  {
+    "topic": "STG-04",
+    "lang": "ar",
+    "q": "وين أحط مظاريف رسائل العرض بعد ما أقفلها؟",
+    "expected": [
+      "STG-04"
+    ],
+    "reason": "توضع المظاريف المغلقة في الصينية الخضراء على طاولة الإكسسوارات المسرحية."
+  },
+  {
+    "topic": "STG-02",
+    "lang": "ar",
+    "q": "وش يرفع اللي عند طرف الخشبة لتأكيد فحص مصابيح الإشارة؟",
+    "expected": [
+      "STG-02"
+    ],
+    "reason": "يرفع أحد أفراد الطاقم بطاقة بيضاء لتأكيد الفحص."
+  },
+  {
+    "topic": "STG-05",
+    "lang": "ar",
+    "q": "من أي رقم نبدأ ترقيم حوامل الشعر المستعار؟",
+    "expected": [
+      "STG-05"
+    ],
+    "reason": "يبدأ ترقيم الحوامل من 11 وينتهي عند 18."
+  },
+  {
+    "topic": "STG-06",
+    "lang": "en",
+    "q": "Who gets first pick if two scenes want the same wind machine slot?",
+    "expected": [],
+    "reason": "The notebook and cancellation rules give no priority rule for competing requests."
+  },
+  {
+    "topic": "STG-04",
+    "lang": "en",
+    "q": "Whose job is it to seal the prop letter envelopes?",
+    "expected": [],
+    "reason": "The policy describes where sealed envelopes go without assigning anyone to seal them."
+  },
+  {
+    "topic": "STG-05",
+    "lang": "en",
+    "q": "How tall should the numbers on the wig stands be?",
+    "expected": [],
+    "reason": "The numbering range is given but the height of the digits is unspecified."
+  }
+]

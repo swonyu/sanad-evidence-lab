@@ -31,6 +31,7 @@ class ReleaseTests(unittest.TestCase):
                     'data/museum/corpus.json', 'data/museum/questions.tsv',
                     'data/radio/corpus.json', 'data/radio/questions.tsv',
                     'data/observatory/book.json', 'data/observatory/cases.json', 'tests/test_observatory.py',
+                    'data/theatre/book.json', 'data/theatre/cases.json', 'tests/test_theatre.py',
                     'data/detail_scenarios.tsv','tests/test_scenarios.py','docs/DETAIL_CHECKS.md','docs/SELECTOR_REVIEW.md','docs/FINE_UI_REVIEW_V04.md',
                     'scripts/browser_review.mjs','tests/browser/fine_contracts.mjs',
                     'tests/browser/regression_v03.mjs','artifacts/ui-v04-qa.json',
@@ -38,7 +39,7 @@ class ReleaseTests(unittest.TestCase):
                     'artifacts/selector-v04-public/report.json'}
         for name in included:
             self.write(name,'safe')
-        for name in ['.env','sanad/.env','docs/.DS_Store','docs/unreviewed.png','docs/secret.pem','sanad/.private/key.json','.venv/bin/private.py','artifacts/sanad-independent-review.md','artifacts/screenshot.png','docs/private-notes.md','artifacts/.private/evaluation.json','artifacts/other/evaluation.json','data/private.json','data/museum/private.json','data/observatory/private.json','data/observatory/corpus.json','data/radio/cases.json','data/private/questions.tsv','tests/notes.md','scripts/private.json','sanad/private.md','sanad/static/private.json','tests/browser/private.mjs','tests/browser/notes.md','artifacts/selector-v04-whole-pipeline/events.jsonl','artifacts/selector-v04-whole-pipeline/plan.json','artifacts/selector-v04-whole-pipeline/report.json','artifacts/review-private/selector-judgments-pre-export.json','artifacts/selector-v04-other/report.json']:
+        for name in ['.env','sanad/.env','docs/.DS_Store','docs/unreviewed.png','docs/secret.pem','sanad/.private/key.json','.venv/bin/private.py','artifacts/sanad-independent-review.md','artifacts/screenshot.png','docs/private-notes.md','artifacts/.private/evaluation.json','artifacts/other/evaluation.json','data/private.json','data/museum/private.json','data/observatory/private.json','data/observatory/corpus.json','data/theatre/private.json','data/theatre/corpus.json','data/radio/cases.json','data/private/questions.tsv','tests/notes.md','scripts/private.json','sanad/private.md','sanad/static/private.json','tests/browser/private.mjs','tests/browser/notes.md','artifacts/selector-v04-whole-pipeline/events.jsonl','artifacts/selector-v04-whole-pipeline/plan.json','artifacts/selector-v04-whole-pipeline/report.json','artifacts/review-private/selector-judgments-pre-export.json','artifacts/selector-v04-other/report.json']:
             self.write(name,'private')
         (self.root/'docs'/'link.md').symlink_to(self.root/'README.md')
         with patch.object(package_release,'ROOT',self.root):
