@@ -41,7 +41,7 @@ A [fourth development set](data/detail_depth.tsv) helped expose a cutoff problem
 
 The next [64 questions](data/detail_context.tsv) put the request in context. With one candidate per search, the first run passed 42 of 64. For example, the search treated a warehouse mentioned in a new hire’s background as a required subject of the equipment policy. It also mistook a complaint acknowledgment deadline for a deadline to resolve the complaint. The revised checks pass the 64 questions that guided those changes.
 
-The [following set](data/detail_followup.tsv) first scored 47/64 with one candidate and 45/64 with three or five. Two answers included an unrelated citation alongside the right one. For example, a question about signing for equipment also returned the supplier invoice policy. [The experiment notes](docs/EXPERIMENTS.md#questions-with-background-information) separate those first attempts from the results after tuning.
+The [following set](data/detail_followup.tsv) first scored 47/64 with one candidate and 45/64 with three or five. Two answers included an unrelated citation alongside the right one. For example, a question about signing for equipment also returned the supplier invoice policy. [The experiment notes](docs/EXPERIMENTS.md#exact-citations-at-different-cutoffs) separate those first attempts from the results after tuning.
 
 The [32 questions in set G](data/detail_transfer.tsv) scored 24/32 on the first run with one candidate and 23/32 with three or five. A reporting deadline was enough for the search to cite a policy when asked how long a shipment inspection takes. It now checks for a time tied to the inspection. [Set G](docs/EXPERIMENTS.md#one-question-per-policy-in-each-language) is part of the regression suite.
 
