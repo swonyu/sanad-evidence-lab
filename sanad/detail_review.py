@@ -1,4 +1,4 @@
-"""Print the two additional synthetic development sets as a reproducible review."""
+"""Print the additional synthetic development sets as a reproducible review."""
 from __future__ import annotations
 
 import csv
@@ -9,15 +9,25 @@ from .report_validation import outcome
 from .retrieval import ROOT
 
 CASES = ROOT / 'data' / 'detail_checks.tsv'
+REGRESSION = ROOT / 'data' / 'detail_regression.tsv'
+
+
+def load_cases() -> list[dict]:
+    """Reuse the original labels. The later file also includes reasons."""
+    with CASES.open(encoding='utf-8', newline='') as stream:
+        cases = list(csv.DictReader(stream, delimiter='\t'))
+    with REGRESSION.open(encoding='utf-8', newline='') as stream:
+        cases.extend(dict(row, set='C') for row in csv.DictReader(stream, delimiter='\t'))
+    if (Counter(c['set'] for c in cases) != {'A': 64, 'B': 64, 'C': 64}
+            or len({case['question'] for case in cases}) != len(cases)):
+        raise ValueError('Expected three sets of 64 distinct questions')
+    return cases
 
 
 def render() -> str:
     engine = EvidenceEngine()
     sources = {d['id'] for d in engine.index.documents}
-    with CASES.open(encoding='utf-8', newline='') as stream:
-        cases = list(csv.DictReader(stream, delimiter='\t'))
-    if len(cases) != 128 or len({case['question'] for case in cases}) != len(cases):
-        raise ValueError('Expected two sets of 64 distinct questions')
+    cases = load_cases()
     rows = []
     for case in cases:
         for method in ('bm25', 'hybrid'):
@@ -30,7 +40,7 @@ def render() -> str:
         '# Additional development questions',
         '',
         'Each set uses the same 16 fictional policies. Every policy has one question with an expected '
-        'source and one missing detail in each language. Both sets informed development. '
+        'source and one missing detail in each language. All three sets informed development. '
         'One question in set B also appears in the main evaluation. Read the sets separately.',
         '',
         'A source hit means the expected policy appears among the first three selected passages. '
@@ -38,12 +48,13 @@ def render() -> str:
         'the question required abstention. Inspection links do not count as selections.',
         '',
         'Run `python3 -m sanad.detail_review` to reproduce these tables from '
-        '[the question labels](../data/detail_checks.tsv). No model is used.',
+        '[sets A and B](../data/detail_checks.tsv) and [set C](../data/detail_regression.tsv). '
+        'Set C includes a reason for each label. No model is used.',
         '',
         '| Set | Method | Language | Expected first | Source hits | False matches |',
         '| :--- | :--- | :--- | ---: | ---: | ---: |',
     ]
-    for name in ('A', 'B'):
+    for name in ('A', 'B', 'C'):
         for method in ('bm25', 'hybrid'):
             for lang in ('en', 'ar'):
                 group = [(c['expected_source'], ids) for c, m, ids in rows

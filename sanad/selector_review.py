@@ -281,9 +281,12 @@ def prepare(model: str, budget: dict, algorithm: str = 'hybrid',
     for case in judgments['cases']:
         raw = index.retrieve(case['question'], algorithm, 3)
         visible = app.query(case['question'], algorithm, 3, generate=False)
+        ranking_query = visible['trace']['ranking_query']
+        ranked = raw if ranking_query == case['question'] else index.retrieve(ranking_query, algorithm, 3)
+        by_id = {doc['id']: doc for doc in ranked}
         for condition in CONDITIONS:
             candidates = raw if condition == 'fixed_candidates' else [
-                next(d for d in raw if d['id'] == c['id']) for c in visible['citations']]
+                by_id[c['id']] for c in visible['citations']]
             if condition == 'whole_pipeline':
                 baseline = freeze_result(visible)
                 skip = None if candidates else ('guard_skip' if visible['reason'] in

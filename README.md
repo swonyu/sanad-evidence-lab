@@ -33,7 +33,9 @@ The [main evaluation](artifacts/evaluation.json) checks whether an expected poli
 | Correctly withheld or blocked | 11/12 | 12/12 |
 | False matches on missing details | 13/20 | 0/20 |
 
-Hybrid search now withholds all 20 missing details in the [challenge set](data/challenge.json). It still returns a retention policy when asked how support transcripts are encrypted. On [two additional sets](docs/DETAIL_CHECKS.md), it returned a passage for **9 of 32** and **6 of 32** missing details. It found the expected source for **32 of 32** and **29 of 32** source questions. All sets informed development. The [experiment notes](docs/EXPERIMENTS.md) show the errors and explain why these scores cannot establish accuracy on new data.
+A harder [set of 64 questions](data/detail_regression.tsv) exposed a problem the first 20 checks missed. Hybrid search found the right policy for 20 of 32 source questions and cited a policy for 18 of 32 questions the handbook could not answer. For example, remote access expires after 30 days. That tells you how long access lasts. It leaves out how early you need to apply for renewal.
+
+After the fix, the expected policy comes first for all 32 source questions and hybrid search withholds all 32 missing details in that set. The same counts hold separately for [two earlier sets](docs/DETAIL_CHECKS.md). All three sets helped shape the rules. The [experiment notes](docs/EXPERIMENTS.md) give the earlier scores and explain why passing these checks tells us little about accuracy on new questions.
 
 ## Reproduce the checks
 
@@ -52,10 +54,12 @@ sh scripts/verify.sh
 python3 -m sanad.detail_review
 ```
 
-The [detail tests](tests/test_details.py) check both sides of the decision. A policy can identify the role that approves compensation without naming the person. The tests also add payroll and eligibility terms to a fictional parking policy and check that the engine returns the passage once the requested detail appears.
+The [Verify workflow](.github/workflows/verify.yml) runs the same checks on pushes and pull requests to `main`. It compares the generated tables with [the published results](docs/DETAIL_CHECKS.md). The tests use local mock services and need no model or credentials.
+
+The [detail tests](tests/test_details.py) distinguish a role from a person’s name and a price from a phone number. The [regression tests](tests/test_requirements.py) check each of the 192 additional questions. They also change one policy at a time. A deadline for paying a bill should leave a shipment review question unanswered. Add a review deadline to the displayed paragraph and the same question should return the passage.
 
 ```sh
-python3 -m unittest discover -s tests -p 'test_details.py'
+python3 -m unittest discover -s tests -p 'test_requirements.py'
 ```
 
 ## Optional browser checks

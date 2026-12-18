@@ -1,0 +1,65 @@
+language	expected_source	question	reason
+en	SEC-01	I just noticed my work laptop is missing. Who do I tell and how long do I have?	Report to the IT service desk within 60 minutes of discovery.
+ar	SEC-01	توني انتبهت إن لابتوب الدوام ضاع، أبلغ مين وكم عندي وقت؟	يُبلّغ مكتب خدمات تقنية المعلومات خلال 60 دقيقة من اكتشاف الفقدان.
+en	-	What number do I call to report a stolen company phone to the IT service desk?	SEC-01 names the desk but gives no phone number.
+ar	-	وش رقم مكتب خدمات التقنية عشان أبلغ عن سرقة جوال الشركة؟	يحدد SEC-01 جهة البلاغ دون رقم هاتف.
+en	SEC-02	My manager approved remote access. Can I use my personal laptop to open the internal document store?	Personal devices are barred from the internal document store.
+ar	SEC-02	مديري وافق على الدخول عن بعد، أقدر أفتح مستودع الوثائق الداخلي من جهازي الشخصي؟	يُمنع دخول الأجهزة الشخصية إلى مستودع الوثائق الداخلي.
+en	-	How far in advance of expiry do I need to apply to renew remote access?	SEC-02 gives the 30-day validity period but no renewal lead time.
+ar	-	قبل ما تنتهي صلاحية الوصول عن بعد بكم يوم لازم أطلب التجديد؟	يذكر SEC-02 مدة الصلاحية ولا يحدد مهلة تقديم طلب التجديد.
+en	SEC-03	Can my supervisor reactivate my suspended account or does IT have to do it?	Only IT can restore a suspended account.
+ar	SEC-03	حسابي موقوف، يقدر المشرف يفعّله لي ولا لازم فريق التقنية؟	فريق التقنية وحده يعيد الحساب الموقوف.
+en	-	Will my staff badge count as proof of identity for a password reset?	SEC-03 requires identity verification without listing accepted credentials.
+ar	-	تكفي بطاقة الموظف لإثبات هويتي إذا طلبت إعادة تعيين كلمة المرور؟	يشترط SEC-03 التحقق من الهوية دون تحديد الوثائق المقبولة.
+en	OPS-01	The shipment arrived damaged and it's safe to take a photo. What should I attach to the incident report?	Include the shipment reference and a photo when safe.
+ar	OPS-01	وصلت الشحنة تالفة وأقدر أصورها بأمان، وش أرفق مع البلاغ؟	يُرفق مرجع الشحنة وصورة إذا كان التصوير آمناً.
+en	-	After a failed delivery, how soon do we have to try delivering the shipment again?	OPS-01 sets a reporting deadline only. It gives no redelivery schedule.
+ar	-	إذا تعثر تسليم الشحنة، متى لازم نحاول نوصلها مرة ثانية؟	يحدد OPS-01 مهلة البلاغ دون موعد إعادة محاولة التسليم.
+en	OPS-02	Whose approval do I need to offer a customer financial compensation for a complaint?	Financial compensation for a complaint needs the operations manager's approval.
+ar	OPS-02	العميل رفع شكوى ويبي تعويض مالي، موافقة مين أحتاج؟	التعويض المالي عن شكوى يتطلب موافقة مدير العمليات.
+en	-	What's the full name of the operations manager who approves compensation for customer complaints?	OPS-02 identifies the approving role but names no individual.
+ar	-	وش اسم مدير العمليات المسؤول عن اعتماد التعويض المالي لشكاوى العملاء؟	يذكر OPS-02 المسمى الوظيفي دون اسم الشخص.
+en	OPS-03	If I escort a warehouse visitor the whole time, can I take them into the control room?	Warehouse visitors are barred from the control room even with a staff escort.
+ar	OPS-03	لو أنا مرافق زائر المستودع طول الوقت، أقدر أدخله غرفة التحكم؟	يُمنع دخول زوار المستودع إلى غرفة التحكم حتى مع مرافق.
+en	-	Does reception lend safety shoes to warehouse visitors heading into the loading area?	OPS-03 requires safety shoes but gives no lending arrangements.
+ar	-	هل الاستقبال يعير زوار المستودع أحذية سلامة قبل دخول منطقة التحميل؟	يفرض OPS-03 أحذية السلامة دون توضيح إمكانية استعارتها من الاستقبال.
+en	FIN-01	I lost the receipt for a work expense. What approval do I need to submit the claim?	Missing receipts require written approval from Finance.
+ar	FIN-01	ضيعت إيصال مصروف للشغل، وش الموافقة المطلوبة عشان أرفع المطالبة؟	فقدان الإيصال يستلزم موافقة مالية مكتوبة.
+en	-	If the 15th is a public holiday, which day does the expense payment batch move to?	FIN-01 names the 15th but gives no holiday adjustment rule.
+ar	-	إذا وافق يوم ١٥ إجازة رسمية، لأي يوم تتغير دفعة سداد المصروفات؟	يحدد FIN-01 يوم الدفعة المعتاد دون بيان أثر الإجازة الرسمية.
+en	FIN-02	The supplier invoice total is higher than the purchase order. What does Finance do about payment?	Finance pauses payment when the amounts differ.
+ar	FIN-02	مبلغ فاتورة المورد أعلى من مبلغ أمر الشراء، وش تسوي المالية بالسداد؟	عند اختلاف المبالغ يوقف الفريق المالي السداد.
+en	-	Once a supplier invoice is approved, how many days does Finance have to pay it?	FIN-02 covers matching and payment holds without specifying payment terms.
+ar	-	بعد اعتماد فاتورة المورد، كم يوم عند المالية لتسديدها؟	يوضح FIN-02 المطابقة وإيقاف السداد دون تحديد مهلة الدفع بعد الاعتماد.
+en	FIN-03	What's the most I can claim for one night at a hotel on a domestic business trip?	The hotel reimbursement cap is SAR 550 per night.
+ar	FIN-03	عندي رحلة عمل داخل المملكة، كم أعلى مبلغ يعوضوني عنه لليلة وحدة في الفندق؟	سقف تعويض الفندق 550 ريالاً لليلة.
+en	-	How much can I claim for meals per day on a domestic business trip?	FIN-03 limits hotel reimbursement but supplies no meal allowance.
+ar	-	كم الحد اليومي لتعويض الوجبات في رحلات العمل الداخلية؟	يذكر FIN-03 الحد الليلي للفندق دون تحديد بدل للوجبات.
+en	HR-01	Which team should I ask about my annual leave balance and pay?	The policy directs entitlement and pay questions to People Operations.
+ar	HR-01	إذا أبي أعرف رصيد إجازتي السنوية وأجرها، مع أي قسم أتواصل؟	تحيل السياسة أسئلة الرصيد والأجر إلى شؤون الموظفين.
+en	-	What email address should I use to ask People Operations about annual leave pay?	HR-01 identifies People Operations without giving an email address.
+ar	-	وش إيميل شؤون الموظفين للاستفسار عن أجر الإجازة السنوية؟	يسمي HR-01 الجهة المختصة دون عنوان بريد إلكتروني.
+en	HR-02	My manager agreed to my learning plan. Do I still need separate approval for a paid course?	Paid courses require separate budget approval.
+ar	HR-02	اتفقت مع مديري على خطة التعلم، هل أحتاج موافقة ثانية إذا الدورة بفلوس؟	تحتاج الدورة المدفوعة موافقة مستقلة على الميزانية.
+en	-	How much of a paid course fee will the company cover per employee each year?	HR-02 sets monthly learning hours but no annual funding amount.
+ar	-	كم تتحمل الشركة من رسوم الدورات المدفوعة لكل موظف في السنة؟	يحدد HR-02 ساعات التعلم الشهرية دون مبلغ سنوي لتغطية الرسوم.
+en	HR-03	Who opens the equipment request for a new hire and how long before their start date?	People Operations opens it five business days before the new hire starts.
+ar	HR-03	بينضم لنا موظف جديد، مين يفتح له طلب المعدات وقبل مباشرته بكم يوم؟	تفتح شؤون الموظفين الطلب قبل المباشرة بخمسة أيام عمل.
+en	-	Which laptop model does IT issue to new hires?	HR-03 specifies a managed laptop without a make or model.
+ar	-	وش موديل اللابتوب اللي يجهزه فريق التقنية للموظف الجديد؟	ينص HR-03 على حاسوب محمول مدار دون تحديد الموديل.
+en	DATA-01	A support chat has reached 90 days. Should I delete it if an approved investigation hold is still in force?	An approved investigation hold suspends the usual 90-day deletion rule.
+ar	DATA-01	مرّ ٩٠ يوم على محادثة دعم وعليها قرار معتمد بتعليق الحذف بسبب تحقيق، أحذفها الحين؟	يُستثنى من الحذف بعد 90 يوماً ما يشمله تعليق معتمد بسبب تحقيق.
+en	-	Who has the authority to approve an investigation hold on support transcripts?	DATA-01 requires an approved hold without identifying the approver.
+ar	-	مين له صلاحية اعتماد تعليق حذف محادثات الدعم بسبب تحقيق؟	يشترط DATA-01 اعتماد التعليق دون تسمية جهة الاعتماد.
+en	DATA-02	I've listed the owner and purpose in a vendor's data access request. What else goes on the request?	The other required entries are the minimum necessary fields and an expiry date.
+ar	DATA-02	كتبت اسم المسؤول والغرض في طلب وصول المورد للبيانات، وش باقي أضيف في الطلب؟	المتبقي هو أقل الحقول اللازمة وتاريخ انتهاء الوصول.
+en	-	What's the longest access period I can request for a vendor to use customer data?	DATA-02 requires an expiry date but sets no maximum vendor access period.
+ar	-	وش أطول مدة أقدر أطلبها لوصول المورد لبيانات العملاء؟	يتطلب DATA-02 تاريخ انتهاء دون تحديد حد أقصى لمدة وصول المورد.
+en	BUY-01	When we onboard a supplier, which team independently checks the payment details?	Finance verifies payment details independently through an approved channel.
+ar	BUY-01	وقت تسجيل مورد جديد، أي فريق يتحقق من بيانات السداد بشكل مستقل؟	يتحقق الفريق المالي من بيانات السداد بشكل مستقل عبر قناة معتمدة.
+en	-	Where do I upload the signed confidentiality agreement for supplier onboarding?	BUY-01 requires a signed agreement without specifying a submission location.
+ar	-	وين أرفع اتفاقية السرية بعد التوقيع لتسجيل المورد؟	يشترط BUY-01 اتفاقية موقعة دون تحديد مكان رفعها.
+en	BUY-02	The purchase comes to exactly SAR 2,000. How many written quotes do I need?	The higher threshold includes SAR 2,000 and requires two written quotes.
+ar	BUY-02	قيمة الشراء ٢٠٠٠ ريال بالضبط، كم عرض سعر مكتوب أحتاج؟	يشمل حد المراجعة مبلغ 2000 ريال نفسه ويستلزم عرضين مكتوبين.
+en	-	Do I use the total before or after VAT to check whether a purchase reaches SAR 2,000?	BUY-02 gives a threshold without specifying how to treat VAT.
+ar	-	عشان أعرف إذا وصلت لحد الشراء البالغ ٢٠٠٠ ريال، أحسب المبلغ قبل الضريبة ولا بعدها؟	يحدد BUY-02 حد الشراء دون توضيح احتساب الضريبة.

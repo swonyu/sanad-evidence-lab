@@ -11,6 +11,7 @@ import time
 import uuid
 
 from .details import asks_for_contact, select_hybrid
+from .requirements import alternatives
 from .retrieval import EvidenceIndex, normalize, tokenize
 from .validation import strict_json_loads
 
@@ -163,6 +164,7 @@ class EvidenceEngine:
         generation_ms = 0.0
         query_terms = set(tokenize(question, algorithm == 'hybrid'))
         matched = set()
+        ranking_query = question
         related = []
         kind = 'none'
         if INJECTION.search(normalized):
@@ -174,15 +176,31 @@ class EvidenceEngine:
         else:
             citations = self.index.retrieve(question, algorithm, top_k)
             matched = query_terms & set(tokenize(citations[0]['text'], algorithm == 'hybrid')) if citations else set()
-            if algorithm == 'hybrid' and citations:
-                selected = select_hybrid(citations, normalized, query_terms, arabic, self.index.aware.idf, guards)
+            if algorithm == 'hybrid':
+                vocabulary = self.index.aware.idf
+                decisions = []
+                selected = select_hybrid(citations, normalized, query_terms, arabic, vocabulary, decisions)
+                if not selected:
+                    extra = alternatives(normalized, query_terms, vocabulary)
+                    if extra:
+                        expanded = question + ' ' + ' '.join(sorted(extra))
+                        hits = self.index.retrieve(expanded, algorithm, top_k)
+                        retry_guards = ['query_expansion']
+                        selected = select_hybrid(hits, normalized, query_terms, arabic,
+                                                 vocabulary, retry_guards, extra)
+                        if selected:
+                            ranking_query = expanded
+                            decisions = retry_guards
+                guards.extend(decisions)
                 if selected:
                     matched = query_terms & set(tokenize(selected[0]['text'], True))
-                elif 'insufficient_evidence' not in guards:
+                elif citations and 'insufficient_evidence' not in guards:
                     status, reason = 'abstained', 'unmatched_detail'
                     related = [{k: d[k] for k in ('id', 'title', 'title_ar', 'version', 'source_sha256', 'rank')}
                                for d in citations]
                 else:
+                    if not citations:
+                        guards.append('insufficient_evidence')
                     status, reason = 'abstained', 'insufficient_lexical_evidence'
                 citations = selected
             elif not citations or len(matched) / max(len(query_terms), 1) < .25:
@@ -227,7 +245,7 @@ class EvidenceEngine:
         return {'question': question, 'algorithm': algorithm, 'status': status, 'support_assessment': support_assessment, 'reason': reason, 'answer': answer, 'answer_kind': kind,
                 'related_sources': related,
                 'citations': [{k: d[k] for k in ['id', 'title', 'title_ar', 'text', 'score', 'rank', 'version', 'source_sha256']} for d in citations],
-                'trace': {'request_id': uuid.uuid4().hex[:12], 'latency_ms': round((time.perf_counter() - started) * 1000, 3), 'retrieval_ms': round(retrieval_ms, 3), 'generation_ms': round(generation_ms, 3), 'query_language': 'ar' if arabic else 'en', 'normalized_query': normalized if algorithm == 'hybrid' else question.lower(), 'query_terms': sorted(query_terms), 'matched_terms': sorted(matched), 'coverage_ratio': round(len(matched) / max(len(query_terms), 1), 4), 'guardrails': guards, 'corpus_fingerprint': self.index.fingerprint}, 'generation': generation}
+                'trace': {'ranking_query': ranking_query, 'request_id': uuid.uuid4().hex[:12], 'latency_ms': round((time.perf_counter() - started) * 1000, 3), 'retrieval_ms': round(retrieval_ms, 3), 'generation_ms': round(generation_ms, 3), 'query_language': 'ar' if arabic else 'en', 'normalized_query': normalized if algorithm == 'hybrid' else question.lower(), 'query_terms': sorted(query_terms), 'matched_terms': sorted(matched), 'coverage_ratio': round(len(matched) / max(len(query_terms), 1), 4), 'guardrails': guards, 'corpus_fingerprint': self.index.fingerprint}, 'generation': generation}
 
     def compare(self, question: str, top_k: int = 3) -> dict:
         """Compare the same query without invoking any model or saving its text."""

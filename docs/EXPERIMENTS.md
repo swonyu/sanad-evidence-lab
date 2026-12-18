@@ -10,7 +10,7 @@ The experiment also runs four ranking methods before applying the engine rules. 
 
 ## Detecting missing information
 
-The [challenge set](../data/challenge.json) includes 20 questions about details absent from otherwise relevant policies. The recorded baseline lists 13 false matches for each method. BM25 still selects a passage for 13. Hybrid search now withholds all 20. The previous version selected a support records policy for `U16`, which asks who currently manages IT support. The handbook has no staff directory. Sanad now declines recognized requests for a person's name. It can still show which role approves compensation or handles a report.
+The [challenge set](../data/challenge.json) includes 20 questions about details absent from otherwise relevant policies. The recorded baseline lists 13 false matches for each method. BM25 still selects a passage for 13. Hybrid search now withholds all 20. The recorded baseline lists a false match for `U16`, which asks who currently manages IT support. The handbook has no staff directory. Sanad now declines recognized requests for a person's name. It can still show which role approves compensation or handles a report.
 
 For questions withheld by the detail checks, expand **Inspect keyword matches** to review related sources. These links are excluded from the count of selected passages. The questions informed the checks, so the improvement measures performance on familiar examples. Twelve other challenge questions require qualitative interpretation and are excluded from that denominator.
 
@@ -22,26 +22,31 @@ The [80 selector judgments](../data/selector_judgments.json) preserve the earlie
 
 The referral questions in `D01` and `D02` now retrieve the handbook’s named contact. The explicit gap check still declines `D03` and `D04`, which ask whether the policy states an international travel rate. The hybrid search also withholds `D09` and `D10` because no single paragraph covers both deadlines. These selector cases are separate from the table below.
 
-## Two additional development sets
+## Three additional development sets
 
-[Set A and set B](DETAIL_CHECKS.md) each have 32 questions with an expected source and 32 about missing details. They use the same fictional policies, with 16 questions per language in each group. Set B repeats one English warehouse question from the main evaluation. These examples were inspected while developing the rules. The counts stay separate because the sets overlap and have different wording.
+Each set has 32 questions with an expected source and 32 about missing details. Each group has 16 questions per language. All three sets use the same 16 policies. Set B repeats one English warehouse question from the main evaluation. The main evaluation, challenge and three additional sets contain 272 rows and 271 distinct questions. Keep their scores separate.
 
 | Set | Method | Expected first | In first three | False matches |
 | :--- | :--- | ---: | ---: | ---: |
 | A | BM25 | 27/32 | 29/32 | 31/32 |
-| A | Earlier hybrid | 28/32 | 30/32 | 31/32 |
+| A | Hybrid at `a93b5ba` | 28/32 | 30/32 | 31/32 |
 | A | Hybrid at `0ec04b7` | 32/32 | 32/32 | 10/32 |
-| A | Current hybrid | 32/32 | 32/32 | 9/32 |
+| A | Hybrid at `59501cc` | 32/32 | 32/32 | 9/32 |
+| A | Current hybrid | 32/32 | 32/32 | 0/32 |
 | B | BM25 | 25/32 | 27/32 | 25/32 |
-| B | Earlier hybrid | 28/32 | 29/32 | 29/32 |
+| B | Hybrid at `a93b5ba` | 28/32 | 29/32 | 29/32 |
 | B | Hybrid at `0ec04b7` | 29/32 | 29/32 | 7/32 |
-| B | Current hybrid | 29/32 | 29/32 | 6/32 |
+| B | Hybrid at `59501cc` | 29/32 | 29/32 | 6/32 |
+| B | Current hybrid | 32/32 | 32/32 | 0/32 |
+| C | BM25 | 23/32 | 23/32 | 26/32 |
+| C | Hybrid at `59501cc` | 20/32 | 20/32 | 18/32 |
+| C | Current hybrid | 32/32 | 32/32 | 0/32 |
 
-Since `0ec04b7`, one false match in each set changed to an abstention. In set A the remote access policy says nothing about temporary employees. In set B the lost device policy gives a reporting deadline and says nothing about deductions from the employee's salary.
+The first run of [set C](../data/detail_regression.tsv) used `59501cc`. Arabic questions accounted for 8 of the 18 false matches and 7 of the 12 missed sources. English questions accounted for the other 10 false matches and 5 misses. Those failures guided changes to the search rules. Set C is now a regression test. It cannot measure how the revised search will do on unseen questions.
 
-A false match means a passage was selected even though the requested detail was missing. For example, a question about encryption still returns a retention policy. The earlier hybrid missed two set A paraphrases about a lost phone and monthly learning time. Both now retrieve their expected policy. The three source misses in set B remain. They concern a stolen phone, domestic travel approval and supplier registration documents. See the [case table](DETAIL_CHECKS.md) for both methods, including all errors.
+One example was **مين له صلاحية اعتماد تعليق حذف محادثات الدعم بسبب تحقيق؟** The policy says an approved hold can delay deletion. It never says who approves the hold. Hybrid search now withholds the passage. The [paired tests](../tests/test_requirements.py) change the facts in a temporary copy. Adding an approver for a different task leaves the question unanswered. Naming the approver for the hold gives the search evidence to return.
 
-Run `python3 -m sanad.detail_review` to print the current comparison. To check the earlier hybrid, copy only the current [review script](../sanad/detail_review.py) and [questions](../data/detail_checks.tsv) into the same relative paths in a separate copy of commit `a93b5ba`, then run that command there. Raw BM25 and hybrid rankings are unchanged across the 208 evaluation and challenge rows, which contain 207 distinct questions.
+Run `python3 -m sanad.detail_review` for the [current results by language and question](DETAIL_CHECKS.md). To reproduce the earlier comparison, put only [the review script](../sanad/detail_review.py), [sets A and B](../data/detail_checks.tsv) and [set C](../data/detail_regression.tsv) at the same paths in a separate copy of `59501cc`. Run the same command there. Neither method calls a model.
 
 ## Separating the languages
 

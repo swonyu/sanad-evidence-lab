@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "created_at": "2026-12-17T20:49:11.123725+00:00",
+  "created_at": "2026-12-18T05:51:16.090416+00:00",
   "purpose": "Authored synthetic fixture regression, not production acceptance or an independent benchmark.",
   "identities": {
     "corpus_sha256": "0db3753a277568306285ed73b43de47ef34e37d02f730a6df3148d9d90fa52e6",
@@ -169,7 +169,7 @@
       "U20"
     ]
   },
-  "implementation_sha256": "cf5323660e0f8219e3c6a1d3bfa4a556211b6a2a3c043c0e84e1f218f911551d",
+  "implementation_sha256": "b642e1efe4e58476daf99e54106c3fca6a1a324cbc90f8a75304d94f40b255d2",
   "settings": {
     "indexed_fields": [
       "title",
@@ -7706,9 +7706,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "SEC-02",
-            "DATA-02",
-            "OPS-03"
+            "SEC-02"
           ],
           "status": "evidence_found",
           "passed": true
@@ -7738,8 +7736,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "SEC-02",
-            "DATA-02"
+            "SEC-02"
           ],
           "status": "evidence_found",
           "passed": true
@@ -7784,8 +7781,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "OPS-01",
-            "SEC-01"
+            "OPS-01"
           ],
           "status": "evidence_found",
           "passed": true
@@ -7800,8 +7796,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "OPS-01",
-            "SEC-01"
+            "OPS-01"
           ],
           "status": "evidence_found",
           "passed": true
@@ -7831,8 +7826,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "OPS-02",
-            "DATA-02"
+            "OPS-02"
           ],
           "status": "evidence_found",
           "passed": true
@@ -7937,8 +7931,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "FIN-02",
-            "BUY-01"
+            "FIN-02"
           ],
           "status": "evidence_found",
           "passed": true
@@ -8104,8 +8097,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "DATA-02",
-            "SEC-03"
+            "DATA-02"
           ],
           "status": "evidence_found",
           "passed": true
@@ -8135,8 +8127,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "BUY-01",
-            "FIN-02"
+            "BUY-01"
           ],
           "status": "evidence_found",
           "passed": true
@@ -8151,9 +8142,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "BUY-01",
-            "FIN-02",
-            "OPS-03"
+            "BUY-01"
           ],
           "status": "evidence_found",
           "passed": true
@@ -8183,8 +8172,7 @@
           "should_abstain": false,
           "category": "supported",
           "retrieved_ids": [
-            "BUY-02",
-            "HR-02"
+            "BUY-02"
           ],
           "status": "evidence_found",
           "passed": true
