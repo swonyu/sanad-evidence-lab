@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "created_at": "2026-12-18T06:51:28.607483+00:00",
+  "created_at": "2026-12-18T07:23:24.569732+00:00",
   "purpose": "Authored synthetic fixture regression, not production acceptance or an independent benchmark.",
   "identities": {
     "corpus_sha256": "0db3753a277568306285ed73b43de47ef34e37d02f730a6df3148d9d90fa52e6",
@@ -169,7 +169,7 @@
       "U20"
     ]
   },
-  "implementation_sha256": "98adaac49a9c0cae97b5a5fd1407739277a6978860c0ab6af467107d0ef83cd9",
+  "implementation_sha256": "c5012245f34b74dd30bd86ee0d1151ac03e4bc0a56545b1f94e86263fcee903c",
   "settings": {
     "indexed_fields": [
       "title",

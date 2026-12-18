@@ -4,7 +4,14 @@ from __future__ import annotations
 import re
 from collections.abc import Collection
 
-from .requirements import clause_gap, domestic_booking, question_focus, requested_duration, subject_gap
+from .requirements import (
+    CONTACT_ADDRESS,
+    clause_gap,
+    domestic_booking,
+    question_focus,
+    requested_duration,
+    subject_gap,
+)
 from .retrieval import tokenize
 from .text import normalize
 from .vocabulary import RIYAL, alternatives, concepts, numeric_form, subjects
@@ -102,8 +109,9 @@ def _missing_field(query: str, source: set[str], body: str) -> bool:
     focus = re.search(
         r'\bwhich (?!of\b)'
         r'(\w+)(?: (\w+) (?=(?:can|do|does|should|must|is|are|will)\b))?', query)
-    # Accepted formats and channels need concrete values, checked in clause_gap.
-    if focus and not re.match(r'which (?:(?:file|approved) )?(?:formats?|channels?|file types?)\b', query[focus.start():]):
+    # Formats, channels and email addresses need concrete values, checked in clause_gap.
+    if (focus and not CONTACT_ADDRESS.match(query, focus.start())
+            and not re.match(r'which (?:(?:file|approved) )?(?:formats?|channels?|file types?)\b', query[focus.start():])):
         for word in focus.groups():
             if not word or word in _GENERIC_FIELDS or word.removesuffix('s') in _GENERIC_FIELDS:
                 continue

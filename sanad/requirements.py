@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 
 from .text import WORDS
-from .vocabulary import DETAILS, SUBJECTS, approval_amounts, concepts, subjects
+from .vocabulary import DETAILS, RIYAL, SUBJECTS, approval_amounts, concepts, subjects
 from .vocabulary import alternatives as alternatives
 
 # A completed event before a direct question can provide useful context,
@@ -116,8 +116,10 @@ _PREPARE = re.compile(r'\b(?:prepar(?:e|es|ed)|provision(?:s|ed)?|يجهز|تج�
 _VERIFY = re.compile(
     r'\b(?:check(?:s|ed)?|verif(?:y|ies|ied|ication)|يتحقق|تتحقق|(?:ال|لل|ل)?تحقق|يدقق|تدقق)\b')
 _INDEPENDENT = re.compile(r'\b(?:independent(?:ly)?|مستقل[ها]?)\b')
-_CONTACT_ADDRESS = re.compile(
-    r'\b(?:e-?mail address|(?:what|which) (?:is )?(?:the )?e-?mail|(?:ال)?ايميل|عنوان (?:ال)?بريد)\b')
+CONTACT_ADDRESS = re.compile(
+    r'\b(?:e-?mail address|(?:what|which) (?:is )?(?:the )?(?:approved )?e-?mail|(?:ال)?ايميل|'
+    r'(?:عنوان|ل?اي|(?:ما|وش|ايش)(?: هو)?) (?:ال)?بريد)\b')
+_EMAIL = re.compile(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+')
 _LOCATION = re.compile(r'\b(?:where|اين|وين|location|region|موقع|مكان)\b')
 _DESTINATION = re.compile(
     r'\b(?:(?:at|to|in|on) (?!(?:least|\d|(?:the |their |your )?(?:first|last|next) (?:day|week|month)))|'
@@ -150,7 +152,7 @@ _FOLLOW_UP = (
     re.compile(r'\b(?:inspect(?:s|ion|ed|ing)?|(?:ال)?فحص|[تين]فحص)\b'),
     re.compile(r'\b(?:repl(?:y|ies)|respond\w*|response|acknowledg\w+|اكد|(?:ال)?رد|يرد|ترد|يردون|يجيب)\b'),
     re.compile(r'\b(?:appeal\w*|contest\w*|(?:ال)?اعتراض|يعترض|اعترض|يتظلم|تظلم)\b'),
-    re.compile(r'\b(?:resol(?:ution|ve[sd]?)|clos(?:ure|e[sd]?)|(?:ال)?(?:حل|اغلاق))\b'),
+    re.compile(r'\b(?:resol(?:ution|ve[sd]?|ving)|clos(?:ure|e[sd]?|ing)|(?:ال|ل|لل)?(?:حل|اغلاق))\b'),
     re.compile(r'\b(?:settle(?:ment|s|d)?|deposit(?:s|ed)?|(?:reach(?:es)?|hit|credit(?:ed)? to)\b'
                r"[^.;]{0,35}\b(?:bank|account)|(?:يصل|يودع|يدخل) (?:المبلغ|التعويض)|(?:ال)?ايداع)\b"),
 )
@@ -173,7 +175,7 @@ def requested_duration(query: str) -> bool:
 
 
 def _applicable_limit(query: str, clause: str) -> bool:
-    """Check that an approver named for a lower tier also covers this amount."""
+    """Check that the stated requirement applies to the requested purchase amount."""
     def comparison(text: str) -> str | None:
         if re.search(r'\b(?:below|under|less than|fewer than|(?:ال)?اقل من|دون)\b', text):
             return 'below'
@@ -195,6 +197,52 @@ def _applicable_limit(query: str, clause: str) -> bool:
     if side:
         return side == tier and (amount <= limit if tier == 'below' else amount >= limit)
     return amount < limit if tier == 'below' else amount >= limit
+
+
+_QUOTE_COUNT = re.compile(
+    r'\b(?:how many (?:\w+ ){0,2}(?:quotes?|quotations?)|[وب]?كم (?:عدد )?(?:عرض|عروض))\b')
+_COUNTED_QUOTES = re.compile(
+    r'\b(?:(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten) (?:written )?(?:quotes?|quotations?)|'
+    r'و?عرض(?:ي|ين|ان)|و?عرض (?:سعر )?(?:مكتوبا? )?واحدا?|'
+    r'و?(?:\d+|ثلاثه|اربعه|خمسه|سته|سبعه|ثمانيه|تسعه|عشره) عروض)\b')
+_WRITTEN = re.compile(r'\b(?:written|in writing|مكتوب(?:ه|ا|ين|ان)?)\b')
+_LOST = re.compile(
+    r'\b(?:missing|lost|misplaced|lose|without (?:\w+ )?receipts?|ضاعت?|ضيعت|فقدت|فقدان|'
+    r'(?:ال)?مفقوده?|بدون (?:ال)?ايصال(?:ات)?)\b')
+_DISTANCE_RATES = tuple(
+    re.compile(rf'(?:\b(?:per|each|لكل|عن كل)\s+|/\s*)(?:{unit})\b')
+    for unit in (r'kilomet(?:re|er)s?|kms?|كيلو ?متر(?:ات)?|كم', r'miles?|ميل|اميال'))
+_MILEAGE = re.compile(r'\b(?:mileage|(?:بدل|تعويض) (?:ال)?(?:مسافه|كيلو ?متر))\b')
+_PERSONAL_VEHICLE = re.compile(
+    r'\b(?:(?:my|your|own|personal|private|(?:employee|privately)[ -]owned) (?:cars?|vehicles?)|'
+    r'(?:[بل]?ال|لل|[بل])?(?:سيار|مركب)(?:تي|تك|ته|تها|تهم|ه (?:ال)?(?:خاصه|شخصيه|موظف)))\b')
+_EMPLOYEE_MILEAGE = re.compile(
+    r"\b(?:(?:employees?|staff)(?:['’]s?)? mileage|mileage(?: (?:rate|allowance|reimbursement))? for (?:employees?|staff)|"
+    r'(?:بدل|تعويض) المسافه للموظف(?:ين)?)\b')
+_PRICE = re.compile(rf'{RIYAL.pattern}\s*\d+|\b\d+(?:[.٫]\d+)?\s*{RIYAL.pattern}')
+
+
+def _expense_gap(query: str, clauses: list[str], scope: set[str]) -> str | None:
+    """Keep conditions, quote counts and rates with the expense they qualify."""
+    if 'receipt' in scope and _LOST.search(query) and _APPROVAL.search(query):
+        if not any('receipt' in subjects(c) and _LOST.search(c) and _APPROVAL.search(c) for c in clauses):
+            return 'missing_approver'
+    if _QUOTE_COUNT.search(query):
+        if not any(_COUNTED_QUOTES.search(c) and (not _WRITTEN.search(query) or _WRITTEN.search(c))
+                   and _applicable_limit(query, c) for c in clauses):
+            return 'missing_quantity'
+    # A nightly cap or a fare per mile cannot establish a kilometre rate.
+    units = [unit for unit in _DISTANCE_RATES if unit.search(query)]
+    if units or _MILEAGE.search(query):
+        prices = [c for c in clauses if _PRICE.search(c)]
+        if _PERSONAL_VEHICLE.search(query):
+            prices = [c for c in prices if _PERSONAL_VEHICLE.search(c) or _EMPLOYEE_MILEAGE.search(c)]
+        if units:
+            if not all(any(unit.search(c) for c in prices) for unit in units):
+                return 'missing_amount'
+        elif not any(unit.search(c) for c in prices for unit in _DISTANCE_RATES):
+            return 'missing_amount'
+    return None
 
 
 def _time_gap(query: str, clauses: list[str], scope: set[str]) -> str | None:
@@ -340,13 +388,17 @@ def clause_gap(query: str, clauses: list[str]) -> str | None:
     scope = subjects(query)
     if gap := _field_gap(query, clauses, scope):
         return gap
-    if _CONTACT_ADDRESS.search(query):
+    if address := CONTACT_ADDRESS.search(query):
         # An address for a different recipient in the same policy is insufficient.
-        recipient = re.search(r'\b(?:ask|contact|reach|email(?! address)) (?:the )?(\w+)(?: (\w+))?', query)
+        recipient = re.search(r'\b(?:ask|contact|reach|email) (?:the )?(\w+)(?: (\w+))?', query[address.end():])
         destination = set(recipient.groups()) if recipient else set()
         destination -= {None, 'my', 'to', 'for', 'about', 'address', 'should', 'do'}
-        if not any('@' in c and (not destination or destination.intersection(WORDS.findall(c))) for c in clauses):
+        process = scope & {'registration', 'onboarding', 'invoice'}
+        if not any(_EMAIL.search(c) and (not destination or destination.intersection(WORDS.findall(c)))
+                   and (not process or process & subjects(c)) for c in clauses):
             return 'missing_field'
+    if gap := _expense_gap(query, clauses, scope):
+        return gap
     if _ROLE_QUESTION.search(query) and (issue := _ISSUE.search(query)):
         # Check the object of the verb. A common recipient or location cannot
         # establish which item was supplied.

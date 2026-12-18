@@ -175,7 +175,7 @@ class RequirementTests(unittest.TestCase):
             with self.subTest(question=question):
                 self.assertEqual(self.engine.query(question)['status'], 'abstained')
 
-    def check_change(self, policy, question, unrelated, fact):
+    def check_change(self, policy, question, unrelated, fact, *, body=None):
         """Keep the same title, distractor and opposite-language evidence in both versions."""
         source = self.documents[policy].copy()
         source.pop('source_sha256')
@@ -183,7 +183,7 @@ class RequirementTests(unittest.TestCase):
         lang = 'ar' if '؟' in question else 'en'
         other = 'en' if lang == 'ar' else 'ar'
         source['text_' + other] += ' ' + fact
-        original = source['text_' + lang] + ' ' + unrelated
+        original = (body or source['text_' + lang]) + ' ' + unrelated
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'example.json'
             for supplied in (False, True):
@@ -421,3 +421,78 @@ class RequirementTests(unittest.TestCase):
             ('What does our new warehouse hire need to pay for a visitor badge?', None),
         ):
             self.check_selection(q, expected)
+
+    def test_alternate_wording_and_purchase_tiers(self):
+        for question, expected in (
+            ('How long do we have for resolving customer complaints?', None),
+            ('فقدت إيصال مصاريف العمل، وش الموافقة اللي أحتاجها لتقديم المطالبة؟', 'FIN-01'),
+            ('بشتري شاشة بـ٢٬٢٠٠ ريال، كم عرض سعر مكتوب أحتاج؟', 'BUY-02'),
+            ('بشتري كرسي بـ١٬٩٩٩ ريال، كم عرض سعر مكتوب أحتاج؟', None),
+            ('How many written quotes do I need for a purchase of SAR 1800?', None),
+        ):
+            self.check_selection(question, expected)
+
+    def test_resolution_requires_its_own_deadline(self):
+        self.check_change('OPS-02', 'What is the deadline for closing a customer complaint?',
+                          'Resolve an invoice dispute in 3 days. Complaint resolution is mandatory.',
+                          'Resolve the customer complaint within 4 days.')
+
+    def test_lost_receipt_requires_the_relevant_approval(self):
+        self.check_change('FIN-01', 'ضاع إيصال مصاريف العمل، وش الموافقة المطلوبة لرفع المطالبة؟',
+                          'تشترط الرحلات موافقة مالية مكتوبة. احتفظ بالإيصالات.',
+                          'يلزم الحصول على موافقة مدير المالية في حال فقدان الإيصال.',
+                          body='تتطلب المطالبة بتعويض المصروفات إيصالاً واضحاً.')
+        self.check_change('FIN-01', 'What approval do I need if my expense receipt is missing?',
+                          'Finance approval is needed for missing invoices.',
+                          'Lost expense receipts require manager approval.',
+                          body='Submit an expense claim with a receipt.')
+
+    def test_rates_need_an_amount_for_the_requested_unit(self):
+        self.check_change('FIN-03', 'What is the mileage rate for domestic business travel?',
+                          'The mileage log is mandatory.',
+                          'The mileage rate for domestic business travel is SAR 1 per km.')
+        self.check_change('FIN-03', 'How much can I claim per kilometer on domestic business travel?',
+                          'Travel is reimbursed at SAR 2 per mile. Record every kilometre.',
+                          'We reimburse SAR 0.75 per km for domestic travel.')
+        self.check_change('FIN-03', 'How much can I claim per kilometre for my own car on a domestic trip?',
+                          'Taxis cost SAR 4 per kilometre.',
+                          'Private cars are reimbursed at SAR 0.65 per kilometre.')
+        self.check_change('FIN-03', 'كم تعويض السفر المحلي لكل كيلومتر؟',
+                          'بدل السفر المحلي ١٠٠ ريال لليوم.',
+                          'تعويض السفر المحلي بالسيارة ٢ ريال لكل كيلومتر.')
+
+    def test_email_must_be_for_the_requested_process(self):
+        for question in ('على أي بريد أرسل مستندات تسجيل المورد؟',
+                         'لأي بريد إلكتروني أرسل مستندات تسجيل المورد الجديد؟'):
+            self.check_selection(question, None)
+            self.check_change('BUY-01', question,
+                              'لإرسال فواتير المورد راسل bills@example.test.',
+                              'أرسل مستندات تسجيل المورد إلى join@example.test.')
+        for question in ('Which email should I use for supplier onboarding documents?',
+                         'Which approved email should I use for supplier onboarding documents?'):
+            self.check_selection(question, None)
+            self.check_change('BUY-01', question,
+                              'Send supplier invoices to bills@example.test.',
+                              'Send supplier onboarding documents to join@example.test.')
+
+    def test_quote_counts_follow_the_loaded_threshold_and_form(self):
+        self.check_change('BUY-02', 'بشتري شاشة بـ٣٬٢٥٠ ريال، كم عرض سعر مكتوب أحتاج؟',
+                          'المشتريات الأقل من ٣٠٠٠ ريال تتطلب عرضي أسعار مكتوبين.',
+                          'المشتريات بمبلغ ٣٠٠٠ ريال أو أكثر تتطلب مراجعة وثلاثة عروض أسعار مكتوبة.',
+                          body='تخضع المشتريات لمراجعة سنوية.')
+        self.check_change('BUY-02', 'بشتري شاشة بـ٢٬٨٠٠ ريال، كم عرض سعر مكتوب أحتاج؟',
+                          'المشتريات بمبلغ ٣٠٠٠ ريال أو أكثر تحتاج عرضي أسعار مكتوبين.',
+                          'المشتريات الأقل من ٣٠٠٠ ريال تتطلب عرض سعر مكتوبا واحدا.',
+                          body='تخضع المشتريات لمراجعة سنوية.')
+        self.check_change('BUY-02', 'How many written quotes are required for a purchase of SAR 3200?',
+                          'Purchases of SAR 3000 or more require two verbal quotes.',
+                          'Purchases of SAR 3000 or more require three written quotes.',
+                          body='Consolidate purchase orders before review.')
+
+    def test_personal_mileage_cannot_borrow_a_fleet_or_courier_rate(self):
+        self.check_change('FIN-03', 'How much can I claim per kilometre for my own vehicle on domestic travel?',
+                          'Employees may drive personal cars. Company truck mileage is SAR 2 per kilometre.',
+                          'Employee mileage is reimbursed at SAR 0.90 per kilometre.')
+        self.check_change('FIN-03', 'كم تعويض السفر المحلي بسيارتي لكل كيلومتر؟',
+                          'تبلغ تكلفة الشحن المحلي ٣ ريال لكل كيلومتر.',
+                          'تعويض السفر بالسيارة الشخصية ٢ ريال لكل كيلومتر.')

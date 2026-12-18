@@ -1,6 +1,8 @@
 # Reading the evaluation
 
-Run `sh scripts/verify.sh` from the project directory to regenerate the [evaluation](../artifacts/evaluation.json) and [experiment report](../artifacts/experiments.json). The script also compares the new results with the [recorded baseline](../data/quality-gates.json). The baseline deliberately records known failures so that a passing check means the measured behavior stayed within those limits.
+Run `sh scripts/verify.sh` from the project directory to verify the saved [evaluation](../artifacts/evaluation.json) and [experiment report](../artifacts/experiments.json) before testing. The script compares a fresh run with the [recorded baseline](../data/quality-gates.json) without replacing either file. The baseline includes known failures, so a pass means the results stayed within those limits.
+
+After an intentional change to the search rules, run `python3 -m sanad.evaluate` and `python3 -m sanad.experiments --check` to refresh both files. Review the changed results and run verification again.
 
 ## Finding a source
 
@@ -87,6 +89,20 @@ With one candidate, the search missed the compensation approval and domestic hot
 The [regression tests](../tests/test_requirements.py) now pass all 32 cases at each cutoff. They also change the underlying policy. Giving a date for laptop collection should leave a question about the collection point unanswered. Adding a pickup office to the displayed paragraph should allow the citation. These tests cover known wording and policy edits.
 
 The main evaluation, challenge and sets A through G contain 464 rows and 463 distinct questions. The first-run scores above record earlier versions. Running the current code reproduces the [current tables](DETAIL_CHECKS.md). The small synthetic samples and repeated policy topics limit what can be inferred about other handbooks.
+
+## Sixteen policy scenarios
+
+The [scenario file](../data/detail_scenarios.tsv) adds eight Arabic and eight English questions. Each language has four with an expected source and four about missing details. The wording includes close paraphrases of familiar questions, with no exact repeats. These cases are separate from the 384 questions in sets A through G and the totals above.
+
+At `15890aa`, hybrid search passed **12/16** with one candidate per search and **11/16** with three or five. At every cutoff it missed two Arabic questions, one about approval for a missing receipt and one about written quotes for a SAR 3,200 purchase. It also cited the hotel limit for a mileage rate and the complaint policy for a final resolution deadline. At three or five candidates it added a third false match, citing the supplier checklist for an email address it never gives.
+
+Run the [scenario test](../tests/test_scenarios.py) from the project root with generation off.
+
+```sh
+python3 -m unittest discover -s tests -p 'test_scenarios.py'
+```
+
+For each question, the test checks all three cutoffs. A supported request must return only the expected policy and quote its original paragraph in the question’s language. A missing detail must produce an abstention with no citations. After the changes, all 16 passed at each cutoff. These questions guided the changes and now serve as regression tests. Performance on new policies remains unknown.
 
 ## Separating the languages
 

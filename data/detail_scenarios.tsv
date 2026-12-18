@@ -1,0 +1,17 @@
+language	question	expected_source	reason
+en	I just noticed my work tablet is missing. How long do I have to report it?	SEC-01	SEC-01 requires reporting a lost company device within 60 minutes of discovering the loss.
+ar	وش اسم التطبيق المعتمد للمصادقة متعددة العوامل عند الدخول عن بعد؟	-	SEC-02 requires multi-factor authentication for remote access but names no approved app.
+en	Which forms of photo ID does the service desk accept for account recovery?	-	SEC-03 requires identity verification before a password reset but lists no accepted forms of photo ID.
+ar	وصلت الشحنة تالفة والعميل يبي تعويض، أقدر أوعده فيه قبل مراجعة الحادث؟	OPS-01	OPS-01 prohibits promising compensation for a damaged shipment before the incident review.
+en	What is the deadline for fully resolving a customer complaint?	-	OPS-02 sets deadlines for acknowledgment and a status update but gives no deadline for final resolution.
+ar	كم الحد الأدنى لعمر الزائر المسموح له بدخول المستودع؟	-	OPS-03 specifies warehouse visitor requirements but gives no minimum age.
+ar	ضاع إيصال مصاريف العمل، وش الموافقة اللي أحتاجها عشان أرفع المطالبة؟	FIN-01	FIN-01 requires written approval from Finance for a missing receipt.
+en	The amount on a supplier invoice differs from the purchase order. What happens to the payment?	FIN-02	FIN-02 says Finance pauses payment when the amounts differ.
+en	How much can I claim per kilometre if I drive my own car on a domestic business trip?	-	FIN-03 sets a hotel reimbursement limit but gives no mileage rate for a personal car.
+en	What does my manager need to check before approving my planned leave?	HR-01	HR-01 requires the manager to confirm coverage before approving leave.
+ar	إذا ما استخدمت ساعات التعلم هالشهر، كم ساعة أقدر أرحّل للشهر الجاي؟	-	HR-02 allows six hours of learning per month with an agreed plan but gives no rule for carrying unused hours forward.
+ar	متى يوقّع الموظف الجديد على إيصال استلام المعدات؟	HR-03	HR-03 says the new employee signs the equipment receipt on the first day.
+en	Who can approve a hold on deleting support transcripts during an investigation?	-	DATA-01 allows an approved investigation hold but does not identify who can approve it.
+en	Which team has to sign off before a vendor can access our data?	DATA-02	DATA-02 requires Security approval before granting a vendor access to data.
+ar	على أي بريد إلكتروني أرسل مستندات تسجيل المورد الجديد؟	-	BUY-01 lists the supplier onboarding documents but gives no email address for submissions.
+ar	بشتري طابعة للمكتب بـ٣٢٠٠ ريال، كم عرض سعر مكتوب أحتاج؟	BUY-02	BUY-02 requires two written quotes for a purchase of SAR 3200 because it meets the SAR 2000 threshold.

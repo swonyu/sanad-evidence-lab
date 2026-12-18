@@ -43,7 +43,7 @@ The next [64 questions](data/detail_context.tsv) put the request in context. Wit
 
 The [following set](data/detail_followup.tsv) first scored 47/64 with one candidate and 45/64 with three or five. Two answers included an unrelated citation alongside the right one. For example, a question about signing for equipment also returned the supplier invoice policy. [The experiment notes](docs/EXPERIMENTS.md#questions-with-background-information) separate those first attempts from the results after tuning.
 
-The [last 32 questions](data/detail_transfer.tsv) scored 24/32 on the first run with one candidate and 23/32 with three or five. A reporting deadline was enough for the search to cite a policy when asked how long a shipment inspection takes. It now checks for a time tied to the inspection. [Set G](docs/EXPERIMENTS.md#one-question-per-policy-in-each-language) is part of the regression suite.
+The [32 questions in set G](data/detail_transfer.tsv) scored 24/32 on the first run with one candidate and 23/32 with three or five. A reporting deadline was enough for the search to cite a policy when asked how long a shipment inspection takes. It now checks for a time tied to the inspection. [Set G](docs/EXPERIMENTS.md#one-question-per-policy-in-each-language) is part of the regression suite.
 
 ## Reproduce the checks
 
@@ -55,7 +55,7 @@ python3 -m unittest discover -s tests -p 'test_compare.py'
 
 For **وش اسوي لو اللابتوب ضاع؟**, BM25 abstains and hybrid search cites `SEC-01`. Ask for the current Bitcoin price and both abstain. [`EvidenceEngine.compare`](sanad/engine.py) runs both searches without calling a model.
 
-On macOS or Linux, run the unit tests, regenerate the synthetic reports and compare the results with the recorded baseline.
+On macOS or Linux, check the saved reports, run the unit tests and compare a fresh run with the recorded baseline. Verification leaves both reports in place. [Refresh the reports](docs/EXPERIMENTS.md#reading-the-evaluation) after changing the search rules.
 
 ```sh
 sh scripts/verify.sh
@@ -64,10 +64,16 @@ python3 -m sanad.detail_review
 
 The [Verify workflow](.github/workflows/verify.yml) runs the same checks on pushes and pull requests to `main`. It compares the generated tables with [the published results](docs/DETAIL_CHECKS.md). The tests use local mock services and need no model or credentials.
 
-The [detail tests](tests/test_details.py) distinguish a role from a person’s name and a price from a phone number. The [regression tests](tests/test_requirements.py) check each of the 384 additional questions with one, three and five candidates per search. They also change one policy at a time. A deadline for paying a bill should leave a shipment review question unanswered. Add a review deadline to the displayed paragraph and the same question should return the passage.
+The [detail tests](tests/test_details.py) distinguish a role from a person’s name and a price from a phone number. The [regression tests for sets A through G](tests/test_requirements.py) check each of the 384 questions with one, three and five candidates per search. They also change one policy at a time. A deadline for paying a bill should leave a shipment review question unanswered. Add a review deadline to the displayed paragraph and the same question should return the passage.
 
 ```sh
 python3 -m unittest discover -s tests -p 'test_requirements.py'
+```
+
+**When must a complaint be resolved?** The sample policy gives two business hours to acknowledge it and one business day to send an update. Neither tells you when the issue must be resolved. The [separate 16-question check](docs/EXPERIMENTS.md#sixteen-policy-scenarios) expects hybrid search to withhold the citation.
+
+```sh
+python3 -m unittest discover -s tests -p 'test_scenarios.py'
 ```
 
 ## Optional browser checks

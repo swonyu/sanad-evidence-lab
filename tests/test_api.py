@@ -2,6 +2,9 @@ import http.client
 import json
 import threading
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from sanad.server import REQUEST_TIMES, Handler, LocalServer
 
@@ -104,10 +107,19 @@ class APITests(unittest.TestCase):
     def test_body_limit(self):
         self.assertEqual(self.request('POST', '/api/query', raw='x' * 8193)[0], 413)
 
-    def test_evaluation(self):
-        code, data, _ = self.request('POST', '/api/evaluate')
+    def test_saved_evaluation_opens_without_a_new_run(self):
+        code, data, _ = self.request('GET', '/api/evaluation')
         self.assertEqual(code, 200)
         self.assertEqual(len(json.loads(data)['results']), 2)
+
+    def test_evaluation(self):
+        with TemporaryDirectory() as directory:
+            report = Path(directory) / 'evaluation.json'
+            with patch('sanad.evaluate.REPORT', report):
+                code, data, _ = self.request('POST', '/api/evaluate')
+            self.assertEqual(code, 200)
+            self.assertEqual(len(json.loads(data)['results']), 2)
+            self.assertEqual(json.loads(report.read_bytes()), json.loads(data))
 
     def test_rate_limit(self):
         import time

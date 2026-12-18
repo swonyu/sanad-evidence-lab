@@ -26,7 +26,8 @@ class ReleaseTests(unittest.TestCase):
     def test_release_has_only_allowlisted_sources(self):
         included = {'.github/workflows/verify.yml','README.md','sanad/app.py','docs/ARCHITECTURE.md','docs/sanad.png',
                     'docs/workbench.png','artifacts/experiments.json',
-                    'data/selector_judgments.json','data/detail_checks.tsv','data/detail_regression.tsv','data/detail_depth.tsv','data/detail_context.tsv','data/detail_followup.tsv','data/detail_transfer.tsv','docs/DETAIL_CHECKS.md','docs/SELECTOR_REVIEW.md','docs/FINE_UI_REVIEW_V04.md',
+                    'data/selector_judgments.json','data/detail_checks.tsv','data/detail_regression.tsv','data/detail_depth.tsv','data/detail_context.tsv','data/detail_followup.tsv','data/detail_transfer.tsv',
+                    'data/detail_scenarios.tsv','tests/test_scenarios.py','docs/DETAIL_CHECKS.md','docs/SELECTOR_REVIEW.md','docs/FINE_UI_REVIEW_V04.md',
                     'scripts/browser_review.mjs','tests/browser/fine_contracts.mjs',
                     'tests/browser/regression_v03.mjs','artifacts/ui-v04-qa.json',
                     'artifacts/selector-v04-public/plan.json',
