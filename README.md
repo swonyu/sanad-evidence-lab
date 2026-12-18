@@ -90,11 +90,11 @@ SANAD_BROWSER_ENGINE=webkit node scripts/browser_review.mjs --output artifacts/u
 SANAD_BROWSER_ENGINE=firefox node scripts/browser_review.mjs --output artifacts/ui-v04-firefox.json
 ```
 
-All three engines run [FU07](tests/browser/fine_contracts.mjs#L682-L831). Playwright follows keyboard focus, finds controls by role and name, and checks values such as the Arabic text in the question field. These checks do not exercise a screen reader or native input.
+All three engines run [FU07](tests/browser/fine_contracts.mjs#L696-L845). Playwright follows keyboard focus, finds controls by role and name, and checks values such as the Arabic text in the question field. These checks do not exercise a screen reader or native input.
 
-Chromium also runs [FU02](tests/browser/fine_contracts.mjs#L314-L402), which reads its accessibility tree through the [DevTools Protocol](tests/browser/fine_contracts.mjs#L56-L69). WebKit and Firefox report FU02 as [unsupported](tests/browser/fine_contracts.mjs#L72-L78). On those engines, `all_passed` stays false even when every applicable check passes. The [exit status](scripts/browser_review.mjs#L228-L237) follows `all_applicable_passed`.
+Chromium also runs [FU02](tests/browser/fine_contracts.mjs#L328-L416), which reads its accessibility tree through the [DevTools Protocol](tests/browser/fine_contracts.mjs#L56-L69). WebKit and Firefox report FU02 as [unsupported](tests/browser/fine_contracts.mjs#L72-L78). On those engines, `all_passed` stays false even when every applicable check passes. The [exit status](scripts/browser_review.mjs#L228-L237) follows `all_applicable_passed`.
 
-The [print test](tests/browser/fine_contracts.mjs#L474-L560) checks CSS in all three engines. Chromium also generates a PDF and checks the extracted text when `pdftotext` is installed.
+The [print test](tests/browser/fine_contracts.mjs#L488-L574) checks CSS in all three engines. Chromium also generates a PDF and checks the extracted text when `pdftotext` is installed.
 
 ## Optional local model
 
